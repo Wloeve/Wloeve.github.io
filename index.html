@@ -3,500 +3,733 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WLOEVE // 午夜电波站 FM 88.6</title>
-  <meta name="description" content="Wloeve 的 City Pop & 轻二次元梦核风个人主页 — 欢迎调频至午夜电波站。" />
+  <title>WLOEVE // FM 88.6 午夜电波站 · Designed by Gemini</title>
+  <meta name="description" content="Wloeve 的 City Pop × 轻二次元梦核黑胶电波站 — 由 Gemini 拟人主理设计与绘制。" />
+  <link rel="icon" type="image/png" href="assets/avatar.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=7" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=9" />
 </head>
 <body>
+  <!-- 全屏氛围底图（普通模式柔和景深，赏景模式清晰全幅） -->
+  <div class="ambient-stage" aria-hidden="true">
+    <img src="assets/scene-twilight.jpg" alt="" class="ambient-img active" id="ambient-img-a" />
+    <img src="assets/scene-twilight.jpg" alt="" class="ambient-img" id="ambient-img-b" />
+    <div class="ambient-veil"></div>
+  </div>
+
+  <!-- 实时星尘 / 流星 / 花瓣 / 气泡画布 -->
   <canvas id="sky-canvas" aria-hidden="true"></canvas>
-  <div id="vhs-overlay" class="vhs-overlay" aria-hidden="true"></div>
 
+  <!-- 极细 35mm 胶片质感层 + 可切换 VHS 柔光层 -->
+  <div class="film-grain" aria-hidden="true"></div>
+  <div id="vhs-overlay" class="vhs-overlay" aria-hidden="true">
+    <span class="vhs-stamp">REC ● 1984.08.16 · FM 88.6 · GEMINI</span>
+  </div>
+
+  <!-- 顶部悬浮电波导航栏 -->
   <header class="top-bar">
-    <div class="top-bar-left">
-      <span class="rec-badge"><span class="rec-dot"></span>ON AIR</span>
-      <span class="station-code">FM 88.6 // WLOEVE STATION</span>
-    </div>
-
-    <div class="top-bar-right">
-      <div class="theme-switcher" role="group" aria-label="切换时空氛围">
-        <button class="pill-btn active" data-set-theme="sunset" title="黄昏电波">🌇 黄昏</button>
-        <button class="pill-btn" data-set-theme="midnight" title="午夜梦核">🌃 午夜</button>
-        <button class="pill-btn" data-set-theme="pastel" title="云端白昼">☁️ 云端</button>
+    <div class="top-bar-inner">
+      <div class="brand-cluster">
+        <span class="on-air-pill">
+          <span class="on-air-dot"></span>
+          <span>ON AIR</span>
+        </span>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-wordmark">WLOEVE</span>
+        <span class="brand-freq">88.6 MHz</span>
+        <a href="#maker-card" class="gemini-nav-mark" title="由 Gemini 设计打造 · 查看演播室手记">
+          <svg class="gemini-spark-svg" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
+            <defs>
+              <linearGradient id="gemSparkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#9db8ff"/>
+                <stop offset="55%" stop-color="#c99dff"/>
+                <stop offset="100%" stop-color="#ff9ece"/>
+              </linearGradient>
+            </defs>
+            <path fill="url(#gemSparkGrad)" d="M12 1.5c.7 5.4 5.1 9.8 10.5 10.5-5.4.7-9.8 5.1-10.5 10.5-.7-5.4-5.1-9.8-10.5-10.5C6.9 11.3 11.3 6.9 12 1.5Z"/>
+          </svg>
+          <span>by Gemini</span>
+        </a>
       </div>
-      <button id="vhs-toggle" class="icon-pill" title="切换 VHS 胶片柔光滤镜">VHS</button>
-      <button id="meteor-btn" class="icon-pill sparkle-pill" title="召唤一场梦核流星雨">✦ 流星雨</button>
-      <button id="zen-toggle" class="icon-pill" title="隐藏卡片，沉浸欣赏动态海湾夜景">👁 赏景</button>
+
+      <div class="theme-switcher" role="group" aria-label="切换时空氛围">
+        <button type="button" class="theme-btn active" data-set-theme="sunset">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 10V3m-7.07 7.07L3.51 8.66m16.98 1.41l-1.42-1.41M2 18h20M5 18a7 7 0 0 1 14 0"/>
+          </svg>
+          <span>黄昏</span>
+        </button>
+        <button type="button" class="theme-btn" data-set-theme="midnight">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <span>午夜</span>
+        </button>
+        <button type="button" class="theme-btn" data-set-theme="pastel">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+          </svg>
+          <span>拂晓</span>
+        </button>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" id="vhs-toggle" class="tool-btn" title="切换 35mm VHS 胶片柔光滤镜">
+          <span class="mono-xs">35MM</span>
+        </button>
+        <button type="button" id="meteor-btn" class="tool-btn accent-btn" title="召唤一场梦核流星雨">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
+            <path d="M12 2l2.1 7.9L22 12l-7.9 2.1L12 22l-2.1-7.9L2 12l7.9-2.1L12 2z"/>
+          </svg>
+          <span>流星雨</span>
+        </button>
+        <button type="button" id="zen-toggle" class="tool-btn" title="隐藏卡片，全屏沉浸欣赏插画与星尘">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          <span>赏景</span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <button id="zen-exit-btn" class="zen-exit-btn" aria-label="退出沉浸赏景模式">✦ 返回电波桌面</button>
+  <!-- 沉浸赏景模式底部微控条 -->
+  <div class="zen-hud" id="zen-hud" aria-hidden="true">
+    <div class="zen-hud-group">
+      <button type="button" class="zen-pill" id="zen-play-btn" title="播放 / 暂停音乐">
+        <span id="zen-play-label">▶ 播放电台</span>
+      </button>
+      <button type="button" class="zen-pill" id="zen-meteor-btn" title="放飞流星">✦ 流星</button>
+      <button type="button" class="zen-pill zen-pill-primary" id="zen-exit-btn">返回桌面</button>
+    </div>
+  </div>
 
   <main class="container" id="main-container">
-    <!-- 顶部 City Pop 视觉全景横幅 (随黄昏/午夜/云端主题联动切换) -->
-    <section class="card banner-card" id="banner-card">
-      <img src="assets/hero-banner.jpg" alt="City Pop 黄昏海湾全景插画" class="banner-img" id="banner-img" />
-      <div class="banner-scrim" aria-hidden="true"></div>
-      <button type="button" class="banner-zoom-btn" id="banner-zoom-btn" title="全屏欣赏当前插画">🔍 大图</button>
-      <div class="banner-content">
-        <div class="banner-tags">
-          <span class="mono-tag banner-chip" id="banner-tag-1">TWILIGHT COASTLINE // 1984</span>
-          <span class="mono-tag banner-chip">CITY POP × DREAMCORE</span>
+    <!-- ==================== CHAPTER 01: SANCTUARY HERO ==================== -->
+    <section class="hero-cinema" id="banner-card">
+      <div class="cinema-frame">
+        <img src="assets/scene-twilight.jpg" alt="City Pop 海湾电车黄昏插画" class="cinema-img" id="banner-img" />
+        <div class="cinema-vignette" aria-hidden="true"></div>
+
+        <div class="cinema-top-bar">
+          <div class="cinema-meta-left">
+            <span class="glass-chip mono-xs" id="banner-tag-1">FRAME 01 · TWILIGHT VIADUCT</span>
+            <span class="glass-chip mono-xs hide-mobile">35°26'N 139°38'E</span>
+            <a href="#maker-card" class="glass-chip gemini-hallmark mono-xs">
+              <span class="gemini-star-dot" aria-hidden="true">✦</span>
+              <span>DESIGNED BY GEMINI</span>
+            </a>
+          </div>
+          <button type="button" class="glass-icon-btn" id="banner-zoom-btn" title="全屏欣赏当前画面">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+            </svg>
+            <span>原画</span>
+          </button>
         </div>
-        <div class="banner-caption">
-          <h2 id="banner-title">欢迎调频至 Wloeve 的午夜电波站</h2>
-          <p id="banner-sub">晚风、海面、高架电车与永不散场的紫粉色黄昏。</p>
+
+        <div class="cinema-caption">
+          <p class="cinema-kicker">MIDNIGHT COASTAL BROADCAST · STEREO</p>
+          <h1 class="cinema-title" id="banner-title">晚风、海面与永不散场的电波</h1>
+          <p class="cinema-sub" id="banner-sub">高架电车驶过紫粉色的海湾黄昏，欢迎调频至 Wloeve 的 88.6 MHz 私人频道。</p>
         </div>
       </div>
     </section>
 
-    <!-- Row 1: 居民证 + 磁带机 -->
-    <section class="hero-grid">
-      <div class="card resident-card" id="resident-card">
+    <!-- Hero Dock: 居民证 + 黑胶高保真电台 (1440x900 首屏完整呈现) -->
+    <section class="hero-dock">
+      <!-- 左侧：Wloeve 3D 全息居民证 -->
+      <article class="panel resident-card" id="resident-card">
         <div class="holo-sheen" aria-hidden="true"></div>
-        <div class="card-header-strip">
-          <span class="mono-tag">DREAMLAND RESIDENT PASS</span>
-          <span class="mono-tag" id="visit-badge">SIGNAL #001</span>
+
+        <div class="panel-head">
+          <span class="panel-index">01 / RESIDENT PASS</span>
+          <span class="panel-signal" id="visit-badge">SIGNAL #001</span>
         </div>
 
-        <div class="resident-body">
-          <div class="avatar-frame" id="avatar-boop" title="点一下试试？">
-            <img src="assets/avatar.png" alt="Wloeve 头像" class="avatar-img" id="avatar-img" width="104" height="104" style="width:100%;height:100%;object-fit:cover;border-radius:24px;display:block;" />
-            <span class="boop-toast" id="boop-toast">✦ 接收电波中!</span>
-          </div>
+        <div class="resident-profile">
+          <button type="button" class="avatar-medallion" id="avatar-boop" title="轻触接收今日电波">
+            <span class="avatar-halo" aria-hidden="true"></span>
+            <img src="assets/avatar.png" alt="Wloeve 头像" class="avatar-img" id="avatar-img" width="110" height="110" />
+            <span class="boop-toast" id="boop-toast">✦ 频率已同步</span>
+          </button>
 
-          <div class="resident-info">
-            <div class="name-row">
-              <h1 class="display-name">Wloeve</h1>
-              <span class="jp-sub">ウォーブ</span>
+          <div class="resident-meta">
+            <div class="name-lockup">
+              <h2 class="resident-name">Wloeve</h2>
+              <span class="resident-jp">ウォーブ</span>
             </div>
-            <p class="tagline">在黄昏海岸线与午夜星尘之间徘徊的电波旅人。</p>
+            <p class="resident-bio">在黄昏海岸线与午夜星尘之间徘徊的电波旅人，收集复古磁带、微醺晚风与无声的夏夜。</p>
 
-            <div class="status-picker">
-              <span class="status-label">当前状态</span>
-              <button id="mood-cycle-btn" class="mood-chip" title="点击切换此刻心情">
-                <span class="mood-dot"></span>
+            <div class="mood-row">
+              <span class="mood-label">STATUS</span>
+              <button type="button" id="mood-cycle-btn" class="mood-chip" title="点击切换此刻心情">
+                <span class="mood-pulse"></span>
                 <span id="mood-text">正在接收午夜电波…</span>
               </button>
             </div>
           </div>
         </div>
 
-        <div class="resident-footer">
-          <div class="clock-block">
-            <span class="mono-label" id="live-date">LOCAL TIME</span>
-            <span id="live-clock" class="mono-value">--:--:--</span>
+        <div class="resident-foot">
+          <div class="telemetry-clock">
+            <span class="telemetry-date" id="live-date">2026.12.09 WED</span>
+            <span class="telemetry-time" id="live-clock">--:--:--</span>
           </div>
-          <div class="link-pills">
-            <a href="https://github.com/Wloeve" target="_blank" rel="noopener noreferrer" class="social-pill" id="github-link">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+
+          <div class="resident-links">
+            <a href="https://github.com/Wloeve" target="_blank" rel="noopener noreferrer" class="action-pill" id="github-link">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
                 <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
               </svg>
-              GitHub
+              <span>GitHub</span>
             </a>
-            <button id="copy-freq-btn" class="social-pill" title="复制今日梦核暗号">
-              ✦ 暗号
+            <button type="button" id="copy-freq-btn" class="action-pill" title="复制电台频率暗号">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span id="copy-freq-label">复制暗号</span>
             </button>
           </div>
         </div>
-      </div>
+      </article>
 
-      <div class="card cassette-card">
-        <div class="card-header-strip">
-          <span class="mono-tag">SIDE A // CITY POP SYNTH</span>
-          <span class="mono-tag" id="synth-status">STANDBY</span>
+      <!-- 右侧：高保真黑胶电台控制台 -->
+      <article class="panel deck-card" id="deck-card">
+        <div class="panel-head">
+          <span class="panel-index">HI-FI VINYL DECK · SIDE A</span>
+          <span class="deck-state" id="synth-status">STANDBY</span>
         </div>
 
-        <div class="cassette-shell" id="cassette-shell">
-          <div class="cassette-label">
-            <div class="cassette-label-top">
-              <img src="assets/hero-banner.jpg" alt="专辑封面" class="track-cover" id="track-cover" />
-              <div class="track-title-group">
-                <span class="track-badge" id="track-num">AI BGM 01</span>
-                <span class="track-title" id="track-title">暮色潮汐 · Tide at Twilight</span>
+        <div class="turntable-stage" id="cassette-shell">
+          <div class="vinyl-assembly" id="vinyl-assembly" title="点击唱盘播放 / 暂停">
+            <div class="vinyl-disc" id="vinyl-disc">
+              <div class="vinyl-grooves"></div>
+              <div class="vinyl-sheen"></div>
+              <div class="vinyl-label">
+                <img src="assets/scene-twilight.jpg" alt="当前唱片封面" id="track-cover" />
+                <span class="vinyl-spindle"></span>
               </div>
             </div>
-            <div class="cassette-window">
-              <div class="reel reel-left" id="reel-left">
-                <div class="reel-hub"></div>
-              </div>
-              <canvas id="visualizer-canvas" width="132" height="38" aria-hidden="true"></canvas>
-              <div class="reel reel-right" id="reel-right">
-                <div class="reel-hub"></div>
-              </div>
+            <div class="tonearm" aria-hidden="true">
+              <span class="tonearm-base"></span>
+              <span class="tonearm-rod"></span>
+              <span class="tonearm-head"></span>
             </div>
-            <div class="cassette-label-bottom">
-              <span id="track-mood">Gemini Music AI · 80 BPM · City Pop</span>
-              <span>C-90</span>
+          </div>
+
+          <div class="deck-readout">
+            <span class="track-catalog" id="track-num">AI BGM · 01</span>
+            <h3 class="track-name" id="track-title">暮色潮汐 · Tide at Twilight</h3>
+            <p class="track-sub" id="track-mood">Gemini Music AI · 80 BPM · Sunset City Pop</p>
+            <div class="viz-wrap">
+              <canvas id="visualizer-canvas" width="240" height="40" aria-hidden="true"></canvas>
             </div>
           </div>
         </div>
 
-        <div class="cassette-progress-wrap" id="cassette-progress-wrap">
+        <div class="seek-row" id="cassette-progress-wrap">
           <span class="time-stamp" id="time-current">00:00</span>
-          <input type="range" id="bgm-seek" class="bgm-seek" min="0" max="100" value="0" aria-label="音乐播放进度" />
+          <input type="range" id="bgm-seek" class="sleek-range" min="0" max="100" step="0.1" value="0" aria-label="播放进度" />
           <span class="time-stamp" id="time-total">03:00</span>
         </div>
 
-        <div class="cassette-controls">
-          <button id="prev-track-btn" class="ctrl-btn" title="上一首" aria-label="上一首">⏮</button>
-          <button id="play-toggle-btn" class="ctrl-btn play-btn" title="播放 / 暂停电台音乐">▶ 播放电台</button>
-          <button id="next-track-btn" class="ctrl-btn" title="下一首" aria-label="下一首">⏭</button>
+        <div class="deck-controls">
+          <button type="button" id="prev-track-btn" class="transport-btn" title="上一首" aria-label="上一首">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+              <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/>
+            </svg>
+          </button>
+          <button type="button" id="play-toggle-btn" class="transport-btn play-primary" title="播放 / 暂停电台">
+            <svg id="play-icon-svg" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+            <span id="play-btn-label">开始调频播放</span>
+          </button>
+          <button type="button" id="next-track-btn" class="transport-btn" title="下一首" aria-label="下一首">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+              <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
+            </svg>
+          </button>
         </div>
 
-        <div class="track-quick-pills" id="track-quick-pills" aria-label="快捷切换曲目">
-          <button type="button" class="quick-track-btn active" data-track-idx="0">🌅 暮色潮汐</button>
-          <button type="button" class="quick-track-btn" data-track-idx="1">🌃 午夜星际</button>
-          <button type="button" class="quick-track-btn" data-track-idx="2">☁️ 云端晴空</button>
-          <button type="button" class="quick-track-btn" data-track-idx="3">✨ 星光微醺</button>
-          <button type="button" class="quick-track-btn" data-track-idx="4">🎹 合成电台</button>
+        <div class="track-selector" id="track-quick-pills" aria-label="快速选曲">
+          <button type="button" class="track-pill active" data-track-idx="0">01 暮色潮汐</button>
+          <button type="button" class="track-pill" data-track-idx="1">02 午夜星际</button>
+          <button type="button" class="track-pill" data-track-idx="2">03 云端晴空</button>
+          <button type="button" class="track-pill" data-track-idx="3">04 星光微醺</button>
+          <button type="button" class="track-pill" data-track-idx="4">05 合成频道</button>
         </div>
 
-        <div class="cassette-extras">
-          <div class="toggle-group">
-            <button id="beat-toggle-btn" class="mini-toggle active" title="开启或关闭 Lo-Fi 柔和鼓点">🥁 鼓点</button>
-            <button id="rain-toggle-btn" class="mini-toggle" title="叠加柔和雨声/黑胶底噪">🌧 细雨</button>
+        <div class="deck-extras">
+          <div class="fx-toggles">
+            <button type="button" id="beat-toggle-btn" class="fx-chip active" title="切换合成曲 Lo-Fi 节拍">
+              <span class="fx-dot"></span>
+              <span>Lo-Fi 鼓点</span>
+            </button>
+            <button type="button" id="rain-toggle-btn" class="fx-chip" title="叠加细雨与黑胶温暖底噪">
+              <span class="fx-dot"></span>
+              <span>细雨黑胶</span>
+            </button>
           </div>
-          <label class="volume-control" title="调节电台音量">
-            <span class="vol-icon">🔊</span>
-            <input type="range" id="volume-slider" min="0" max="100" value="75" />
+          <label class="volume-box" title="电台音量">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            </svg>
+            <input type="range" id="volume-slider" class="sleek-range vol-range" min="0" max="100" value="75" aria-label="音量" />
           </label>
         </div>
-      </div>
-    </section>
-
-    <!-- Row 2: 扭蛋机 + 星愿漂流瓶 + 频率收藏夹 -->
-    <section class="bento-grid">
-      <article class="card gacha-card">
-        <div class="card-header-strip">
-          <span class="mono-tag">DREAMCORE GACHA</span>
-          <span class="mono-tag" id="gacha-count">图鉴 0 / 12</span>
-        </div>
-
-        <h2 class="card-title">午夜电波扭蛋机</h2>
-        <p class="card-desc">转动开关，随机捕捉一枚今晚的梦核碎片与幸运小物。</p>
-
-        <div class="gacha-stage" id="gacha-stage">
-          <div class="gacha-capsule" id="gacha-capsule">
-            <span class="gacha-emoji" id="gacha-emoji">📼</span>
-          </div>
-          <div class="gacha-result">
-            <div class="gacha-meta">
-              <span class="rarity-badge" id="gacha-rarity">READY</span>
-              <strong id="gacha-name">等待抽取今日电波…</strong>
-            </div>
-            <p id="gacha-quote" class="gacha-quote">按下按钮，看看今晚的风会吹来什么奇妙信号。</p>
-          </div>
-        </div>
-
-        <div class="gacha-dex" id="gacha-dex" aria-label="扭蛋图鉴收集槽"></div>
-
-        <button id="gacha-btn" class="primary-action-btn">
-          <span>✦ 扭一颗梦核胶囊</span>
-        </button>
-      </article>
-
-      <article class="card wish-card">
-        <div class="card-header-strip">
-          <span class="mono-tag">STARLIGHT BOTTLE</span>
-          <span class="mono-tag" id="wish-counter">已放飞 0 颗</span>
-        </div>
-
-        <h2 class="card-title">向夜空放飞星愿</h2>
-        <p class="card-desc">写下一句想说的话，它会化作带尾迹的流星划过天空；点击下方胶囊可再次放飞。</p>
-
-        <form id="wish-form" class="wish-form" autocomplete="off">
-          <input
-            type="text"
-            id="wish-input"
-            class="wish-input"
-            maxlength="36"
-            placeholder="例如：希望今晚的晚霞是草莓汽水味…"
-            required
-          />
-          <button type="submit" class="send-wish-btn">放飞 ✦</button>
-        </form>
-
-        <div class="wish-log" id="wish-log" aria-live="polite"></div>
-
-        <div class="wish-footer">
-          <span class="tiny-hint">点击任意星愿胶囊即可再次划过夜空</span>
-          <button id="clear-wishes-btn" class="text-link-btn" type="button">重置默认</button>
-        </div>
-      </article>
-
-      <article class="card vibes-card">
-        <div class="card-header-strip">
-          <span class="mono-tag">AESTHETIC INDEX</span>
-          <span class="mono-tag" id="spark-counter">星屑 0</span>
-        </div>
-
-        <h2 class="card-title">频率收藏夹</h2>
-        <p class="card-desc">点击任意一张贴纸，实时给背景天空召唤对应的梦核特效。</p>
-
-        <div class="sticker-grid">
-          <button class="sticker-tile" data-vibe="soda">
-            <span class="sticker-icon">🫧</span>
-            <span class="sticker-name">碳酸星海</span>
-            <span class="sticker-sub">上升气泡</span>
-          </button>
-          <button class="sticker-tile" data-vibe="train">
-            <span class="sticker-icon">🚃</span>
-            <span class="sticker-name">海边电车</span>
-            <span class="sticker-sub">加速驶过</span>
-          </button>
-          <button class="sticker-tile" data-vibe="star">
-            <span class="sticker-icon">🌟</span>
-            <span class="sticker-name">四角星芒</span>
-            <span class="sticker-sub">点亮星群</span>
-          </button>
-          <button class="sticker-tile" data-vibe="wave">
-            <span class="sticker-icon">🌊</span>
-            <span class="sticker-name">霓虹潮汐</span>
-            <span class="sticker-sub">波光涌动</span>
-          </button>
-          <button class="sticker-tile" data-vibe="firework">
-            <span class="sticker-icon">🎆</span>
-            <span class="sticker-name">夏夜烟花</span>
-            <span class="sticker-sub">空中绽放</span>
-          </button>
-          <button class="sticker-tile" data-vibe="sakura">
-            <span class="sticker-icon">🌸</span>
-            <span class="sticker-name">梦核花瓣</span>
-            <span class="sticker-sub">随风飘落</span>
-          </button>
-        </div>
-
-        <div class="tip-banner">
-          <span>💡 直接点击页面空白处的天空，也能放烟花般的星芒气泡喔。</span>
-        </div>
       </article>
     </section>
 
-    <!-- Row 3: 霓虹迷你电钢 + 梦核摸鱼专注计时器 -->
-    <section class="studio-grid">
-      <article class="card piano-card">
-        <div class="card-header-strip">
-          <span class="mono-tag">MINI SYNTH PAD // KEYS A-K</span>
-          <div class="voice-switcher" role="group" aria-label="选择琴键音色">
-            <button class="voice-btn active" data-voice="rhodes">电钢</button>
-            <button class="voice-btn" data-voice="bell">八音盒</button>
-            <button class="voice-btn" data-voice="dream">梦核波</button>
-          </div>
-        </div>
-
-        <div class="piano-top-row">
-          <div>
-            <h2 class="card-title">霓虹迷你电钢</h2>
-            <p class="card-desc">用鼠标点击或直接按键盘 <code>A S D F G H J K</code>，弹一段属于今晚的 City Pop 旋律。</p>
-          </div>
-          <button id="demo-melody-btn" class="social-pill demo-btn">✨ 示范一段</button>
-        </div>
-
-        <div class="piano-keys" id="piano-keys">
-          <button class="piano-key" data-note="261.63" data-key="a"><span>C4</span><kbd>A</kbd></button>
-          <button class="piano-key" data-note="293.66" data-key="s"><span>D4</span><kbd>S</kbd></button>
-          <button class="piano-key" data-note="329.63" data-key="d"><span>E4</span><kbd>D</kbd></button>
-          <button class="piano-key" data-note="349.23" data-key="f"><span>F4</span><kbd>F</kbd></button>
-          <button class="piano-key" data-note="392.00" data-key="g"><span>G4</span><kbd>G</kbd></button>
-          <button class="piano-key" data-note="440.00" data-key="h"><span>A4</span><kbd>H</kbd></button>
-          <button class="piano-key" data-note="493.88" data-key="j"><span>B4</span><kbd>J</kbd></button>
-          <button class="piano-key" data-note="523.25" data-key="k"><span>C5</span><kbd>K</kbd></button>
-        </div>
-      </article>
-
-      <article class="card timer-card">
-        <div class="card-header-strip">
-          <span class="mono-tag">CHILL &amp; FOCUS TIMER</span>
-          <span class="mono-tag" id="timer-mode-label">晚风专注</span>
-        </div>
-
-        <h2 class="card-title">梦核慢时光计时器</h2>
-        <p class="card-desc">配着午夜电台专注一会儿，或者安心发呆，时间到时会放一场流星雨提醒你。</p>
-
-        <div class="timer-display-wrap">
-          <div class="timer-readout" id="timer-readout">25:00</div>
-          <div class="timer-progress-track">
-            <div class="timer-progress-bar" id="timer-progress-bar"></div>
-          </div>
-        </div>
-
-        <div class="timer-presets">
-          <button class="preset-btn active" data-minutes="25" data-label="晚风专注">25m 专注</button>
-          <button class="preset-btn" data-minutes="15" data-label="海岸发呆">15m 发呆</button>
-          <button class="preset-btn" data-minutes="5" data-label="短暂摸鱼">5m 摸鱼</button>
-        </div>
-
-        <div class="timer-actions">
-          <button id="timer-start-btn" class="ctrl-btn play-btn">▶ 开始计时</button>
-          <button id="timer-reset-btn" class="ctrl-btn">↺ 重置</button>
-        </div>
-      </article>
-    </section>
-
-    <!-- Row 4: 梦核视觉画廊 -->
-    <section class="card gallery-card" id="gallery-card">
-      <div class="card-header-strip">
-        <span class="mono-tag">✦ DREAMCORE ART GALLERY</span>
-        <span class="mono-tag">NANO BANANA ILLUSTRATIONS · CLICK TO ZOOM</span>
-      </div>
-
-      <div class="gallery-header-row">
+    <!-- ==================== CHAPTER 02: VISUAL ANTHOLOGY ==================== -->
+    <section class="chapter reveal" id="gallery-card">
+      <div class="chapter-header">
         <div>
-          <h2 class="card-title">梦核视觉画廊</h2>
-          <p class="card-desc">三幅不同时段的 City Pop 平涂二次元海湾风景，点击可全屏赏图或一键设为顶部封面。</p>
+          <span class="chapter-kicker">02 / VISUAL ANTHOLOGY</span>
+          <h2 class="chapter-title">海湾映象 · 35mm 画廊</h2>
         </div>
+        <p class="chapter-note">由 Nano Banana 定制绘就的四幅海湾光影剧照 · 点击大图鉴赏或一键同步为封面氛围</p>
       </div>
 
-      <div class="gallery-grid">
-        <article class="gallery-item" data-src="assets/hero-banner.jpg" data-title="01 · 黄昏海湾电车" data-sub="晚风、海面、高架电车与永不散场的紫粉色黄昏。" data-theme-bind="sunset">
-          <img src="assets/hero-banner.jpg" alt="黄昏海湾电车插画" class="gallery-thumb" />
-          <div class="gallery-overlay">
-            <span class="gallery-badge">SUNSET</span>
-            <strong>黄昏海湾电车</strong>
-            <div class="gallery-item-actions">
-              <button type="button" class="gallery-mini-btn" data-action="zoom">🔍 大图</button>
-              <button type="button" class="gallery-mini-btn" data-action="banner">✦ 设为封面</button>
+      <div class="anthology-grid">
+        <article class="film-card film-lead" data-idx="0" data-src="assets/scene-twilight.jpg" data-tag="FRAME 01 · TWILIGHT VIADUCT" data-title="黄昏海湾电车 · Twilight Viaduct" data-sub="高架电车驶过紫粉色的海湾黄昏，橘金车窗倒映在澄澈海面。" data-theme-bind="sunset">
+          <img src="assets/scene-twilight.jpg" alt="黄昏海湾电车" class="film-img" loading="lazy" />
+          <div class="film-scrim"></div>
+          <div class="film-overlay">
+            <div class="film-meta">
+              <span class="film-code">01 · TWILIGHT</span>
+              <h3>黄昏海湾电车</h3>
+              <p>晚风、高架铁桥与垂落的橘粉色积雨云。</p>
+            </div>
+            <div class="film-actions">
+              <button type="button" class="film-btn" data-action="zoom">原画</button>
+              <button type="button" class="film-btn film-btn-accent" data-action="banner">设为封面</button>
             </div>
           </div>
         </article>
 
-        <article class="gallery-item" data-src="assets/gallery-neon-drive.jpg" data-title="02 · 午夜霓虹海岸" data-sub="街角发光的自动贩卖机、弯月与倒映在海面的城市霓虹。" data-theme-bind="midnight">
-          <img src="assets/gallery-neon-drive.jpg" alt="午夜霓虹海岸插画" class="gallery-thumb" />
-          <div class="gallery-overlay">
-            <span class="gallery-badge">MIDNIGHT</span>
-            <strong>午夜霓虹海岸</strong>
-            <div class="gallery-item-actions">
-              <button type="button" class="gallery-mini-btn" data-action="zoom">🔍 大图</button>
-              <button type="button" class="gallery-mini-btn" data-action="banner">✦ 设为封面</button>
+        <article class="film-card film-square" data-idx="1" data-src="assets/vinyl-studio.jpg" data-tag="FRAME 02 · ORION AT THE WINDOW" data-title="窗边红胶与猎户座 · Orion at the Window" data-sub="海景窗台前旋转的透明红胶唱片、冰镇碳酸与划过天际的流星。" data-theme-bind="sunset">
+          <img src="assets/vinyl-studio.jpg" alt="窗边红胶与猎户座" class="film-img" loading="lazy" />
+          <div class="film-scrim"></div>
+          <div class="film-overlay">
+            <div class="film-meta">
+              <span class="film-code">02 · VINYL ROOM</span>
+              <h3>窗边红胶与猎户座</h3>
+              <p>半透明红胶唱片与窗外海湾摩天轮的微醺时刻。</p>
+            </div>
+            <div class="film-actions">
+              <button type="button" class="film-btn" data-action="zoom">原画</button>
+              <button type="button" class="film-btn film-btn-accent" data-action="banner">设为封面</button>
             </div>
           </div>
         </article>
 
-        <article class="gallery-item" data-src="assets/gallery-pastel-cloud.jpg" data-title="03 · 云端海边车站" data-sub="樱粉色积雨云、澄澈海面与等待夏风的无人站台。" data-theme-bind="pastel">
-          <img src="assets/gallery-pastel-cloud.jpg" alt="云端海边车站插画" class="gallery-thumb" />
-          <div class="gallery-overlay">
-            <span class="gallery-badge">PASTEL</span>
-            <strong>云端海边车站</strong>
-            <div class="gallery-item-actions">
-              <button type="button" class="gallery-mini-btn" data-action="zoom">🔍 大图</button>
-              <button type="button" class="gallery-mini-btn" data-action="banner">✦ 设为封面</button>
+        <article class="film-card" data-idx="2" data-src="assets/scene-midnight.jpg" data-tag="FRAME 03 · MIDNIGHT PROMENADE" data-title="午夜霓虹海岸 · Rainy Promenade" data-sub="雨后微湿的海岸公路、发着暖光的自动贩卖机与远处粼粼港湾。" data-theme-bind="midnight">
+          <img src="assets/scene-midnight.jpg" alt="午夜霓虹海岸" class="film-img" loading="lazy" />
+          <div class="film-scrim"></div>
+          <div class="film-overlay">
+            <div class="film-meta">
+              <span class="film-code">03 · MIDNIGHT</span>
+              <h3>午夜霓虹海岸</h3>
+            </div>
+            <div class="film-actions">
+              <button type="button" class="film-btn" data-action="zoom">原画</button>
+              <button type="button" class="film-btn film-btn-accent" data-action="banner">设为封面</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="film-card" data-idx="3" data-src="assets/scene-dawn.jpg" data-tag="FRAME 04 · PASTEL DAWN PLATFORM" data-title="拂晓海边站台 · Ticket to August" data-sub="晨光穿透云隙洒向碧绿海面，野花在无人的海边铁道旁轻摇。" data-theme-bind="pastel">
+          <img src="assets/scene-dawn.jpg" alt="拂晓海边站台" class="film-img" loading="lazy" />
+          <div class="film-scrim"></div>
+          <div class="film-overlay">
+            <div class="film-meta">
+              <span class="film-code">04 · DAWN</span>
+              <h3>拂晓海边站台</h3>
+            </div>
+            <div class="film-actions">
+              <button type="button" class="film-btn" data-action="zoom">原画</button>
+              <button type="button" class="film-btn film-btn-accent" data-action="banner">设为封面</button>
             </div>
           </div>
         </article>
       </div>
     </section>
 
-    <!-- Row 5: Gemini 猫娘制作者大幅署名卡（3张专属照片相册） -->
-    <section class="card maker-card" id="maker-card">
-      <div class="card-header-strip">
-        <span class="mono-tag">✦ CRAFTED BY GEMINI</span>
-        <span class="mono-tag">STUDIO PHOTO ALBUM · 3 SCENES</span>
+    <!-- ==================== CHAPTER 03: INTERACTIVE ATELIER ==================== -->
+    <section class="chapter reveal">
+      <div class="chapter-header">
+        <div>
+          <span class="chapter-kicker">03 / INTERACTIVE ATELIER</span>
+          <h2 class="chapter-title">电波工坊 · 声音与梦境碎片</h2>
+        </div>
+        <p class="chapter-note">桌面合成电钢、慢时光专注仪、梦核藏品扭蛋与夜空星愿</p>
       </div>
 
-      <div class="maker-layout">
-        <div class="maker-art-col">
-          <button type="button" class="maker-art-wrap" id="maker-art-btn" title="点点看 Gemini 会说什么~">
-            <img src="assets/gemini-maker.jpg" alt="Gemini 猫娘演播室插画" class="maker-art" id="maker-art" />
-            <span class="maker-star-badge">✦</span>
+      <!-- Studio Row: 桌面迷你电钢 + 环形慢时光计时器 -->
+      <div class="atelier-top-grid">
+        <article class="panel piano-card">
+          <div class="panel-head">
+            <span class="panel-index">MICRO SYNTH // KEYS A–K &amp; W E T Y U</span>
+            <div class="seg-group" role="group" aria-label="选择琴键音色">
+              <button type="button" class="seg-btn active" data-voice="rhodes">Rhodes</button>
+              <button type="button" class="seg-btn" data-voice="bell">Celesta</button>
+              <button type="button" class="seg-btn" data-voice="dream">Dream Pad</button>
+            </div>
+          </div>
+
+          <div class="piano-bar">
+            <div>
+              <h3 class="panel-title">霓虹迷你电钢</h3>
+              <p class="panel-desc">支持鼠标或键盘弹奏完整八度（含黑键半音），随时即兴一段 City Pop 七和弦。</p>
+            </div>
+            <div class="demo-phrases">
+              <button type="button" class="ghost-pill" data-demo="0">✦ 黄昏七和弦</button>
+              <button type="button" class="ghost-pill" data-demo="1">✦ 午夜星尘</button>
+            </div>
+          </div>
+
+          <div class="synth-bed" id="piano-keys">
+            <div class="white-keys">
+              <button type="button" class="piano-key white-key" data-note="261.63" data-key="a"><span>C4</span><kbd>A</kbd></button>
+              <button type="button" class="piano-key white-key" data-note="293.66" data-key="s"><span>D4</span><kbd>S</kbd></button>
+              <button type="button" class="piano-key white-key" data-note="329.63" data-key="d"><span>E4</span><kbd>D</kbd></button>
+              <button type="button" class="piano-key white-key" data-note="349.23" data-key="f"><span>F4</span><kbd>F</kbd></button>
+              <button type="button" class="piano-key white-key" data-note="392.00" data-key="g"><span>G4</span><kbd>G</kbd></button>
+              <button type="button" class="piano-key white-key" data-note="440.00" data-key="h"><span>A4</span><kbd>H</kbd></button>
+              <button type="button" class="piano-key white-key" data-note="493.88" data-key="j"><span>B4</span><kbd>J</kbd></button>
+              <button type="button" class="piano-key white-key" data-note="523.25" data-key="k"><span>C5</span><kbd>K</kbd></button>
+            </div>
+            <div class="black-keys" aria-label="半音黑键">
+              <button type="button" class="piano-key black-key bk-1" data-note="277.18" data-key="w"><kbd>W</kbd></button>
+              <button type="button" class="piano-key black-key bk-2" data-note="311.13" data-key="e"><kbd>E</kbd></button>
+              <button type="button" class="piano-key black-key bk-3" data-note="369.99" data-key="t"><kbd>T</kbd></button>
+              <button type="button" class="piano-key black-key bk-4" data-note="415.30" data-key="y"><kbd>Y</kbd></button>
+              <button type="button" class="piano-key black-key bk-5" data-note="466.16" data-key="u"><kbd>U</kbd></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel timer-card">
+          <div class="panel-head">
+            <span class="panel-index">CHRONOMETER</span>
+            <span class="panel-signal" id="timer-mode-label">晚风专注</span>
+          </div>
+
+          <div class="chronometer-stage">
+            <svg class="chrono-ring" viewBox="0 0 180 180" aria-hidden="true">
+              <defs>
+                <linearGradient id="chronoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="var(--accent)" />
+                  <stop offset="55%" stop-color="var(--accent-soft)" />
+                  <stop offset="100%" stop-color="var(--accent-cool)" />
+                </linearGradient>
+              </defs>
+              <circle class="chrono-track" cx="90" cy="90" r="76" />
+              <circle class="chrono-progress" id="chrono-progress" cx="90" cy="90" r="76" />
+            </svg>
+            <div class="chrono-center">
+              <span class="chrono-readout" id="timer-readout">25:00</span>
+              <span class="chrono-hint">TIME REMAINING</span>
+            </div>
+          </div>
+
+          <div class="timer-presets">
+            <button type="button" class="preset-btn active" data-minutes="25" data-label="晚风专注">25m 专注</button>
+            <button type="button" class="preset-btn" data-minutes="15" data-label="海岸发呆">15m 发呆</button>
+            <button type="button" class="preset-btn" data-minutes="5" data-label="短暂小憩">5m 小憩</button>
+          </div>
+
+          <div class="timer-actions">
+            <button type="button" id="timer-start-btn" class="transport-btn play-primary">开始计时</button>
+            <button type="button" id="timer-reset-btn" class="transport-btn" title="重置计时器">重置</button>
+          </div>
+        </article>
+      </div>
+
+      <!-- Collector's Tray: 扭蛋藏品 + 星愿漂流瓶 + 天空调音台 -->
+      <div class="atelier-bottom-grid">
+        <article class="panel gacha-card">
+          <div class="panel-head">
+            <span class="panel-index">COLLECTOR CAPSULE</span>
+            <span class="panel-signal" id="gacha-count">0 / 12</span>
+          </div>
+
+          <h3 class="panel-title">午夜电波藏品匣</h3>
+          <p class="panel-desc">转动旋钮捕捉今晚的梦核徽章，点击已解锁的槽位可随时回看物语。</p>
+
+          <div class="gacha-display" id="gacha-stage">
+            <div class="capsule-orb" id="gacha-capsule">
+              <div class="capsule-glyph" id="gacha-glyph"></div>
+            </div>
+            <div class="gacha-copy">
+              <div class="gacha-meta">
+                <span class="rarity-tag" id="gacha-rarity">READY</span>
+                <strong id="gacha-name">静候今夜信号…</strong>
+              </div>
+              <p id="gacha-quote" class="gacha-quote">按下抽取，看看晚风会寄来哪一枚梦境信物。</p>
+            </div>
+          </div>
+
+          <div class="gacha-dex" id="gacha-dex" aria-label="藏品收集槽"></div>
+
+          <button type="button" id="gacha-btn" class="primary-wide-btn">
+            <span>✦ 抽取梦核胶囊</span>
           </button>
+        </article>
 
-          <div class="maker-thumb-strip" id="maker-thumb-strip" aria-label="切换 Gemini 照片场景">
-            <button type="button" class="maker-thumb-btn active" data-photo="0" title="电波演播室">
-              <img src="assets/gemini-maker.jpg" alt="演播室" />
-            </button>
-            <button type="button" class="maker-thumb-btn" data-photo="1" title="黄昏海风阳台">
-              <img src="assets/gemini-balcony.jpg" alt="海风阳台" />
-            </button>
-            <button type="button" class="maker-thumb-btn" data-photo="2" title="午夜打碟房">
-              <img src="assets/gemini-dj.jpg" alt="午夜打碟" />
-            </button>
+        <article class="panel wish-card">
+          <div class="panel-head">
+            <span class="panel-index">STARLIGHT BOTTLE</span>
+            <span class="panel-signal" id="wish-counter">已放飞 0 颗</span>
           </div>
 
-          <button type="button" class="maker-zoom-pill" id="maker-zoom-btn">🔍 查看当前高清大图</button>
-        </div>
+          <h3 class="panel-title">向夜空放飞星愿</h3>
+          <p class="panel-desc">写下一句想寄存给晚风的话，它会化作带尾迹的流星划过整片夜幕。</p>
 
-        <div class="maker-info">
-          <div class="maker-title-row">
-            <h2 class="card-title maker-heading">本电波站由 Gemini 亲手搭建</h2>
-            <span class="maker-pill">Nano Banana 插画 × Gemini 音乐</span>
+          <form id="wish-form" class="wish-form" autocomplete="off">
+            <input
+              type="text"
+              id="wish-input"
+              class="wish-input"
+              maxlength="36"
+              placeholder="例如：希望今晚的晚霞是草莓汽水味…"
+              required
+            />
+            <button type="submit" class="wish-send-btn">放飞</button>
+          </form>
+
+          <div class="wish-log" id="wish-log" aria-live="polite"></div>
+
+          <div class="wish-foot">
+            <span class="tiny-note">轻点任意星愿笺可再次升空</span>
+            <button type="button" id="clear-wishes-btn" class="text-btn">恢复默认</button>
           </div>
-          <div class="maker-bubble" id="maker-bubble">
-            「Wloeve大人的专属 City Pop 电波站已经进化到完全体啦~ 点左边缩略图可以切换我在演播室、海风阳台和午夜打碟房的三张照片，磁带机里还有 4 首原创 BGM 喔 ✦」
+        </article>
+
+        <article class="panel vibes-card">
+          <div class="panel-head">
+            <span class="panel-index">SKY CONSOLE</span>
+            <span class="panel-signal" id="spark-counter">STARDUST 0</span>
           </div>
-          <div class="maker-meta-row">
-            <span class="maker-chip">🐱 3 张 Gemini 专属场景写真</span>
-            <span class="maker-chip">🎨 3 幅 City Pop 海湾全景画廊</span>
-            <span class="maker-chip">🎵 4 首 Gemini 原创 BGM + 5 首合成曲</span>
-            <span class="maker-chip">🎹 8 键霓虹迷你电钢 &amp; 慢时光计时器</span>
+
+          <h3 class="panel-title">天空调音台</h3>
+          <p class="panel-desc">轻触氛围键，实时在背景夜空中召唤对应的梦核气象与光尘。</p>
+
+          <div class="console-grid">
+            <button type="button" class="console-pad" data-vibe="soda">
+              <span class="pad-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="14" r="4"/><circle cx="16.5" cy="8.5" r="2.5"/><circle cx="15" cy="17" r="1.5"/></svg>
+              </span>
+              <span class="pad-title">碳酸星海</span>
+              <span class="pad-sub">上升气泡</span>
+            </button>
+            <button type="button" class="console-pad" data-vibe="star">
+              <span class="pad-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2 2-7z"/></svg>
+              </span>
+              <span class="pad-title">四角星芒</span>
+              <span class="pad-sub">星群增亮</span>
+            </button>
+            <button type="button" class="console-pad" data-vibe="firework">
+              <span class="pad-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2v4m0 12v4M2 12h4m12 0h4m-2.93-7.07-2.83 2.83M7.76 16.24l-2.83 2.83m0-14.14 2.83 2.83m8.48 8.48 2.83 2.83"/></svg>
+              </span>
+              <span class="pad-title">夏夜烟花</span>
+              <span class="pad-sub">空中绽放</span>
+            </button>
+            <button type="button" class="console-pad" data-vibe="sakura">
+              <span class="pad-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3c3 3 5 6.5 3 10.5S9 18 7 15.5 6 7 12 3Z"/><path d="M12 13.5c-2 2-4.5 3.5-7 4"/></svg>
+              </span>
+              <span class="pad-title">樱落晚风</span>
+              <span class="pad-sub">花瓣飘洒</span>
+            </button>
+            <button type="button" class="console-pad" data-vibe="wave">
+              <span class="pad-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 3.5-2 5-1M2 17c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 3.5-2 5-1"/></svg>
+              </span>
+              <span class="pad-title">霓虹潮汐</span>
+              <span class="pad-sub">海面光脉</span>
+            </button>
+            <button type="button" class="console-pad" data-vibe="meteor">
+              <span class="pad-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 4 9 15m0 0-3 1 1-3m7-9-5 5m9 0-4 4"/></svg>
+              </span>
+              <span class="pad-title">流星骤雨</span>
+              <span class="pad-sub">划破夜空</span>
+            </button>
           </div>
-        </div>
+
+          <p class="console-tip">点击页面任意空白天幕，也可直接绽放一簇星尘涟漪。</p>
+        </article>
       </div>
+    </section>
+
+    <!-- ==================== CHAPTER 04: GEMINI ARCHITECT COLOPHON ==================== -->
+    <section class="chapter reveal colophon-chapter">
+      <!-- 趴在演播室卡片边缘探头打招呼的 Q 版 Gemini 小人 -->
+      <button type="button" class="chibi-peeker" id="chibi-peeker" title="戳戳正在监工的 Gemini Q 版小管家~">
+        <img src="assets/gemini-chibi-peek.png" alt="Gemini Q版探头小人" />
+      </button>
+
+      <article class="panel colophon-card" id="maker-card">
+        <!-- 微妙的四芒星设计师印记水印 -->
+        <svg class="gemini-watermark" viewBox="0 0 120 120" aria-hidden="true">
+          <path d="M60 4C63 36 84 57 116 60 84 63 63 84 60 116 57 84 36 63 4 60 36 57 57 36 60 4Z" fill="none" stroke="currentColor" stroke-width="1.1"/>
+          <circle cx="60" cy="60" r="36" fill="none" stroke="currentColor" stroke-width="0.7" stroke-dasharray="3 5"/>
+        </svg>
+
+        <div class="panel-head">
+          <span class="panel-index">04 / DESIGNED &amp; CRAFTED BY GEMINI</span>
+          <span class="panel-signal">ARCHITECT ARCHIVE · 03 SCENES</span>
+        </div>
+
+        <div class="colophon-layout">
+          <div class="colophon-media">
+            <button type="button" class="polaroid-frame" id="maker-art-btn" title="点击切换 Gemini 拟人剧照">
+              <img src="assets/gemini-studio.jpg" alt="Gemini 拟人演播室设计图" class="polaroid-img" id="maker-art" />
+              <span class="polaroid-caption" id="maker-scene-label">SCENE 01 · UI ARCHITECT</span>
+            </button>
+
+            <div class="contact-strip" id="maker-thumb-strip" aria-label="切换 Gemini 拟人剧照场景">
+              <button type="button" class="contact-thumb active" data-photo="0" title="黄昏海景设计桌">
+                <img src="assets/gemini-studio.jpg" alt="黄昏海景设计桌" />
+              </button>
+              <button type="button" class="contact-thumb" data-photo="1" title="海风阳台汽水时光">
+                <img src="assets/gemini-balcony-v2.jpg" alt="海风阳台汽水时光" />
+              </button>
+              <button type="button" class="contact-thumb" data-photo="2" title="午夜雨窗红胶打碟">
+                <img src="assets/gemini-dj-v2.jpg" alt="午夜雨窗红胶打碟" />
+              </button>
+              <button type="button" class="contact-zoom" id="maker-zoom-btn" title="放大查看高清剧照">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="colophon-copy">
+            <div class="colophon-title-row">
+              <h3 class="colophon-heading">本主页由 Gemini 亲手设计与绘筑</h3>
+              <span class="edition-badge">✦ GEMINI ARCHITECT EDITION</span>
+            </div>
+
+            <blockquote class="colophon-quote" id="maker-bubble">
+              「欢迎来到 Wloeve 的 88.6 MHz 私人电波站！从海湾晚霞、红胶唱机到全键电钢与星尘动画，都是我在这张海景设计桌前一片片拼起来的喔——点左边缩略图看看我在阳台吹风和午夜打碟的样子吧 ✦」
+            </blockquote>
+
+            <div class="spec-grid">
+              <div class="spec-item">
+                <span class="spec-label">ART DIRECTION</span>
+                <span class="spec-val">Nano Banana 同画风 7 幅剧照 + 2 枚 Q 版立绘</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">SOUNDTRACK</span>
+                <span class="spec-val">4 首 Gemini 原创 BGM + 5 组合成电台</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">INTERACTION</span>
+                <span class="spec-val">真实 FFT 频谱 · 黑白全键电钢 · Q 版桌面陪伴</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">ARCHITECTURE</span>
+                <span class="spec-val">零依赖纯静态手写 · GitHub Pages 秒级直达</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
     </section>
   </main>
 
+  <!-- 右下角可互动 Q 版 Gemini 桌面小管家 -->
+  <aside class="gemini-companion" id="gemini-companion" aria-label="Gemini Q版互动小管家">
+    <div class="companion-bubble" id="companion-bubble" role="status" aria-live="polite">
+      「晚风刚好，点击红胶唱盘或点我试试看喔 ✦」
+    </div>
+    <div class="companion-stage">
+      <div class="companion-notes" aria-hidden="true">
+        <span class="note-1">♪</span>
+        <span class="note-2">✦</span>
+        <span class="note-3">♫</span>
+      </div>
+      <button type="button" class="companion-btn" id="companion-btn" title="轻触互动 · 与 Gemini 小管家对话">
+        <img src="assets/gemini-chibi-float.png" alt="Gemini Q版小管家" class="companion-img" />
+      </button>
+      <button type="button" class="companion-minimize" id="companion-toggle" title="收起 / 唤出 Gemini 小管家" aria-label="收起或唤出小管家">
+        <span id="companion-toggle-icon">–</span>
+      </button>
+    </div>
+  </aside>
+
   <!-- 全屏高清大图灯箱 -->
-  <div class="lightbox" id="lightbox" aria-hidden="true">
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true">
     <div class="lightbox-backdrop" id="lightbox-backdrop"></div>
     <div class="lightbox-dialog">
       <button type="button" class="lightbox-close" id="lightbox-close" aria-label="关闭大图">✕</button>
+      <button type="button" class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="上一张">‹</button>
+      <button type="button" class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="下一张">›</button>
       <img src="" alt="" class="lightbox-img" id="lightbox-img" />
       <div class="lightbox-caption">
+        <span class="lightbox-index" id="lightbox-index"></span>
         <strong id="lightbox-title"></strong>
         <p id="lightbox-sub"></p>
       </div>
     </div>
   </div>
 
-  <!-- 悬浮迷你播放条 (播放时左下角出现，滚动页面也能随时切歌) -->
+  <!-- 底部悬浮高保真迷你播放条 -->
   <div class="mini-player" id="mini-player" aria-live="polite">
-    <img src="assets/hero-banner.jpg" alt="" class="mini-player-cover" id="mini-player-cover" />
+    <div class="mini-disc-wrap">
+      <img src="assets/scene-twilight.jpg" alt="" class="mini-player-cover" id="mini-player-cover" />
+      <span class="mini-disc-hole"></span>
+    </div>
     <div class="mini-player-meta">
-      <span class="mini-player-tag">ON AIR</span>
+      <span class="mini-player-tag">ON AIR · 88.6</span>
       <strong id="mini-player-title">暮色潮汐 · Tide at Twilight</strong>
     </div>
-    <button type="button" class="mini-player-btn" id="mini-play-btn" title="播放/暂停">⏸</button>
-    <button type="button" class="mini-player-btn" id="mini-next-btn" title="下一首">⏭</button>
+    <div class="mini-actions">
+      <button type="button" class="mini-btn" id="mini-prev-btn" title="上一首" aria-label="上一首">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+      </button>
+      <button type="button" class="mini-btn mini-btn-play" id="mini-play-btn" title="播放 / 暂停" aria-label="播放或暂停">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+      </button>
+      <button type="button" class="mini-btn" id="mini-next-btn" title="下一首" aria-label="下一首">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+      </button>
+    </div>
+    <div class="mini-progress-bar" id="mini-progress-bar"></div>
   </div>
 
-  <!-- Gemini AI 原创背景音乐 1：暮色潮汐 -->
+  <!-- 4 首 Gemini AI 原创背景音乐 -->
   <audio id="bgm-audio" loop preload="metadata">
     <source src="assets/bgm.mp4" type="audio/mp4" />
     <source src="assets/bgm.mp3" type="audio/mpeg" />
-    <source src="assets/bgm.wav" type="audio/wav" />
-    <source src="assets/bgm.m4a" type="audio/mp4" />
   </audio>
-
-  <!-- Gemini AI 原创背景音乐 2：午夜星际 -->
   <audio id="bgm-audio-2" loop preload="metadata">
     <source src="assets/bgm-midnight.mp4" type="audio/mp4" />
     <source src="assets/bgm-midnight.mp3" type="audio/mpeg" />
-    <source src="assets/bgm-midnight.wav" type="audio/wav" />
-    <source src="assets/bgm-midnight.m4a" type="audio/mp4" />
   </audio>
-
-  <!-- Gemini AI 原创背景音乐 3：云端晴空 -->
   <audio id="bgm-audio-3" loop preload="metadata">
     <source src="assets/bgm-pastel.mp4" type="audio/mp4" />
     <source src="assets/bgm-pastel.mp3" type="audio/mpeg" />
-    <source src="assets/bgm-pastel.wav" type="audio/wav" />
-    <source src="assets/bgm-pastel.m4a" type="audio/mp4" />
   </audio>
-
-  <!-- Gemini AI 原创背景音乐 4：星光微醺 -->
   <audio id="bgm-audio-4" loop preload="metadata">
     <source src="assets/bgm-starlight.mp4" type="audio/mp4" />
     <source src="assets/bgm-starlight.mp3" type="audio/mpeg" />
-    <source src="assets/bgm-starlight.wav" type="audio/wav" />
-    <source src="assets/bgm-starlight.m4a" type="audio/mp4" />
   </audio>
 
   <footer class="site-footer">
-    <p>✦ WLOEVE MIDNIGHT FM 88.6 · CRAFTED WITH STARLIGHT BY GEMINI ✦</p>
+    <p>✦ WLOEVE · FM 88.6 MIDNIGHT COASTAL STATION · DESIGNED WITH STARLIGHT BY GEMINI ✦</p>
   </footer>
 
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
