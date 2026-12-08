@@ -35,6 +35,22 @@
   <button id="zen-exit-btn" class="zen-exit-btn" aria-label="退出沉浸赏景模式">✦ 返回电波桌面</button>
 
   <main class="container" id="main-container">
+    <!-- 顶部 City Pop 视觉全景横幅 (支持替换为 assets/hero-banner.jpg) -->
+    <section class="card banner-card" id="banner-card">
+      <img src="assets/hero-banner.jpg" alt="City Pop 黄昏海湾全景插画" class="banner-img" id="banner-img" />
+      <div class="banner-scrim" aria-hidden="true"></div>
+      <div class="banner-content">
+        <div class="banner-tags">
+          <span class="mono-tag banner-chip">TWILIGHT COASTLINE // 1984</span>
+          <span class="mono-tag banner-chip">CITY POP × DREAMCORE</span>
+        </div>
+        <div class="banner-caption">
+          <h2>欢迎调频至 Wloeve 的午夜电波站</h2>
+          <p>晚风、海面、高架电车与永不散场的紫粉色黄昏。</p>
+        </div>
+      </div>
+    </section>
+
     <!-- Row 1: 居民证 + 磁带机 -->
     <section class="hero-grid">
       <div class="card resident-card" id="resident-card">
@@ -122,8 +138,8 @@
         <div class="cassette-shell" id="cassette-shell">
           <div class="cassette-label">
             <div class="cassette-label-top">
-              <span class="track-badge" id="track-num">TRK 01</span>
-              <span class="track-title" id="track-title">霓虹湾的晚风 (1984)</span>
+              <span class="track-badge" id="track-num">AI BGM</span>
+              <span class="track-title" id="track-title">Gemini 原创 · 午夜海湾电波</span>
             </div>
             <div class="cassette-window">
               <div class="reel reel-left" id="reel-left">
@@ -135,8 +151,8 @@
               </div>
             </div>
             <div class="cassette-label-bottom">
-              <span id="track-mood">Fender Rhodes · 92 BPM · Sunset</span>
-              <span>C-60</span>
+              <span id="track-mood">Gemini Music AI · City Pop BGM · Loop</span>
+              <span>C-90</span>
             </div>
           </div>
         </div>
@@ -328,10 +344,49 @@
         </div>
       </article>
     </section>
+
+    <!-- Row 4: Gemini 猫娘制作者署名卡 -->
+    <section class="card maker-card" id="maker-card">
+      <div class="card-header-strip">
+        <span class="mono-tag">✦ CRAFTED BY GEMINI</span>
+        <span class="mono-tag">AI STUDIO ASSISTANT · CLICK ART TO CHAT</span>
+      </div>
+
+      <div class="maker-layout">
+        <button type="button" class="maker-art-wrap" id="maker-art-btn" title="点点看 Gemini 会说什么~">
+          <img src="assets/gemini-maker.jpg" alt="Gemini 猫娘在电波演播室制作主页的插画" class="maker-art" id="maker-art" />
+          <span class="maker-star-badge">✦</span>
+        </button>
+
+        <div class="maker-info">
+          <div class="maker-title-row">
+            <h2 class="card-title">本电波站由 Gemini 亲手搭建</h2>
+            <span class="maker-pill">Nano Banana 插画 × Gemini 音乐</span>
+          </div>
+          <div class="maker-bubble" id="maker-bubble">
+            「Wloeve大人的专属 City Pop 电波站已调频完毕~ 点击磁带机即可收听我谱写的原创午夜 BGM，点我的插画还能解锁隐藏对话喔 ✦」
+          </div>
+          <div class="maker-meta-row">
+            <span class="maker-chip">🎨 平涂二次元视觉设计</span>
+            <span class="maker-chip">🎵 Gemini 原创 BGM + 5 首合成曲</span>
+            <span class="maker-chip">🎹 8 键霓虹迷你电钢</span>
+            <span class="maker-chip">🌌 全屏互动梦核画布</span>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
+  <!-- Gemini AI 原创背景音乐播放器 (原生支持 mp4 / mp3 / wav / m4a) -->
+  <audio id="bgm-audio" loop preload="metadata">
+    <source src="assets/bgm.mp4" type="audio/mp4" />
+    <source src="assets/bgm.mp3" type="audio/mpeg" />
+    <source src="assets/bgm.wav" type="audio/wav" />
+    <source src="assets/bgm.m4a" type="audio/mp4" />
+  </audio>
+
   <footer class="site-footer">
-    <p>✦ WLOEVE MIDNIGHT FM 88.6 · MADE WITH CITY POP VIBES &amp; STARLIGHT ✦</p>
+    <p>✦ WLOEVE MIDNIGHT FM 88.6 · CRAFTED WITH STARLIGHT BY GEMINI ✦</p>
   </footer>
 
   <script src="app.js"></script>
