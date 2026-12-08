@@ -1,7 +1,8 @@
-/* WLOEVE // MIDNIGHT FM 88.6 (v3 - Gemini BGM & Maker Edition) */
+/* WLOEVE // MIDNIGHT FM 88.6 (v7 - 4 AI BGMs, Floating Mini Player, 3-Scene Gemini Album & Gallery) */
 (() => {
   const $ = (id) => document.getElementById(id);
   const pad = (n) => String(n).padStart(2, "0");
+  const fmtTime = (s) => (!Number.isFinite(s) || s < 0 ? "00:00" : `${pad(Math.floor(s / 60))}:${pad(Math.floor(s % 60))}`);
 
   // 1. 实时时钟、到访次数、星屑计数与居民证互动
   const weekdays = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
@@ -13,14 +14,14 @@
   updateClock();
   setInterval(updateClock, 1000);
 
-  const visits = Number(localStorage.getItem("wloeve_station_visits_v3") || "0") + 1;
-  localStorage.setItem("wloeve_station_visits_v3", String(visits));
+  const visits = Number(localStorage.getItem("wloeve_station_visits_v7") || "0") + 1;
+  localStorage.setItem("wloeve_station_visits_v7", String(visits));
   $("visit-badge").textContent = `SIGNAL #${String(visits).padStart(3, "0")}`;
 
-  let sparks = Number(localStorage.getItem("wloeve_sparks_v3") || "0");
+  let sparks = Number(localStorage.getItem("wloeve_sparks_v7") || "0");
   const addSparks = (n = 1) => {
     sparks += n;
-    localStorage.setItem("wloeve_sparks_v3", String(sparks));
+    localStorage.setItem("wloeve_sparks_v7", String(sparks));
     $("spark-counter").textContent = `星屑 ${sparks}`;
   };
   $("spark-counter").textContent = `星屑 ${sparks}`;
@@ -66,45 +67,98 @@
     residentCard.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg)";
   });
 
-  // 图片加载容错：未放素材时不显示破图图标
-  ["banner-img", "maker-art"].forEach((id) => {
-    const img = $(id);
-    if (img) img.addEventListener("error", () => (img.style.opacity = "0"));
+  // 全屏高清大图灯箱
+  const lightbox = $("lightbox");
+  const openLightbox = (src, title, sub) => {
+    $("lightbox-img").src = src;
+    $("lightbox-img").alt = title;
+    $("lightbox-title").textContent = title;
+    $("lightbox-sub").textContent = sub || "";
+    lightbox.classList.add("open");
+    lightbox.setAttribute("aria-hidden", "false");
+  };
+  const closeLightbox = () => {
+    lightbox.classList.remove("open");
+    lightbox.setAttribute("aria-hidden", "true");
+  };
+  $("lightbox-close").addEventListener("click", closeLightbox);
+  $("lightbox-backdrop").addEventListener("click", closeLightbox);
+  window.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLightbox(); });
+
+  // 主题联动横幅配置
+  const bannerThemes = {
+    sunset: { src: "assets/hero-banner.jpg", tag: "TWILIGHT COASTLINE // 1984", title: "欢迎调频至 Wloeve 的午夜电波站", sub: "晚风、海面、高架电车与永不散场的紫粉色黄昏。" },
+    midnight: { src: "assets/gallery-neon-drive.jpg", tag: "MIDNIGHT NEON DRIVE // FM 88.6", title: "午夜霓虹海岸线 · 正在放送", sub: "街角发光的自动贩卖机、弯月与倒映在海面的城市霓虹。" },
+    pastel: { src: "assets/gallery-pastel-cloud.jpg", tag: "PASTEL CLOUD STATION // DREAMCORE", title: "云端海边车站 · 晴空梦核", sub: "樱粉色积雨云、澄澈海面与等待夏风的无人站台。" }
+  };
+  let activeBanner = bannerThemes.sunset;
+  const setBanner = (info) => {
+    activeBanner = info;
+    $("banner-img").src = info.src;
+    $("banner-tag-1").textContent = info.tag || "CITY POP GALLERY";
+    $("banner-title").textContent = info.title;
+    $("banner-sub").textContent = info.sub;
+  };
+  $("banner-zoom-btn").addEventListener("click", () => openLightbox(activeBanner.src, activeBanner.title, activeBanner.sub));
+
+  // 画廊互动
+  document.querySelectorAll(".gallery-item").forEach((item) => {
+    const src = item.dataset.src, title = item.dataset.title, sub = item.dataset.sub;
+    item.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-action]");
+      if (btn && btn.dataset.action === "banner") {
+        e.stopPropagation();
+        setBanner({ src, tag: "SELECTED GALLERY COVER", title, sub });
+        spawnBurst(e.clientX, e.clientY, 12);
+        addSparks(3);
+      } else {
+        openLightbox(src, title, sub);
+      }
+    });
   });
 
-  // Gemini 猫娘署名卡互动对话
-  const makerLines = [
-    "「Wloeve大人的专属 City Pop 电波站已调频完毕~ 点击磁带机即可收听我谱写的原创午夜 BGM ✦」",
-    "「按电脑键盘 A S D F G H J K 可以直接弹奏霓虹迷你电钢，试试看能不能弹出你喜欢的旋律♪」",
-    "「点右上角的「👁 赏景」按钮，可以把整片黄昏海湾与电车当成动态壁纸欣赏喔~」",
-    "「扭蛋机里藏了 3 款 SSR 梦核稀有碎片，看看今天能不能一发入魂吧 ✨」",
-    "「这幅演播室插画和背景音乐都是专门为 Wloeve大人定制的，随时欢迎再找我继续迭代！」"
+  // Gemini 猫娘 3 场景相册互动
+  const makerPhotos = [
+    { src: "assets/gemini-maker.jpg", title: "✦ CRAFTED BY GEMINI · 电波演播室", sub: "在紫粉色海湾窗边为 Wloeve大人搭建主页的 Gemini。", line: "「Wloeve大人的专属 City Pop 电波站已经进化到完全体啦~ 点左边缩略图可以切换我在演播室、海风阳台和午夜打碟房的三张照片 ✦」" },
+    { src: "assets/gemini-balcony.jpg", title: "✦ GEMINI · 黄昏海风阳台", sub: "吹着晚风喝草莓碳酸汽水，看月光落进海面。", line: "「刚写完代码出来吹吹海风~ 这瓶粉红色汽水冰冰凉凉的，Wloeve大人也一起来听听《暮色潮汐》吧 🥤」" },
+    { src: "assets/gemini-dj.jpg", title: "✦ GEMINI · 午夜星光打碟房", sub: "戴上发光耳机，为电波站现场放送 4 首原创 BGM。", line: "「午夜 DJ 模式 ON！磁带机里放了 4 首不同风格的原创 BGM，滚动页面时左下角还有迷你播放条可以随时切歌喔 🎧」" }
   ];
-  let makerIdx = 0;
-  const makerBtn = $("maker-art-btn");
-  if (makerBtn) {
-    makerBtn.addEventListener("click", (e) => {
-      makerIdx = (makerIdx + 1) % makerLines.length;
-      $("maker-bubble").textContent = makerLines[makerIdx];
-      spawnBurst(e.clientX, e.clientY, 16, ["#ff9fd2", "#9e8cff", "#7be8ff", "#ffe999"]);
-      playTone(659.25, 0.45, "bell");
-      addSparks(4);
-    });
-  }
+  let makerPhotoIdx = 0;
+  const thumbBtns = document.querySelectorAll(".maker-thumb-btn");
+  const selectMakerPhoto = (idx) => {
+    makerPhotoIdx = idx % makerPhotos.length;
+    const p = makerPhotos[makerPhotoIdx];
+    $("maker-art").src = p.src;
+    $("maker-bubble").textContent = p.line;
+    thumbBtns.forEach((b) => b.classList.toggle("active", Number(b.dataset.photo) === makerPhotoIdx));
+  };
+  thumbBtns.forEach((b) => b.addEventListener("click", (e) => {
+    selectMakerPhoto(Number(b.dataset.photo));
+    spawnBurst(e.clientX, e.clientY, 10);
+    addSparks(2);
+  }));
+  $("maker-art-btn").addEventListener("click", (e) => {
+    selectMakerPhoto((makerPhotoIdx + 1) % makerPhotos.length);
+    spawnBurst(e.clientX, e.clientY, 16, ["#ff9fd2", "#9e8cff", "#7be8ff", "#ffe999"]);
+    playTone(659.25, 0.45, "bell");
+    addSparks(4);
+  });
+  $("maker-zoom-btn").addEventListener("click", () => {
+    const p = makerPhotos[makerPhotoIdx];
+    openLightbox(p.src, p.title, p.sub);
+  });
 
   // 2. 主题切换、VHS 滤镜与沉浸赏景模式
-  let currentTheme = localStorage.getItem("wloeve_theme_v3") || "sunset";
-  document.documentElement.setAttribute("data-theme", currentTheme);
-  const themeBtns = document.querySelectorAll("[data-set-theme]");
-  themeBtns.forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.setTheme === currentTheme);
-    btn.addEventListener("click", () => {
-      currentTheme = btn.dataset.setTheme;
-      document.documentElement.setAttribute("data-theme", currentTheme);
-      localStorage.setItem("wloeve_theme_v3", currentTheme);
-      themeBtns.forEach((b) => b.classList.toggle("active", b === btn));
-    });
-  });
+  let currentTheme = localStorage.getItem("wloeve_theme_v7") || "sunset";
+  const applyTheme = (theme) => {
+    currentTheme = theme;
+    document.documentElement.setAttribute("data-theme", currentTheme);
+    localStorage.setItem("wloeve_theme_v7", currentTheme);
+    document.querySelectorAll("[data-set-theme]").forEach((b) => b.classList.toggle("active", b.dataset.setTheme === currentTheme));
+    if (bannerThemes[currentTheme]) setBanner(bannerThemes[currentTheme]);
+  };
+  applyTheme(currentTheme);
+  document.querySelectorAll("[data-set-theme]").forEach((btn) => btn.addEventListener("click", () => applyTheme(btn.dataset.setTheme)));
 
   $("vhs-toggle").addEventListener("click", () => {
     const on = $("vhs-overlay").classList.toggle("active");
@@ -160,7 +214,7 @@
     particles.push({ x: e.clientX, y: e.clientY, vx: (Math.random() - 0.5) * 0.6, vy: -0.4 - Math.random() * 0.5, gravity: 0, size: 2.2, color: Math.random() > 0.5 ? "#ffe6f5" : "#9cf0ff", life: 0.72 });
   });
   window.addEventListener("click", (e) => {
-    if (e.target.closest(".card, .top-bar, .zen-exit-btn")) return;
+    if (e.target.closest(".card, .top-bar, .zen-exit-btn, .lightbox, .mini-player")) return;
     spawnBurst(e.clientX, e.clientY, 14); addSparks(2);
     if (Math.random() < 0.45) spawnMeteor();
   });
@@ -282,8 +336,8 @@
   }
   animateSky();
 
-  // 4. Gemini 原创 BGM + Web Audio 5首 City Pop 磁带机 + 鼓点 + 细雨
-  const bgmAudio = $("bgm-audio");
+  // 4. 4首 Gemini 原创 BGM + 5首合成曲 + 进度条 + 悬浮迷你播放条
+  const audioEls = [$("bgm-audio"), $("bgm-audio-2"), $("bgm-audio-3"), $("bgm-audio-4")];
   let audioCtx = null, masterGain = null, volumeLevel = 0.75;
   const ensureAudio = () => {
     if (!audioCtx) {
@@ -294,28 +348,62 @@
     }
     if (audioCtx.state === "suspended") audioCtx.resume();
   };
-  if (bgmAudio) bgmAudio.volume = volumeLevel;
+  audioEls.forEach((a) => { if (a) a.volume = volumeLevel; });
   $("volume-slider").addEventListener("input", () => {
     volumeLevel = Number($("volume-slider").value) / 100;
     if (masterGain) masterGain.gain.value = volumeLevel;
-    if (bgmAudio) bgmAudio.volume = volumeLevel;
+    audioEls.forEach((a) => { if (a) a.volume = volumeLevel; });
   });
 
   const tracks = [
-    { type: "audio", num: "AI BGM", title: "Gemini 原创 · 午夜海湾电波", mood: "Gemini Music AI · 80 BPM · City Pop" },
-    { type: "synth", num: "TRK 01", title: "霓虹湾的晚风 (1984)", mood: "Fender Rhodes · 92 BPM · Sunset", bpm: 92, chords: [[261.63, 329.63, 392, 493.88], [246.94, 311.13, 369.99, 440], [220, 261.63, 329.63, 392], [196, 246.94, 293.66, 349.23]], arp: [523.25, 659.25, 783.99, 987.77, 880, 783.99, 659.25, 587.33] },
-    { type: "synth", num: "TRK 02", title: "碳酸星海 (Dreamcore)", mood: "Dream Pad · 84 BPM · Ethereal", bpm: 84, chords: [[293.66, 349.23, 440, 523.25], [196, 246.94, 293.66, 392], [261.63, 329.63, 392, 493.88], [220, 261.63, 329.63, 440]], arp: [587.33, 698.46, 880, 783.99, 659.25, 783.99, 987.77, 880] },
-    { type: "synth", num: "TRK 03", title: "午夜末班电车", mood: "Lo-Fi Keys · 98 BPM · Midnight", bpm: 98, chords: [[174.61, 220, 261.63, 329.63], [196, 246.94, 293.66, 349.23], [164.81, 196, 246.94, 293.66], [220, 261.63, 329.63, 392]], arp: [659.25, 587.33, 523.25, 659.25, 783.99, 659.25, 587.33, 523.25] },
-    { type: "synth", num: "TRK 04", title: "涩谷雨夜霓虹", mood: "Urban Jazz9 · 88 BPM · Rainy", bpm: 88, chords: [[220, 261.63, 329.63, 392], [293.66, 349.23, 440, 523.25], [196, 246.94, 293.66, 349.23], [261.63, 329.63, 392, 493.88]], arp: [440, 523.25, 659.25, 783.99, 698.46, 659.25, 587.33, 523.25] },
-    { type: "synth", num: "TRK 05", title: "草莓汽水云端", mood: "Pastel Pop · 104 BPM · Sweet", bpm: 104, chords: [[261.63, 329.63, 392, 523.25], [293.66, 369.99, 440, 587.33], [329.63, 392, 493.88, 659.25], [392, 493.88, 587.33, 783.99]], arp: [523.25, 587.33, 659.25, 783.99, 880, 783.99, 659.25, 523.25] }
+    { type: "audio", audioIdx: 0, cover: "assets/hero-banner.jpg", num: "AI BGM 01", title: "暮色潮汐 · Tide at Twilight", mood: "Gemini Music AI · 80 BPM · Sunset City Pop" },
+    { type: "audio", audioIdx: 1, cover: "assets/gallery-neon-drive.jpg", num: "AI BGM 02", title: "午夜星际 · Midnight Horizon", mood: "Gemini Music AI · 80 BPM · J-Dream Pop" },
+    { type: "audio", audioIdx: 2, cover: "assets/gallery-pastel-cloud.jpg", num: "AI BGM 03", title: "云端晴空 · Ticket to August", mood: "Gemini Music AI · 120 BPM · Summer Pop" },
+    { type: "audio", audioIdx: 3, cover: "assets/gemini-dj.jpg", num: "AI BGM 04", title: "星光微醺 · Orion at the Window", mood: "Gemini Music AI · 120 BPM · Artcore Dream" },
+    { type: "synth", cover: "assets/gemini-balcony.jpg", num: "SYNTH 01", title: "霓虹湾的晚风 (1984)", mood: "Fender Rhodes · 92 BPM · Sunset", bpm: 92, chords: [[261.63, 329.63, 392, 493.88], [246.94, 311.13, 369.99, 440], [220, 261.63, 329.63, 392], [196, 246.94, 293.66, 349.23]], arp: [523.25, 659.25, 783.99, 987.77, 880, 783.99, 659.25, 587.33] },
+    { type: "synth", cover: "assets/gemini-maker.jpg", num: "SYNTH 02", title: "碳酸星海 (Dreamcore)", mood: "Dream Pad · 84 BPM · Ethereal", bpm: 84, chords: [[293.66, 349.23, 440, 523.25], [196, 246.94, 293.66, 392], [261.63, 329.63, 392, 493.88], [220, 261.63, 329.63, 440]], arp: [587.33, 698.46, 880, 783.99, 659.25, 783.99, 987.77, 880] },
+    { type: "synth", cover: "assets/gallery-neon-drive.jpg", num: "SYNTH 03", title: "午夜末班电车", mood: "Lo-Fi Keys · 98 BPM · Midnight", bpm: 98, chords: [[174.61, 220, 261.63, 329.63], [196, 246.94, 293.66, 349.23], [164.81, 196, 246.94, 293.66], [220, 261.63, 329.63, 392]], arp: [659.25, 587.33, 523.25, 659.25, 783.99, 659.25, 587.33, 523.25] },
+    { type: "synth", cover: "assets/hero-banner.jpg", num: "SYNTH 04", title: "涩谷雨夜霓虹", mood: "Urban Jazz9 · 88 BPM · Rainy", bpm: 88, chords: [[220, 261.63, 329.63, 392], [293.66, 349.23, 440, 523.25], [196, 246.94, 293.66, 349.23], [261.63, 329.63, 392, 493.88]], arp: [440, 523.25, 659.25, 783.99, 698.46, 659.25, 587.33, 523.25] },
+    { type: "synth", cover: "assets/gallery-pastel-cloud.jpg", num: "SYNTH 05", title: "草莓汽水云端", mood: "Pastel Pop · 104 BPM · Sweet", bpm: 104, chords: [[261.63, 329.63, 392, 523.25], [293.66, 369.99, 440, 587.33], [329.63, 392, 493.88, 659.25], [392, 493.88, 587.33, 783.99]], arp: [523.25, 587.33, 659.25, 783.99, 880, 783.99, 659.25, 523.25] }
   ];
 
   let currentTrack = 0, isPlaying = false, isBeatOn = true, isRainOn = false, stepTimer = null, stepCount = 0, rainNode = null;
+  const quickBtns = document.querySelectorAll(".quick-track-btn");
   const renderTrack = () => {
     const t = tracks[currentTrack];
-    $("track-num").textContent = t.num; $("track-title").textContent = t.title; $("track-mood").textContent = t.mood;
+    $("track-num").textContent = t.num;
+    $("track-title").textContent = t.title;
+    $("track-mood").textContent = t.mood;
+    if (t.cover) {
+      $("track-cover").src = t.cover;
+      $("mini-player-cover").src = t.cover;
+    }
+    $("mini-player-title").textContent = t.title;
+    $("cassette-progress-wrap").style.opacity = t.type === "audio" ? "1" : "0.4";
+    quickBtns.forEach((b) => {
+      const idx = Number(b.dataset.trackIdx);
+      b.classList.toggle("active", idx === 4 ? currentTrack >= 4 : currentTrack === idx);
+    });
   };
   renderTrack();
+
+  // 进度条实时同步与拖动
+  audioEls.forEach((el, idx) => {
+    if (!el) return;
+    el.addEventListener("timeupdate", () => {
+      const t = tracks[currentTrack];
+      if (t.type !== "audio" || t.audioIdx !== idx) return;
+      $("time-current").textContent = fmtTime(el.currentTime);
+      $("time-total").textContent = fmtTime(el.duration || 180);
+      if (el.duration) $("bgm-seek").value = String((el.currentTime / el.duration) * 100);
+    });
+  });
+  $("bgm-seek").addEventListener("input", () => {
+    const t = tracks[currentTrack];
+    if (t.type !== "audio") return;
+    const el = audioEls[t.audioIdx];
+    if (el && el.duration) el.currentTime = (Number($("bgm-seek").value) / 100) * el.duration;
+  });
 
   const playChord = (freqs, dur) => {
     const now = audioCtx.currentTime, g = audioCtx.createGain(), f = audioCtx.createBiquadFilter();
@@ -348,9 +436,15 @@
 
   const stopPlayer = (ui = true) => {
     clearInterval(stepTimer); stepTimer = null;
-    if (bgmAudio) bgmAudio.pause();
+    audioEls.forEach((a) => { if (a) a.pause(); });
     isPlaying = false;
-    if (ui) { $("cassette-shell").classList.remove("playing"); $("play-toggle-btn").textContent = "▶ 播放电台"; $("synth-status").textContent = "STANDBY"; }
+    if (ui) {
+      $("cassette-shell").classList.remove("playing");
+      $("play-toggle-btn").textContent = "▶ 播放电台";
+      $("synth-status").textContent = "STANDBY";
+      $("mini-player").classList.remove("visible");
+      $("mini-play-btn").textContent = "▶";
+    }
   };
   const startPlayer = () => {
     ensureAudio(); stopPlayer(false);
@@ -359,14 +453,16 @@
     $("cassette-shell").classList.add("playing");
     $("play-toggle-btn").textContent = "⏸ 暂停电台";
     $("synth-status").textContent = t.type === "audio" ? "AI BGM ●" : "SYNTH ●";
+    $("mini-player").classList.add("visible");
+    $("mini-play-btn").textContent = "⏸";
 
-    if (t.type === "audio" && bgmAudio) {
-      bgmAudio.volume = volumeLevel;
-      bgmAudio.play().catch(() => {
-        // 若尚未放入 assets/bgm.mp4，自动切换到 TRK 01 实时合成曲
-        currentTrack = 1; renderTrack(); startPlayer();
-      });
-      return;
+    if (t.type === "audio") {
+      const el = audioEls[t.audioIdx];
+      if (el) {
+        el.volume = volumeLevel;
+        el.play().catch(() => { currentTrack = 4; renderTrack(); startPlayer(); });
+        return;
+      }
     }
     const stepMs = (60 / t.bpm / 2) * 1000;
     const run = () => {
@@ -378,10 +474,16 @@
     run(); stepTimer = setInterval(run, stepMs);
   };
 
+  const nextTrack = () => { currentTrack = (currentTrack + 1) % tracks.length; stepCount = 0; renderTrack(); if (isPlaying) startPlayer(); };
   $("play-toggle-btn").addEventListener("click", () => (isPlaying ? stopPlayer() : startPlayer()));
+  $("mini-play-btn").addEventListener("click", () => (isPlaying ? stopPlayer() : startPlayer()));
+  $("mini-next-btn").addEventListener("click", nextTrack);
   $("beat-toggle-btn").addEventListener("click", () => { isBeatOn = !isBeatOn; $("beat-toggle-btn").classList.toggle("active", isBeatOn); });
   $("prev-track-btn").addEventListener("click", () => { currentTrack = (currentTrack - 1 + tracks.length) % tracks.length; stepCount = 0; renderTrack(); if (isPlaying) startPlayer(); });
-  $("next-track-btn").addEventListener("click", () => { currentTrack = (currentTrack + 1) % tracks.length; stepCount = 0; renderTrack(); if (isPlaying) startPlayer(); });
+  $("next-track-btn").addEventListener("click", nextTrack);
+  quickBtns.forEach((b) => b.addEventListener("click", () => {
+    currentTrack = Number(b.dataset.trackIdx); stepCount = 0; renderTrack(); startPlayer();
+  }));
   $("rain-toggle-btn").addEventListener("click", () => {
     ensureAudio();
     if (!isRainOn) {
@@ -425,7 +527,7 @@
     { id: 11, rarity: "R", emoji: "🍢", name: "凌晨三点的便利店关东煮", quote: "热腾腾的萝卜和鱼板，专门治愈深夜突然饿了的旅人。" },
     { id: 12, rarity: "SSR", emoji: "🌠", name: "四芒星许愿流星", quote: "超稀有电波！现在去右边放飞一颗星愿，幸运值翻倍。" }
   ];
-  const collected = new Set(JSON.parse(localStorage.getItem("wloeve_gacha_collected_v3") || "[]"));
+  const collected = new Set(JSON.parse(localStorage.getItem("wloeve_gacha_collected_v7") || "[]"));
   const renderDex = () => {
     $("gacha-count").textContent = `图鉴 ${collected.size} / ${gachaPool.length}`;
     $("gacha-dex").innerHTML = "";
@@ -443,7 +545,7 @@
   $("gacha-btn").addEventListener("click", (e) => {
     $("gacha-capsule").classList.remove("shaking"); void $("gacha-capsule").offsetWidth; $("gacha-capsule").classList.add("shaking");
     const it = gachaPool[Math.floor(Math.random() * gachaPool.length)];
-    collected.add(it.id); localStorage.setItem("wloeve_gacha_collected_v3", JSON.stringify([...collected]));
+    collected.add(it.id); localStorage.setItem("wloeve_gacha_collected_v7", JSON.stringify([...collected]));
     renderDex(); addSparks(it.rarity === "SSR" ? 15 : 4);
     setTimeout(() => {
       $("gacha-emoji").textContent = it.emoji; $("gacha-rarity").textContent = it.rarity;
@@ -456,7 +558,7 @@
 
   // 6. 星愿漂流瓶
   const defaultWishes = ["今晚的晚风好温柔", "想要一直听 City Pop", "去海边坐一次末班电车"];
-  let wishes = JSON.parse(localStorage.getItem("wloeve_star_wishes_v3") || "null") || [...defaultWishes];
+  let wishes = JSON.parse(localStorage.getItem("wloeve_star_wishes_v7") || "null") || [...defaultWishes];
   const renderWishes = () => {
     $("wish-log").innerHTML = "";
     wishes.slice(0, 12).forEach((text) => {
@@ -474,11 +576,11 @@
     const val = $("wish-input").value.trim();
     if (!val) return;
     wishes.unshift(val); if (wishes.length > 30) wishes = wishes.slice(0, 30);
-    localStorage.setItem("wloeve_star_wishes_v3", JSON.stringify(wishes));
+    localStorage.setItem("wloeve_star_wishes_v7", JSON.stringify(wishes));
     $("wish-input").value = ""; renderWishes(); spawnMeteor(val); playTone(659.25, 0.5, "bell"); addSparks(5);
   });
   $("clear-wishes-btn").addEventListener("click", () => {
-    wishes = [...defaultWishes]; localStorage.setItem("wloeve_star_wishes_v3", JSON.stringify(wishes)); renderWishes();
+    wishes = [...defaultWishes]; localStorage.setItem("wloeve_star_wishes_v7", JSON.stringify(wishes)); renderWishes();
   });
 
   // 7. 霓虹迷你电钢 (A-K 弹奏 + 示范旋律)

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=7" />
 </head>
 <body>
   <canvas id="sky-canvas" aria-hidden="true"></canvas>
@@ -35,18 +35,19 @@
   <button id="zen-exit-btn" class="zen-exit-btn" aria-label="退出沉浸赏景模式">✦ 返回电波桌面</button>
 
   <main class="container" id="main-container">
-    <!-- 顶部 City Pop 视觉全景横幅 (支持替换为 assets/hero-banner.jpg) -->
+    <!-- 顶部 City Pop 视觉全景横幅 (随黄昏/午夜/云端主题联动切换) -->
     <section class="card banner-card" id="banner-card">
       <img src="assets/hero-banner.jpg" alt="City Pop 黄昏海湾全景插画" class="banner-img" id="banner-img" />
       <div class="banner-scrim" aria-hidden="true"></div>
+      <button type="button" class="banner-zoom-btn" id="banner-zoom-btn" title="全屏欣赏当前插画">🔍 大图</button>
       <div class="banner-content">
         <div class="banner-tags">
-          <span class="mono-tag banner-chip">TWILIGHT COASTLINE // 1984</span>
+          <span class="mono-tag banner-chip" id="banner-tag-1">TWILIGHT COASTLINE // 1984</span>
           <span class="mono-tag banner-chip">CITY POP × DREAMCORE</span>
         </div>
         <div class="banner-caption">
-          <h2>欢迎调频至 Wloeve 的午夜电波站</h2>
-          <p>晚风、海面、高架电车与永不散场的紫粉色黄昏。</p>
+          <h2 id="banner-title">欢迎调频至 Wloeve 的午夜电波站</h2>
+          <p id="banner-sub">晚风、海面、高架电车与永不散场的紫粉色黄昏。</p>
         </div>
       </div>
     </section>
@@ -111,8 +112,11 @@
         <div class="cassette-shell" id="cassette-shell">
           <div class="cassette-label">
             <div class="cassette-label-top">
-              <span class="track-badge" id="track-num">AI BGM</span>
-              <span class="track-title" id="track-title">Gemini 原创 · 午夜海湾电波</span>
+              <img src="assets/hero-banner.jpg" alt="专辑封面" class="track-cover" id="track-cover" />
+              <div class="track-title-group">
+                <span class="track-badge" id="track-num">AI BGM 01</span>
+                <span class="track-title" id="track-title">暮色潮汐 · Tide at Twilight</span>
+              </div>
             </div>
             <div class="cassette-window">
               <div class="reel reel-left" id="reel-left">
@@ -124,16 +128,30 @@
               </div>
             </div>
             <div class="cassette-label-bottom">
-              <span id="track-mood">Gemini Music AI · City Pop BGM · Loop</span>
+              <span id="track-mood">Gemini Music AI · 80 BPM · City Pop</span>
               <span>C-90</span>
             </div>
           </div>
         </div>
 
+        <div class="cassette-progress-wrap" id="cassette-progress-wrap">
+          <span class="time-stamp" id="time-current">00:00</span>
+          <input type="range" id="bgm-seek" class="bgm-seek" min="0" max="100" value="0" aria-label="音乐播放进度" />
+          <span class="time-stamp" id="time-total">03:00</span>
+        </div>
+
         <div class="cassette-controls">
           <button id="prev-track-btn" class="ctrl-btn" title="上一首" aria-label="上一首">⏮</button>
-          <button id="play-toggle-btn" class="ctrl-btn play-btn" title="播放 / 暂停实时合成音乐">▶ 播放电台</button>
+          <button id="play-toggle-btn" class="ctrl-btn play-btn" title="播放 / 暂停电台音乐">▶ 播放电台</button>
           <button id="next-track-btn" class="ctrl-btn" title="下一首" aria-label="下一首">⏭</button>
+        </div>
+
+        <div class="track-quick-pills" id="track-quick-pills" aria-label="快捷切换曲目">
+          <button type="button" class="quick-track-btn active" data-track-idx="0">🌅 暮色潮汐</button>
+          <button type="button" class="quick-track-btn" data-track-idx="1">🌃 午夜星际</button>
+          <button type="button" class="quick-track-btn" data-track-idx="2">☁️ 云端晴空</button>
+          <button type="button" class="quick-track-btn" data-track-idx="3">✨ 星光微醺</button>
+          <button type="button" class="quick-track-btn" data-track-idx="4">🎹 合成电台</button>
         </div>
 
         <div class="cassette-extras">
@@ -318,39 +336,132 @@
       </article>
     </section>
 
-    <!-- Row 4: Gemini 猫娘制作者署名卡 -->
+    <!-- Row 4: 梦核视觉画廊 -->
+    <section class="card gallery-card" id="gallery-card">
+      <div class="card-header-strip">
+        <span class="mono-tag">✦ DREAMCORE ART GALLERY</span>
+        <span class="mono-tag">NANO BANANA ILLUSTRATIONS · CLICK TO ZOOM</span>
+      </div>
+
+      <div class="gallery-header-row">
+        <div>
+          <h2 class="card-title">梦核视觉画廊</h2>
+          <p class="card-desc">三幅不同时段的 City Pop 平涂二次元海湾风景，点击可全屏赏图或一键设为顶部封面。</p>
+        </div>
+      </div>
+
+      <div class="gallery-grid">
+        <article class="gallery-item" data-src="assets/hero-banner.jpg" data-title="01 · 黄昏海湾电车" data-sub="晚风、海面、高架电车与永不散场的紫粉色黄昏。" data-theme-bind="sunset">
+          <img src="assets/hero-banner.jpg" alt="黄昏海湾电车插画" class="gallery-thumb" />
+          <div class="gallery-overlay">
+            <span class="gallery-badge">SUNSET</span>
+            <strong>黄昏海湾电车</strong>
+            <div class="gallery-item-actions">
+              <button type="button" class="gallery-mini-btn" data-action="zoom">🔍 大图</button>
+              <button type="button" class="gallery-mini-btn" data-action="banner">✦ 设为封面</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="gallery-item" data-src="assets/gallery-neon-drive.jpg" data-title="02 · 午夜霓虹海岸" data-sub="街角发光的自动贩卖机、弯月与倒映在海面的城市霓虹。" data-theme-bind="midnight">
+          <img src="assets/gallery-neon-drive.jpg" alt="午夜霓虹海岸插画" class="gallery-thumb" />
+          <div class="gallery-overlay">
+            <span class="gallery-badge">MIDNIGHT</span>
+            <strong>午夜霓虹海岸</strong>
+            <div class="gallery-item-actions">
+              <button type="button" class="gallery-mini-btn" data-action="zoom">🔍 大图</button>
+              <button type="button" class="gallery-mini-btn" data-action="banner">✦ 设为封面</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="gallery-item" data-src="assets/gallery-pastel-cloud.jpg" data-title="03 · 云端海边车站" data-sub="樱粉色积雨云、澄澈海面与等待夏风的无人站台。" data-theme-bind="pastel">
+          <img src="assets/gallery-pastel-cloud.jpg" alt="云端海边车站插画" class="gallery-thumb" />
+          <div class="gallery-overlay">
+            <span class="gallery-badge">PASTEL</span>
+            <strong>云端海边车站</strong>
+            <div class="gallery-item-actions">
+              <button type="button" class="gallery-mini-btn" data-action="zoom">🔍 大图</button>
+              <button type="button" class="gallery-mini-btn" data-action="banner">✦ 设为封面</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Row 5: Gemini 猫娘制作者大幅署名卡（3张专属照片相册） -->
     <section class="card maker-card" id="maker-card">
       <div class="card-header-strip">
         <span class="mono-tag">✦ CRAFTED BY GEMINI</span>
-        <span class="mono-tag">AI STUDIO ASSISTANT · CLICK ART TO CHAT</span>
+        <span class="mono-tag">STUDIO PHOTO ALBUM · 3 SCENES</span>
       </div>
 
       <div class="maker-layout">
-        <button type="button" class="maker-art-wrap" id="maker-art-btn" title="点点看 Gemini 会说什么~">
-          <img src="assets/gemini-maker.jpg" alt="Gemini 猫娘在电波演播室制作主页的插画" class="maker-art" id="maker-art" />
-          <span class="maker-star-badge">✦</span>
-        </button>
+        <div class="maker-art-col">
+          <button type="button" class="maker-art-wrap" id="maker-art-btn" title="点点看 Gemini 会说什么~">
+            <img src="assets/gemini-maker.jpg" alt="Gemini 猫娘演播室插画" class="maker-art" id="maker-art" />
+            <span class="maker-star-badge">✦</span>
+          </button>
+
+          <div class="maker-thumb-strip" id="maker-thumb-strip" aria-label="切换 Gemini 照片场景">
+            <button type="button" class="maker-thumb-btn active" data-photo="0" title="电波演播室">
+              <img src="assets/gemini-maker.jpg" alt="演播室" />
+            </button>
+            <button type="button" class="maker-thumb-btn" data-photo="1" title="黄昏海风阳台">
+              <img src="assets/gemini-balcony.jpg" alt="海风阳台" />
+            </button>
+            <button type="button" class="maker-thumb-btn" data-photo="2" title="午夜打碟房">
+              <img src="assets/gemini-dj.jpg" alt="午夜打碟" />
+            </button>
+          </div>
+
+          <button type="button" class="maker-zoom-pill" id="maker-zoom-btn">🔍 查看当前高清大图</button>
+        </div>
 
         <div class="maker-info">
           <div class="maker-title-row">
-            <h2 class="card-title">本电波站由 Gemini 亲手搭建</h2>
+            <h2 class="card-title maker-heading">本电波站由 Gemini 亲手搭建</h2>
             <span class="maker-pill">Nano Banana 插画 × Gemini 音乐</span>
           </div>
           <div class="maker-bubble" id="maker-bubble">
-            「Wloeve大人的专属 City Pop 电波站已调频完毕~ 点击磁带机即可收听我谱写的原创午夜 BGM，点我的插画还能解锁隐藏对话喔 ✦」
+            「Wloeve大人的专属 City Pop 电波站已经进化到完全体啦~ 点左边缩略图可以切换我在演播室、海风阳台和午夜打碟房的三张照片，磁带机里还有 4 首原创 BGM 喔 ✦」
           </div>
           <div class="maker-meta-row">
-            <span class="maker-chip">🎨 平涂二次元视觉设计</span>
-            <span class="maker-chip">🎵 Gemini 原创 BGM + 5 首合成曲</span>
-            <span class="maker-chip">🎹 8 键霓虹迷你电钢</span>
-            <span class="maker-chip">🌌 全屏互动梦核画布</span>
+            <span class="maker-chip">🐱 3 张 Gemini 专属场景写真</span>
+            <span class="maker-chip">🎨 3 幅 City Pop 海湾全景画廊</span>
+            <span class="maker-chip">🎵 4 首 Gemini 原创 BGM + 5 首合成曲</span>
+            <span class="maker-chip">🎹 8 键霓虹迷你电钢 &amp; 慢时光计时器</span>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Gemini AI 原创背景音乐播放器 (原生支持 mp4 / mp3 / wav / m4a) -->
+  <!-- 全屏高清大图灯箱 -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <div class="lightbox-backdrop" id="lightbox-backdrop"></div>
+    <div class="lightbox-dialog">
+      <button type="button" class="lightbox-close" id="lightbox-close" aria-label="关闭大图">✕</button>
+      <img src="" alt="" class="lightbox-img" id="lightbox-img" />
+      <div class="lightbox-caption">
+        <strong id="lightbox-title"></strong>
+        <p id="lightbox-sub"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 悬浮迷你播放条 (播放时左下角出现，滚动页面也能随时切歌) -->
+  <div class="mini-player" id="mini-player" aria-live="polite">
+    <img src="assets/hero-banner.jpg" alt="" class="mini-player-cover" id="mini-player-cover" />
+    <div class="mini-player-meta">
+      <span class="mini-player-tag">ON AIR</span>
+      <strong id="mini-player-title">暮色潮汐 · Tide at Twilight</strong>
+    </div>
+    <button type="button" class="mini-player-btn" id="mini-play-btn" title="播放/暂停">⏸</button>
+    <button type="button" class="mini-player-btn" id="mini-next-btn" title="下一首">⏭</button>
+  </div>
+
+  <!-- Gemini AI 原创背景音乐 1：暮色潮汐 -->
   <audio id="bgm-audio" loop preload="metadata">
     <source src="assets/bgm.mp4" type="audio/mp4" />
     <source src="assets/bgm.mp3" type="audio/mpeg" />
@@ -358,10 +469,34 @@
     <source src="assets/bgm.m4a" type="audio/mp4" />
   </audio>
 
+  <!-- Gemini AI 原创背景音乐 2：午夜星际 -->
+  <audio id="bgm-audio-2" loop preload="metadata">
+    <source src="assets/bgm-midnight.mp4" type="audio/mp4" />
+    <source src="assets/bgm-midnight.mp3" type="audio/mpeg" />
+    <source src="assets/bgm-midnight.wav" type="audio/wav" />
+    <source src="assets/bgm-midnight.m4a" type="audio/mp4" />
+  </audio>
+
+  <!-- Gemini AI 原创背景音乐 3：云端晴空 -->
+  <audio id="bgm-audio-3" loop preload="metadata">
+    <source src="assets/bgm-pastel.mp4" type="audio/mp4" />
+    <source src="assets/bgm-pastel.mp3" type="audio/mpeg" />
+    <source src="assets/bgm-pastel.wav" type="audio/wav" />
+    <source src="assets/bgm-pastel.m4a" type="audio/mp4" />
+  </audio>
+
+  <!-- Gemini AI 原创背景音乐 4：星光微醺 -->
+  <audio id="bgm-audio-4" loop preload="metadata">
+    <source src="assets/bgm-starlight.mp4" type="audio/mp4" />
+    <source src="assets/bgm-starlight.mp3" type="audio/mpeg" />
+    <source src="assets/bgm-starlight.wav" type="audio/wav" />
+    <source src="assets/bgm-starlight.m4a" type="audio/mp4" />
+  </audio>
+
   <footer class="site-footer">
     <p>✦ WLOEVE MIDNIGHT FM 88.6 · CRAFTED WITH STARLIGHT BY GEMINI ✦</p>
   </footer>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

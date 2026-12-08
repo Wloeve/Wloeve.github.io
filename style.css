@@ -1225,10 +1225,83 @@ body.zen-mode .zen-exit-btn {
   gap: 8px;
 }
 
+/* 磁带机封面缩略图 & 快捷曲目切换条 */
+.track-cover {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1.5px solid rgba(43, 25, 79, 0.25);
+  box-shadow: 0 3px 8px rgba(43, 25, 79, 0.22);
+}
+
+.track-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* 磁带机播放进度条 */
+.cassette-progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.time-stamp {
+  font-family: "Space Mono", monospace;
+  font-size: 10.5px;
+  color: var(--text-sub);
+  min-width: 36px;
+}
+
+.bgm-seek {
+  flex: 1;
+  height: 5px;
+  accent-color: var(--accent-cyan);
+  cursor: pointer;
+}
+
+.track-quick-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.quick-track-btn {
+  flex: 1 1 auto;
+  border: 1px solid rgba(255, 214, 238, 0.28);
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-sub);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 8px;
+  border-radius: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.quick-track-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.quick-track-btn.active {
+  background: linear-gradient(135deg, rgba(255, 142, 199, 0.32), rgba(123, 232, 255, 0.28));
+  border-color: var(--accent-pink);
+  color: #fff;
+}
+
 /* 顶部 City Pop 视觉全景横幅 */
 .banner-card {
   padding: 0;
-  min-height: 230px;
+  min-height: 256px;
   justify-content: flex-end;
   background: linear-gradient(135deg, rgba(42, 22, 82, 0.72), rgba(201, 95, 144, 0.56), rgba(123, 232, 255, 0.35));
 }
@@ -1240,7 +1313,7 @@ body.zen-mode .zen-exit-btn {
   height: 100%;
   object-fit: cover;
   object-position: center 46%;
-  transition: transform 0.65s ease;
+  transition: transform 0.65s ease, opacity 0.35s ease;
 }
 
 .banner-card:hover .banner-img {
@@ -1250,14 +1323,37 @@ body.zen-mode .zen-exit-btn {
 .banner-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(20, 12, 46, 0.14) 0%, rgba(20, 12, 46, 0.45) 55%, rgba(16, 10, 38, 0.86) 100%);
+  background: linear-gradient(180deg, rgba(20, 12, 46, 0.12) 0%, rgba(20, 12, 46, 0.42) 55%, rgba(16, 10, 38, 0.86) 100%);
   pointer-events: none;
+}
+
+.banner-zoom-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 3;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 224, 245, 0.48);
+  background: rgba(18, 12, 42, 0.56);
+  backdrop-filter: blur(10px);
+  color: #fff6fb;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.banner-zoom-btn:hover {
+  background: rgba(255, 142, 199, 0.38);
+  transform: translateY(-1px);
 }
 
 .banner-content {
   position: relative;
   z-index: 2;
-  padding: 20px 24px;
+  padding: 22px 26px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1278,7 +1374,7 @@ body.zen-mode .zen-exit-btn {
 }
 
 .banner-caption h2 {
-  font-size: 24px;
+  font-size: 25px;
   font-weight: 900;
   letter-spacing: 0.03em;
   text-shadow: 0 3px 14px rgba(14, 8, 36, 0.65);
@@ -1290,58 +1386,212 @@ body.zen-mode .zen-exit-btn {
   color: rgba(255, 236, 248, 0.9);
 }
 
-/* Gemini 猫娘制作者署名卡 */
+/* 梦核视觉画廊 */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.gallery-item {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 214, 238, 0.32);
+  background: var(--surface-strong);
+  cursor: pointer;
+  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.gallery-item:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent-pink);
+  box-shadow: 0 14px 28px rgba(14, 8, 38, 0.48);
+}
+
+.gallery-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s ease;
+}
+
+.gallery-item:hover .gallery-thumb {
+  transform: scale(1.06);
+}
+
+.gallery-overlay {
+  position: absolute;
+  inset: 0;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  background: linear-gradient(180deg, rgba(16, 10, 38, 0.06) 20%, rgba(16, 10, 38, 0.86) 100%);
+}
+
+.gallery-badge {
+  align-self: flex-start;
+  font-family: "Space Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(123, 232, 255, 0.24);
+  border: 1px solid rgba(123, 232, 255, 0.55);
+  color: #dffaff;
+}
+
+.gallery-overlay strong {
+  font-size: 15px;
+  font-weight: 900;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.gallery-item-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.gallery-mini-btn {
+  border: 1px solid rgba(255, 224, 245, 0.42);
+  background: rgba(20, 12, 46, 0.65);
+  backdrop-filter: blur(8px);
+  color: #fff6fb;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.gallery-mini-btn:hover {
+  background: linear-gradient(135deg, var(--accent-pink), var(--accent-violet));
+  color: #1c1033;
+  border-color: transparent;
+}
+
+/* Gemini 猫娘制作者大幅署名卡 */
 .maker-layout {
   display: flex;
   align-items: center;
-  gap: 22px;
+  gap: 28px;
+}
+
+.maker-art-col {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
 }
 
 .maker-art-wrap {
   position: relative;
-  flex-shrink: 0;
-  width: 156px;
-  height: 156px;
-  padding: 4px;
-  border-radius: 22px;
+  width: 280px;
+  height: 280px;
+  padding: 5px;
+  border-radius: 26px;
   border: none;
-  background: linear-gradient(135deg, #ff9fd2, #9e8cff, #7be8ff);
+  background: linear-gradient(135deg, #ff9fd2, #9e8cff, #7be8ff, #ffe999);
   cursor: pointer;
-  box-shadow: 0 12px 28px rgba(158, 140, 255, 0.35);
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 18px 40px rgba(158, 140, 255, 0.42);
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease;
 }
 
 .maker-art-wrap:hover {
-  transform: scale(1.04) rotate(-2deg);
+  transform: scale(1.03) rotate(-1.5deg);
+  box-shadow: 0 22px 48px rgba(255, 142, 199, 0.48);
 }
 
 .maker-art-wrap:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
 .maker-art {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 18px;
+  border-radius: 22px;
   display: block;
   background: rgba(24, 16, 52, 0.7);
 }
 
 .maker-star-badge {
   position: absolute;
-  right: -6px;
-  bottom: -6px;
-  width: 30px;
-  height: 30px;
+  right: -8px;
+  bottom: -8px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background: linear-gradient(135deg, #ffe999, #ff8ec7);
   color: #1f123d;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 900;
   display: grid;
   place-items: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+}
+
+.maker-thumb-strip {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.maker-thumb-btn {
+  width: 56px;
+  height: 56px;
+  padding: 2px;
+  border-radius: 13px;
+  border: 1.5px solid rgba(255, 214, 238, 0.36);
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.maker-thumb-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+}
+
+.maker-thumb-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-cyan);
+}
+
+.maker-thumb-btn.active {
+  border-color: var(--accent-pink);
+  box-shadow: 0 0 14px rgba(255, 142, 199, 0.6);
+  transform: scale(1.06);
+}
+
+.maker-zoom-pill {
+  border: 1px solid rgba(255, 214, 238, 0.4);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff6fb;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.maker-zoom-pill:hover {
+  background: rgba(123, 232, 255, 0.24);
+  border-color: var(--accent-cyan);
 }
 
 .maker-info {
@@ -1349,7 +1599,7 @@ body.zen-mode .zen-exit-btn {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .maker-title-row {
@@ -1359,14 +1609,15 @@ body.zen-mode .zen-exit-btn {
   flex-wrap: wrap;
 }
 
-.maker-title-row .card-title {
+.maker-heading {
+  font-size: 23px;
   margin-bottom: 0;
 }
 
 .maker-pill {
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
-  padding: 3px 10px;
+  padding: 4px 11px;
   border-radius: var(--radius-pill);
   background: rgba(182, 155, 255, 0.22);
   border: 1px solid rgba(182, 155, 255, 0.55);
@@ -1374,12 +1625,12 @@ body.zen-mode .zen-exit-btn {
 }
 
 .maker-bubble {
-  padding: 13px 16px;
-  border-radius: 16px;
+  padding: 16px 18px;
+  border-radius: 18px;
   background: var(--surface-strong);
   border: 1.5px solid rgba(255, 214, 238, 0.28);
-  font-size: 13.5px;
-  line-height: 1.65;
+  font-size: 14.5px;
+  line-height: 1.7;
   color: #fff6fb;
 }
 
@@ -1390,12 +1641,189 @@ body.zen-mode .zen-exit-btn {
 }
 
 .maker-chip {
-  font-size: 11.5px;
-  padding: 4px 10px;
+  font-size: 12px;
+  padding: 5px 11px;
   border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 224, 245, 0.2);
+  border: 1px solid rgba(255, 224, 245, 0.22);
   color: var(--text-sub);
+}
+
+/* 全屏高清大图灯箱 */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.26s ease;
+}
+
+.lightbox.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.lightbox-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 6, 26, 0.84);
+  backdrop-filter: blur(14px);
+}
+
+.lightbox-dialog {
+  position: relative;
+  z-index: 2;
+  max-width: min(980px, 94vw);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.lightbox-close {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 224, 245, 0.65);
+  background: rgba(28, 16, 56, 0.9);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  z-index: 3;
+}
+
+.lightbox-img {
+  max-width: 100%;
+  max-height: 76vh;
+  border-radius: 20px;
+  border: 2px solid rgba(255, 224, 245, 0.45);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  display: block;
+}
+
+.lightbox-caption {
+  text-align: center;
+  color: #fff6fb;
+}
+
+.lightbox-caption strong {
+  font-size: 16px;
+}
+
+.lightbox-caption p {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--text-sub);
+}
+
+/* 悬浮迷你播放条 */
+.mini-player {
+  position: fixed;
+  left: 22px;
+  bottom: 22px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 8px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(20, 13, 46, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(255, 190, 232, 0.45);
+  box-shadow: 0 14px 34px rgba(10, 6, 30, 0.52);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(16px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.mini-player.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.mini-player-cover {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid rgba(255, 224, 245, 0.65);
+  animation: spin-reel 9s linear infinite;
+}
+
+.mini-player-meta {
+  display: flex;
+  flex-direction: column;
+  max-width: 170px;
+}
+
+.mini-player-tag {
+  font-family: "Space Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--accent-cyan);
+}
+
+.mini-player-meta strong {
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mini-player-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 224, 245, 0.35);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 12px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.2s ease;
+}
+
+.mini-player-btn:hover {
+  background: rgba(255, 142, 199, 0.36);
+}
+
+/* 精致滚动条与卡片顶部霓虹流光边 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(16, 10, 36, 0.35);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(255, 142, 199, 0.65), rgba(123, 232, 255, 0.65));
+  border-radius: 999px;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, rgba(255, 196, 232, 0.72), rgba(123, 232, 255, 0.72), transparent);
+  pointer-events: none;
 }
 
 /* 页脚 */
@@ -1414,15 +1842,20 @@ body.zen-mode .zen-exit-btn {
 @media (max-width: 960px) {
   .hero-grid,
   .bento-grid,
-  .studio-grid {
+  .studio-grid,
+  .gallery-grid {
     grid-template-columns: 1fr;
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 760px) {
   .maker-layout {
     flex-direction: column;
     text-align: center;
+  }
+  .maker-art-wrap {
+    width: 240px;
+    height: 240px;
   }
   .maker-title-row,
   .maker-meta-row {
