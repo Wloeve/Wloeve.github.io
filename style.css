@@ -402,6 +402,8 @@ body.zen-mode .zen-exit-btn {
 .avatar-img {
   width: 100%;
   height: 100%;
+  max-width: 104px;
+  max-height: 104px;
   display: block;
   object-fit: cover;
   object-position: center;
