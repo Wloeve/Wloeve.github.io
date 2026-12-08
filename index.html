@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="sunset">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WLOEVE // 午夜电波站 FM 88.6</title>
+  <meta name="description" content="Wloeve 的 City Pop & 轻二次元梦核风个人主页 — 欢迎调频至午夜电波站。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="sky-canvas" aria-hidden="true"></canvas>
+  <div id="vhs-overlay" class="vhs-overlay" aria-hidden="true"></div>
+
+  <header class="top-bar">
+    <div class="top-bar-left">
+      <span class="rec-badge"><span class="rec-dot"></span>ON AIR</span>
+      <span class="station-code">FM 88.6 // WLOEVE STATION</span>
+    </div>
+
+    <div class="top-bar-right">
+      <div class="theme-switcher" role="group" aria-label="切换时空氛围">
+        <button class="pill-btn active" data-set-theme="sunset" title="黄昏电波">🌇 黄昏</button>
+        <button class="pill-btn" data-set-theme="midnight" title="午夜梦核">🌃 午夜</button>
+        <button class="pill-btn" data-set-theme="pastel" title="云端白昼">☁️ 云端</button>
+      </div>
+      <button id="vhs-toggle" class="icon-pill" title="切换 VHS 胶片柔光滤镜">VHS</button>
+      <button id="meteor-btn" class="icon-pill sparkle-pill" title="召唤一场梦核流星雨">✦ 流星雨</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-grid">
+      <div class="card resident-card" id="resident-card">
+        <div class="holo-sheen" aria-hidden="true"></div>
+        <div class="card-header-strip">
+          <span class="mono-tag">DREAMLAND RESIDENT PASS</span>
+          <span class="mono-tag">NO. 0886-WL</span>
+        </div>
+
+        <div class="resident-body">
+          <div class="avatar-frame" id="avatar-boop" title="点一下试试？">
+            <svg viewBox="0 0 120 120" class="avatar-svg" aria-label="Wloeve 梦核星光徽章">
+              <defs>
+                <linearGradient id="avBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ff9ebb" />
+                  <stop offset="52%" stop-color="#9e8cff" />
+                  <stop offset="100%" stop-color="#5be7ff" />
+                </linearGradient>
+                <linearGradient id="sunGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#fff4b8" />
+                  <stop offset="55%" stop-color="#ff9ec4" />
+                  <stop offset="100%" stop-color="#c37aff" />
+                </linearGradient>
+              </defs>
+              <rect width="120" height="120" rx="28" fill="url(#avBg)" />
+              <circle cx="60" cy="56" r="32" fill="url(#sunGrad)" />
+              <rect x="26" y="64" width="68" height="3.5" fill="#2c1d4d" opacity="0.55" />
+              <rect x="28" y="71" width="64" height="4" fill="#2c1d4d" opacity="0.65" />
+              <rect x="32" y="79" width="56" height="4.5" fill="#2c1d4d" opacity="0.78" />
+              <path d="M0 88 Q30 82 60 88 T120 88 L120 120 L0 120 Z" fill="#1e153d" opacity="0.88" />
+              <path d="M92 22 L95 30 L103 33 L95 36 L92 44 L89 36 L81 33 L89 30 Z" fill="#fffdf0" />
+              <path d="M26 26 L28 31 L33 33 L28 35 L26 40 L24 35 L19 33 L24 31 Z" fill="#ffe6f5" opacity="0.9" />
+              <path d="M40 58 C40 43 80 43 80 58" fill="none" stroke="#fff7fb" stroke-width="4.5" stroke-linecap="round" />
+              <rect x="34" y="54" width="9" height="16" rx="4.5" fill="#fff7fb" />
+              <rect x="77" y="54" width="9" height="16" rx="4.5" fill="#fff7fb" />
+              <circle cx="53" cy="60" r="2.2" fill="#2c1d4d" />
+              <circle cx="67" cy="60" r="2.2" fill="#2c1d4d" />
+              <path d="M56 65 Q60 69 64 65" fill="none" stroke="#2c1d4d" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+            <span class="boop-toast" id="boop-toast">✦ 接收电波中!</span>
+          </div>
+
+          <div class="resident-info">
+            <div class="name-row">
+              <h1 class="display-name">Wloeve</h1>
+              <span class="jp-sub">ウォーブ</span>
+            </div>
+            <p class="tagline">在黄昏海岸线与午夜星尘之间徘徊的电波旅人。</p>
+
+            <div class="status-picker">
+              <span class="status-label">当前状态</span>
+              <button id="mood-cycle-btn" class="mood-chip" title="点击切换此刻心情">
+                <span class="mood-dot"></span>
+                <span id="mood-text">正在接收午夜电波…</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="resident-footer">
+          <div class="clock-block">
+            <span class="mono-label">LOCAL TIME</span>
+            <span id="live-clock" class="mono-value">--:--:--</span>
+          </div>
+          <div class="link-pills">
+            <a href="https://github.com/Wloeve" target="_blank" rel="noopener noreferrer" class="social-pill" id="github-link">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+              </svg>
+              GitHub
+            </a>
+            <button id="copy-freq-btn" class="social-pill" title="复制今日梦核暗号">
+              ✦ 暗号
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card cassette-card">
+        <div class="card-header-strip">
+          <span class="mono-tag">SIDE A // CITY POP SYNTH</span>
+          <span class="mono-tag" id="synth-status">STANDBY</span>
+        </div>
+
+        <div class="cassette-shell" id="cassette-shell">
+          <div class="cassette-label">
+            <div class="cassette-label-top">
+              <span class="track-badge" id="track-num">TRK 01</span>
+              <span class="track-title" id="track-title">霓虹湾的晚风 (1984)</span>
+            </div>
+            <div class="cassette-window">
+              <div class="reel reel-left" id="reel-left">
+                <div class="reel-hub"></div>
+              </div>
+              <canvas id="visualizer-canvas" width="120" height="36" aria-hidden="true"></canvas>
+              <div class="reel reel-right" id="reel-right">
+                <div class="reel-hub"></div>
+              </div>
+            </div>
+            <div class="cassette-label-bottom">
+              <span id="track-mood">Fender Rhodes · 92 BPM · Dreamy</span>
+              <span>C-60</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="cassette-controls">
+          <button id="prev-track-btn" class="ctrl-btn" title="上一首" aria-label="上一首">⏮</button>
+          <button id="play-toggle-btn" class="ctrl-btn play-btn" title="播放 / 暂停实时合成音乐">▶ 播放电台</button>
+          <button id="next-track-btn" class="ctrl-btn" title="下一首" aria-label="下一首">⏭</button>
+          <button id="rain-toggle-btn" class="ctrl-btn rain-btn" title="叠加柔和雨声/黑胶底噪">🌧 细雨</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="bento-grid">
+      <article class="card gacha-card">
+        <div class="card-header-strip">
+          <span class="mono-tag">DREAMCORE GACHA</span>
+          <span class="mono-tag" id="gacha-count">图鉴 0 / 10</span>
+        </div>
+
+        <h2 class="card-title">午夜电波扭蛋机</h2>
+        <p class="card-desc">转动开关，随机捕捉一枚今晚的梦核碎片与幸运小物。</p>
+
+        <div class="gacha-stage" id="gacha-stage">
+          <div class="gacha-capsule" id="gacha-capsule">
+            <span class="gacha-emoji" id="gacha-emoji">📼</span>
+          </div>
+          <div class="gacha-result">
+            <div class="gacha-meta">
+              <span class="rarity-badge" id="gacha-rarity">READY</span>
+              <strong id="gacha-name">等待抽取今日电波…</strong>
+            </div>
+            <p id="gacha-quote" class="gacha-quote">按下按钮，看看今晚的风会吹来什么奇妙信号。</p>
+          </div>
+        </div>
+
+        <button id="gacha-btn" class="primary-action-btn">
+          <span>✦ 扭一颗梦核胶囊</span>
+        </button>
+      </article>
+
+      <article class="card wish-card">
+        <div class="card-header-strip">
+          <span class="mono-tag">
