@@ -28,16 +28,20 @@
       </div>
       <button id="vhs-toggle" class="icon-pill" title="切换 VHS 胶片柔光滤镜">VHS</button>
       <button id="meteor-btn" class="icon-pill sparkle-pill" title="召唤一场梦核流星雨">✦ 流星雨</button>
+      <button id="zen-toggle" class="icon-pill" title="隐藏卡片，沉浸欣赏动态海湾夜景">👁 赏景</button>
     </div>
   </header>
 
-  <main class="container">
+  <button id="zen-exit-btn" class="zen-exit-btn" aria-label="退出沉浸赏景模式">✦ 返回电波桌面</button>
+
+  <main class="container" id="main-container">
+    <!-- Row 1: 居民证 + 磁带机 -->
     <section class="hero-grid">
       <div class="card resident-card" id="resident-card">
         <div class="holo-sheen" aria-hidden="true"></div>
         <div class="card-header-strip">
           <span class="mono-tag">DREAMLAND RESIDENT PASS</span>
-          <span class="mono-tag">NO. 0886-WL</span>
+          <span class="mono-tag" id="visit-badge">SIGNAL #001</span>
         </div>
 
         <div class="resident-body">
@@ -92,7 +96,7 @@
 
         <div class="resident-footer">
           <div class="clock-block">
-            <span class="mono-label">LOCAL TIME</span>
+            <span class="mono-label" id="live-date">LOCAL TIME</span>
             <span id="live-clock" class="mono-value">--:--:--</span>
           </div>
           <div class="link-pills">
@@ -125,13 +129,13 @@
               <div class="reel reel-left" id="reel-left">
                 <div class="reel-hub"></div>
               </div>
-              <canvas id="visualizer-canvas" width="120" height="36" aria-hidden="true"></canvas>
+              <canvas id="visualizer-canvas" width="132" height="38" aria-hidden="true"></canvas>
               <div class="reel reel-right" id="reel-right">
                 <div class="reel-hub"></div>
               </div>
             </div>
             <div class="cassette-label-bottom">
-              <span id="track-mood">Fender Rhodes · 92 BPM · Dreamy</span>
+              <span id="track-mood">Fender Rhodes · 92 BPM · Sunset</span>
               <span>C-60</span>
             </div>
           </div>
@@ -141,16 +145,27 @@
           <button id="prev-track-btn" class="ctrl-btn" title="上一首" aria-label="上一首">⏮</button>
           <button id="play-toggle-btn" class="ctrl-btn play-btn" title="播放 / 暂停实时合成音乐">▶ 播放电台</button>
           <button id="next-track-btn" class="ctrl-btn" title="下一首" aria-label="下一首">⏭</button>
-          <button id="rain-toggle-btn" class="ctrl-btn rain-btn" title="叠加柔和雨声/黑胶底噪">🌧 细雨</button>
+        </div>
+
+        <div class="cassette-extras">
+          <div class="toggle-group">
+            <button id="beat-toggle-btn" class="mini-toggle active" title="开启或关闭 Lo-Fi 柔和鼓点">🥁 鼓点</button>
+            <button id="rain-toggle-btn" class="mini-toggle" title="叠加柔和雨声/黑胶底噪">🌧 细雨</button>
+          </div>
+          <label class="volume-control" title="调节电台音量">
+            <span class="vol-icon">🔊</span>
+            <input type="range" id="volume-slider" min="0" max="100" value="75" />
+          </label>
         </div>
       </div>
     </section>
 
+    <!-- Row 2: 扭蛋机 + 星愿漂流瓶 + 频率收藏夹 -->
     <section class="bento-grid">
       <article class="card gacha-card">
         <div class="card-header-strip">
           <span class="mono-tag">DREAMCORE GACHA</span>
-          <span class="mono-tag" id="gacha-count">图鉴 0 / 10</span>
+          <span class="mono-tag" id="gacha-count">图鉴 0 / 12</span>
         </div>
 
         <h2 class="card-title">午夜电波扭蛋机</h2>
@@ -169,6 +184,8 @@
           </div>
         </div>
 
+        <div class="gacha-dex" id="gacha-dex" aria-label="扭蛋图鉴收集槽"></div>
+
         <button id="gacha-btn" class="primary-action-btn">
           <span>✦ 扭一颗梦核胶囊</span>
         </button>
@@ -176,4 +193,147 @@
 
       <article class="card wish-card">
         <div class="card-header-strip">
-          <span class="mono-tag">
+          <span class="mono-tag">STARLIGHT BOTTLE</span>
+          <span class="mono-tag" id="wish-counter">已放飞 0 颗</span>
+        </div>
+
+        <h2 class="card-title">向夜空放飞星愿</h2>
+        <p class="card-desc">写下一句想说的话，它会化作带尾迹的流星划过天空；点击下方胶囊可再次放飞。</p>
+
+        <form id="wish-form" class="wish-form" autocomplete="off">
+          <input
+            type="text"
+            id="wish-input"
+            class="wish-input"
+            maxlength="36"
+            placeholder="例如：希望今晚的晚霞是草莓汽水味…"
+            required
+          />
+          <button type="submit" class="send-wish-btn">放飞 ✦</button>
+        </form>
+
+        <div class="wish-log" id="wish-log" aria-live="polite"></div>
+
+        <div class="wish-footer">
+          <span class="tiny-hint">点击任意星愿胶囊即可再次划过夜空</span>
+          <button id="clear-wishes-btn" class="text-link-btn" type="button">重置默认</button>
+        </div>
+      </article>
+
+      <article class="card vibes-card">
+        <div class="card-header-strip">
+          <span class="mono-tag">AESTHETIC INDEX</span>
+          <span class="mono-tag" id="spark-counter">星屑 0</span>
+        </div>
+
+        <h2 class="card-title">频率收藏夹</h2>
+        <p class="card-desc">点击任意一张贴纸，实时给背景天空召唤对应的梦核特效。</p>
+
+        <div class="sticker-grid">
+          <button class="sticker-tile" data-vibe="soda">
+            <span class="sticker-icon">🫧</span>
+            <span class="sticker-name">碳酸星海</span>
+            <span class="sticker-sub">上升气泡</span>
+          </button>
+          <button class="sticker-tile" data-vibe="train">
+            <span class="sticker-icon">🚃</span>
+            <span class="sticker-name">海边电车</span>
+            <span class="sticker-sub">加速驶过</span>
+          </button>
+          <button class="sticker-tile" data-vibe="star">
+            <span class="sticker-icon">🌟</span>
+            <span class="sticker-name">四角星芒</span>
+            <span class="sticker-sub">点亮星群</span>
+          </button>
+          <button class="sticker-tile" data-vibe="wave">
+            <span class="sticker-icon">🌊</span>
+            <span class="sticker-name">霓虹潮汐</span>
+            <span class="sticker-sub">波光涌动</span>
+          </button>
+          <button class="sticker-tile" data-vibe="firework">
+            <span class="sticker-icon">🎆</span>
+            <span class="sticker-name">夏夜烟花</span>
+            <span class="sticker-sub">空中绽放</span>
+          </button>
+          <button class="sticker-tile" data-vibe="sakura">
+            <span class="sticker-icon">🌸</span>
+            <span class="sticker-name">梦核花瓣</span>
+            <span class="sticker-sub">随风飘落</span>
+          </button>
+        </div>
+
+        <div class="tip-banner">
+          <span>💡 直接点击页面空白处的天空，也能放烟花般的星芒气泡喔。</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- Row 3: 霓虹迷你电钢 + 梦核摸鱼专注计时器 -->
+    <section class="studio-grid">
+      <article class="card piano-card">
+        <div class="card-header-strip">
+          <span class="mono-tag">MINI SYNTH PAD // KEYS A-K</span>
+          <div class="voice-switcher" role="group" aria-label="选择琴键音色">
+            <button class="voice-btn active" data-voice="rhodes">电钢</button>
+            <button class="voice-btn" data-voice="bell">八音盒</button>
+            <button class="voice-btn" data-voice="dream">梦核波</button>
+          </div>
+        </div>
+
+        <div class="piano-top-row">
+          <div>
+            <h2 class="card-title">霓虹迷你电钢</h2>
+            <p class="card-desc">用鼠标点击或直接按键盘 <code>A S D F G H J K</code>，弹一段属于今晚的 City Pop 旋律。</p>
+          </div>
+          <button id="demo-melody-btn" class="social-pill demo-btn">✨ 示范一段</button>
+        </div>
+
+        <div class="piano-keys" id="piano-keys">
+          <button class="piano-key" data-note="261.63" data-key="a"><span>C4</span><kbd>A</kbd></button>
+          <button class="piano-key" data-note="293.66" data-key="s"><span>D4</span><kbd>S</kbd></button>
+          <button class="piano-key" data-note="329.63" data-key="d"><span>E4</span><kbd>D</kbd></button>
+          <button class="piano-key" data-note="349.23" data-key="f"><span>F4</span><kbd>F</kbd></button>
+          <button class="piano-key" data-note="392.00" data-key="g"><span>G4</span><kbd>G</kbd></button>
+          <button class="piano-key" data-note="440.00" data-key="h"><span>A4</span><kbd>H</kbd></button>
+          <button class="piano-key" data-note="493.88" data-key="j"><span>B4</span><kbd>J</kbd></button>
+          <button class="piano-key" data-note="523.25" data-key="k"><span>C5</span><kbd>K</kbd></button>
+        </div>
+      </article>
+
+      <article class="card timer-card">
+        <div class="card-header-strip">
+          <span class="mono-tag">CHILL &amp; FOCUS TIMER</span>
+          <span class="mono-tag" id="timer-mode-label">晚风专注</span>
+        </div>
+
+        <h2 class="card-title">梦核慢时光计时器</h2>
+        <p class="card-desc">配着午夜电台专注一会儿，或者安心发呆，时间到时会放一场流星雨提醒你。</p>
+
+        <div class="timer-display-wrap">
+          <div class="timer-readout" id="timer-readout">25:00</div>
+          <div class="timer-progress-track">
+            <div class="timer-progress-bar" id="timer-progress-bar"></div>
+          </div>
+        </div>
+
+        <div class="timer-presets">
+          <button class="preset-btn active" data-minutes="25" data-label="晚风专注">25m 专注</button>
+          <button class="preset-btn" data-minutes="15" data-label="海岸发呆">15m 发呆</button>
+          <button class="preset-btn" data-minutes="5" data-label="短暂摸鱼">5m 摸鱼</button>
+        </div>
+
+        <div class="timer-actions">
+          <button id="timer-start-btn" class="ctrl-btn play-btn">▶ 开始计时</button>
+          <button id="timer-reset-btn" class="ctrl-btn">↺ 重置</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>✦ WLOEVE MIDNIGHT FM 88.6 · MADE WITH CITY POP VIBES &amp; STARLIGHT ✦</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
