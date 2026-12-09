@@ -1,4 +1,5 @@
-/* WLOEVE // FM 88.6 — Midnight Coastal Vinyl & Editorial Sanctuary (v8) */
+/* WLOEVE // Personal Atelier (v15)
+   Redesigned Folding-Fan Showcase · Magnetic & Scroll-Driven Motion · Reloaded Art 05 */
 (() => {
   const $ = (id) => document.getElementById(id);
   const pad = (n) => String(n).padStart(2, "0");
@@ -7,102 +8,322 @@
       ? "00:00"
       : `${pad(Math.floor(s / 60))}:${pad(Math.floor(s % 60))}`;
 
+  // Always land cleanly at Hero top on reload (prevent browser scroll restore & stale hash jump)
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  const forceScrollTop = () => {
+    if (window.location.hash) {
+      try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch {}
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  };
+  forceScrollTop();
+  window.addEventListener("load", () => {
+    forceScrollTop();
+    setTimeout(forceScrollTop, 60);
+  });
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) forceScrollTop();
+  });
+
+  // Smooth in-page anchor scrolling WITHOUT polluting URL hash (so F5 / Cmd+R always reloads at top!)
+  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+    anchor.addEventListener("click", (e) => {
+      const id = anchor.getAttribute("href").slice(1);
+      if (!id) return;
+      if (id === "hero") {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      const target = $(id);
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+  });
+
+  // Dynamically fit SVG viewBox tightly to Fredoka "LOEVE" ink bounds for sub-pixel W alignment & exact right-edge flush
+  const fitBrandWordmark = () => {
+    document.querySelectorAll(".hero-logo-rest").forEach((svg) => {
+      const core = svg.querySelector(".brand-txt-core");
+      if (!core || !core.getBBox) return;
+      try {
+        const bb = core.getBBox();
+        if (bb.width > 10 && bb.height > 10) {
+          const pad = 6.2; // half of 11.6px outer cocoa stroke + tiny AA headroom
+          // Use exact Fredoka 600 uppercase ink vertical bounds (cap-top ~23.5 to baseline 84, +/- stroke)
+          // because SVG getBBox() includes empty descender/ascender em-box space!
+          svg.setAttribute(
+            "viewBox",
+            `${(bb.x - pad).toFixed(2)} 17.20 ${(bb.width + pad * 2).toFixed(2)} 73.20`
+          );
+        }
+      } catch {}
+    });
+  };
+  fitBrandWordmark();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(fitBrandWordmark);
+  }
+
+  // Choreographed first-load Hero reveal
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      document.body.classList.add("hero-ready");
+    });
+  });
+
   const setRangeFill = (input, pct) => {
     if (!input) return;
-    const clamped = Math.max(0, Math.min(100, pct));
-    input.style.setProperty("--val", `${clamped.toFixed(1)}%`);
+    input.style.setProperty("--val", `${Math.max(0, Math.min(100, pct)).toFixed(1)}%`);
   };
+
+  let toastTimer = null;
+  const showSecretToast = (msg) => {
+    const el = $("secret-toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+  };
+
+  const spawnGemSpark = (x, y) => {
+    const el = document.createElement("span");
+    el.className = "gem-click-spark";
+    el.textContent = "✦";
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 760);
+  };
+
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("button, a.explore-pill, .plaza-card, .bento-card")) {
+      if (Math.random() < 0.42) spawnGemSpark(e.clientX, e.clientY);
+    }
+  });
 
   /* ========================================================================
-     1. Live Telemetry Clock, Signal Visits, Stardust & Resident Pass
+     1. Live Clock, Visits & Universal Modal System
      ======================================================================== */
-  const weekdays = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
-  const updateClock = () => {
+  const updateClocks = () => {
     const d = new Date();
-    $("live-clock").textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-    $("live-date").textContent = `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${weekdays[d.getDay()]}`;
+    const hm = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    const hms = `${hm}:${pad(d.getSeconds())}`;
+    if ($("nav-clock")) $("nav-clock").textContent = hm;
+    if ($("pulse-clock")) $("pulse-clock").textContent = hms;
   };
-  updateClock();
-  setInterval(updateClock, 1000);
+  updateClocks();
+  setInterval(updateClocks, 1000);
 
-  const visits = Number(localStorage.getItem("wloeve_station_visits_v8") || localStorage.getItem("wloeve_station_visits_v7") || "0") + 1;
-  localStorage.setItem("wloeve_station_visits_v8", String(visits));
-  $("visit-badge").textContent = `SIGNAL #${String(visits).padStart(3, "0")}`;
+  const visits = Number(localStorage.getItem("wloeve_visits_v13") || localStorage.getItem("wloeve_visits_v12") || "0") + 1;
+  localStorage.setItem("wloeve_visits_v13", String(visits));
+  if ($("pulse-visits")) $("pulse-visits").textContent = `#${String(visits).padStart(3, "0")}`;
 
-  let sparks = Number(localStorage.getItem("wloeve_sparks_v8") || localStorage.getItem("wloeve_sparks_v7") || "0");
-  const addSparks = (n = 1) => {
-    sparks += n;
-    localStorage.setItem("wloeve_sparks_v8", String(sparks));
-    $("spark-counter").textContent = `STARDUST ${sparks}`;
-  };
-  $("spark-counter").textContent = `STARDUST ${sparks}`;
-
-  const moods = [
-    "正在接收午夜电波…",
-    "在海湾铁桥旁吹晚风",
-    "循环播放红胶 BGM 中",
-    "云端站台短暂放空",
-    "静候下一班海边电车",
-    "收集凌晨两点的星尘"
-  ];
-  let moodIdx = 0;
-  $("mood-cycle-btn").addEventListener("click", () => {
-    moodIdx = (moodIdx + 1) % moods.length;
-    $("mood-text").textContent = moods[moodIdx];
-  });
-
-  const boopLines = [
-    "✦ 频率已同步",
-    "♪ 接收 FM 88.6",
-    "✦ 今夜适合听黑胶",
-    "✦ 掉落一颗四角星",
-    "✦ 晚风温柔度 100%"
-  ];
-  let boopTimer = null;
-  $("avatar-boop").addEventListener("click", (e) => {
-    $("boop-toast").textContent = boopLines[Math.floor(Math.random() * boopLines.length)];
-    $("boop-toast").classList.add("show");
-    clearTimeout(boopTimer);
-    boopTimer = setTimeout(() => $("boop-toast").classList.remove("show"), 1600);
-    spawnBurst(e.clientX, e.clientY, 14);
-    playTone(659.25, 0.4, "bell");
-    addSparks(3);
-  });
-
-  $("copy-freq-btn").addEventListener("click", async () => {
-    const label = $("copy-freq-label");
-    try {
-      await navigator.clipboard.writeText("FM 88.6 // WLOEVE MIDNIGHT WAVE ✦");
-      label.textContent = "已复制频率";
-    } catch {
-      label.textContent = "FM 88.6 ✦";
+  const openModal = (id) => {
+    const el = $(id);
+    if (!el) return;
+    el.classList.add("open");
+    el.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    if (id === "fan-modal") {
+      el.classList.remove("fan-interactive");
+      setTimeout(() => {
+        if (el.classList.contains("open")) el.classList.add("fan-interactive");
+      }, 560);
     }
-    setTimeout(() => {
-      label.textContent = "复制暗号";
-    }, 1800);
+  };
+
+  const closeModal = (id) => {
+    const el = $(id);
+    if (!el) return;
+    el.classList.remove("open", "fan-interactive");
+    el.setAttribute("aria-hidden", "true");
+    if (!document.querySelector(".overlay-modal.open")) {
+      document.body.style.overflow = "";
+    }
+  };
+
+  document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+    btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
   });
 
-  // 3D Holographic tilt on Resident Pass
-  const residentCard = $("resident-card");
-  residentCard.addEventListener("mousemove", (e) => {
-    const r = residentCard.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width;
-    const y = (e.clientY - r.top) / r.height;
-    residentCard.style.transform = `perspective(1000px) rotateX(${((0.5 - y) * 7).toFixed(2)}deg) rotateY(${((x - 0.5) * 7).toFixed(2)}deg)`;
-    residentCard.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
-    residentCard.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
-  });
-  residentCard.addEventListener("mouseleave", () => {
-    residentCard.style.transform = "perspective(1000px) rotateX(0deg) rotateY(0deg)";
+  const mobileDrawer = $("mobile-drawer");
+  const toggleDrawer = (open) => {
+    mobileDrawer.classList.toggle("open", open);
+    mobileDrawer.setAttribute("aria-hidden", String(!open));
+  };
+  $("mobile-menu-btn").addEventListener("click", () => toggleDrawer(true));
+  $("mobile-drawer-close").addEventListener("click", () => toggleDrawer(false));
+  mobileDrawer.addEventListener("click", (e) => {
+    if (e.target === mobileDrawer || e.target.classList.contains("drawer-link")) toggleDrawer(false);
   });
 
-  // Panel subtle radial spotlight & scroll reveal choreography
-  document.querySelectorAll(".panel").forEach((panel) => {
-    panel.addEventListener("mousemove", (e) => {
-      const r = panel.getBoundingClientRect();
-      panel.style.setProperty("--px", `${(e.clientX - r.left).toFixed(0)}px`);
-      panel.style.setProperty("--py", `${(e.clientY - r.top).toFixed(0)}px`);
+  /* ========================================================================
+     2. Scroll Choreography, Progress Bar, Nav Spy & 3-Plane Depth Parallax
+     ======================================================================== */
+  const siteNav = $("site-nav");
+  const scrollProgress = $("scroll-progress");
+  const navSpyLinks = document.querySelectorAll(".nav-link[data-section]");
+  const spySections = ["hero", "archive", "explore"].map((id) => ({ id, el: $(id) })).filter((s) => s.el);
+  const floatingPlayer = $("floating-player");
+  const heroSection = $("hero");
+  const heroFrame = $("hero-frame");
+  const heroPlaneBg = $("hero-plane-bg");
+  const heroPlaneFg = $("hero-plane-fg");
+  const heroDepthText = $("hero-depth-text");
+  const immerseTrack = $("immerse-track");
+  const immerseCard = $("immerse-card");
+  const immerseDepthWord = $("immerse-depth-word");
+  const immerseCharRig = $("immerse-char-rig");
+  const plazaCardEl = $("open-persona-archive");
+  const tapedCardEl = $("taped-card");
+
+  let targetMx = 0, targetMy = 0, curMx = 0, curMy = 0, scrollDepthY = 0;
+  if (heroSection) {
+    heroSection.addEventListener("mousemove", (e) => {
+      if (window.innerWidth < 860) return;
+      const r = heroSection.getBoundingClientRect();
+      targetMx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      targetMy = ((e.clientY - r.top) / r.height - 0.5) * 2;
     });
+    heroSection.addEventListener("mouseleave", () => {
+      targetMx = 0;
+      targetMy = 0;
+    });
+  }
+
+  const animateHeroDepth = () => {
+    curMx += (targetMx - curMx) * 0.065;
+    curMy += (targetMy - curMy) * 0.065;
+    const bgX = (curMx * -11).toFixed(2);
+    const bgY = (curMy * -6.5).toFixed(2);
+    const textX = (curMx * -25).toFixed(2);
+    const textY = (curMy * -14 + scrollDepthY).toFixed(2);
+    const fgX = (curMx * 14).toFixed(2);
+    const fgY = (curMy * 7).toFixed(2);
+
+    if (heroPlaneBg) heroPlaneBg.style.transform = `translate3d(${bgX}px, ${bgY}px, 0)`;
+    if (heroDepthText) heroDepthText.style.transform = `translate3d(${textX}px, ${textY}px, 0)`;
+    if (heroPlaneFg) heroPlaneFg.style.transform = `translate3d(${fgX}px, ${fgY}px, 0)`;
+    requestAnimationFrame(animateHeroDepth);
+  };
+  animateHeroDepth();
+
+  const updateScrollEffects = () => {
+    const sy = window.scrollY;
+    const vh = window.innerHeight || 900;
+    const vw = window.innerWidth || 1440;
+    const docMax = Math.max(1, document.documentElement.scrollHeight - vh);
+
+    if (scrollProgress) {
+      const pct = Math.max(0, Math.min(1, sy / docMax));
+      scrollProgress.style.transform = `scaleX(${pct.toFixed(4)})`;
+      scrollProgress.classList.toggle("visible", sy > 24);
+    }
+
+    const heroH = heroSection ? heroSection.offsetHeight : vh;
+    const pastHero = sy > heroH * 0.78;
+    siteNav.classList.toggle("scrolled", pastHero);
+    if (floatingPlayer) floatingPlayer.classList.toggle("on-hero", !pastHero);
+    scrollDepthY = Math.min(126, sy * 0.25);
+
+    // Active nav section spy
+    if (spySections.length) {
+      let activeId = spySections[0].id;
+      for (const s of spySections) {
+        if (s.el.getBoundingClientRect().top <= vh * 0.42) activeId = s.id;
+      }
+      navSpyLinks.forEach((lnk) => lnk.classList.toggle("active", lnk.dataset.section === activeId));
+    }
+
+    if (heroFrame) {
+      const p = Math.max(0, Math.min(1, sy / (heroH * 0.72)));
+      const tlX = (p * 7).toFixed(2);
+      const trX = (100 - p * 14).toFixed(2);
+      const brX = (100 - p * 5).toFixed(2);
+      const brY = (100 - p * 12).toFixed(2);
+      const blX = (p * 2).toFixed(2);
+      const blY = (100 - p * 4).toFixed(2);
+      heroFrame.style.clipPath = `polygon(${tlX}% 0%, ${trX}% 0%, ${brX}% ${brY}%, ${blX}% ${blY}%)`;
+    }
+
+    if (immerseTrack && immerseCard) {
+      const rect = immerseTrack.getBoundingClientRect();
+      const totalScrollable = Math.max(1, immerseTrack.offsetHeight - vh);
+      const progress = Math.max(0, Math.min(1, -rect.top / totalScrollable));
+      const startW = vw <= 580 ? 90 : 74;
+      const startH = vw <= 580 ? 58 : 70;
+      const curW = startW + (100 - startW) * progress;
+      const curH = startH + (100 - startH) * progress;
+      const curR = Math.max(0, 28 * (1 - progress * 1.15));
+      immerseCard.style.width = `${curW.toFixed(2)}vw`;
+      immerseCard.style.height = `${curH.toFixed(2)}vh`;
+      immerseCard.style.borderRadius = `${curR.toFixed(1)}px`;
+
+      if (immerseDepthWord) {
+        immerseDepthWord.style.transform = `translate3d(-50%, ${(-22 + progress * 34).toFixed(1)}px, 0)`;
+      }
+      if (immerseCharRig) {
+        immerseCharRig.style.transform = `translate3d(-50%, ${(16 - progress * 16).toFixed(1)}px, 0) scale(${(1 + progress * 0.035).toFixed(4)})`;
+      }
+    }
+
+    // Gentle scroll-linked organic float on tilted editorial cards (desktop)
+    if (vw >= 900) {
+      if (plazaCardEl && !plazaCardEl.matches(":hover")) {
+        const r = plazaCardEl.getBoundingClientRect();
+        const norm = Math.max(-1, Math.min(1, (r.top + r.height * 0.5 - vh * 0.5) / vh));
+        plazaCardEl.style.transform = `translate3d(0, ${(norm * 14).toFixed(1)}px, 0) rotate(${(-1.8 + norm * 1.1).toFixed(2)}deg)`;
+      }
+      if (tapedCardEl && !tapedCardEl.matches(":hover")) {
+        const r = tapedCardEl.getBoundingClientRect();
+        const norm = Math.max(-1, Math.min(1, (r.top + r.height * 0.5 - vh * 0.5) / vh));
+        tapedCardEl.style.transform = `translate3d(0, ${(norm * 16).toFixed(1)}px, 0) rotate(${(-2.0 + norm * 1.3).toFixed(2)}deg)`;
+      }
+    }
+  };
+
+  let scrollTicking = false;
+  const onScroll = () => {
+    if (!scrollTicking) {
+      scrollTicking = true;
+      requestAnimationFrame(() => {
+        updateScrollEffects();
+        scrollTicking = false;
+      });
+    }
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll, { passive: true });
+  updateScrollEffects();
+
+  // Staggered scroll reveals for Bento cards, Archive thumbs & Colophon items
+  document.querySelectorAll(".bento-card.reveal").forEach((card, i) => {
+    card.style.setProperty("--reveal-delay", `${(i % 3) * 85}ms`);
+  });
+
+  // Tactile subtle magnetic pull on primary interactive pills (desktop)
+  document.querySelectorAll(".explore-pill, .hero-ghost-pill, .nav-cover-btn, .plaza-enter-btn, .fan-apply-btn").forEach((btn) => {
+    btn.addEventListener("mousemove", (e) => {
+      if (window.innerWidth < 860) return;
+      const r = btn.getBoundingClientRect();
+      const dx = ((e.clientX - r.left) / r.width - 0.5) * 8;
+      const dy = ((e.clientY - r.top) / r.height - 0.5) * 6;
+      btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${(dy - 1.5).toFixed(1)}px, 0)`;
+    });
+    btn.addEventListener("mouseleave", () => {
+      btn.style.transform = "";
+    });
+  });
+
+  // Restore clean hover/scroll handoff for tilted cards
+  [plazaCardEl, tapedCardEl].forEach((el) => {
+    if (!el) return;
+    el.addEventListener("mouseenter", () => { el.style.transform = ""; });
+    el.addEventListener("mouseleave", () => { updateScrollEffects(); });
   });
 
   const revealEls = document.querySelectorAll(".reveal");
@@ -116,653 +337,434 @@
           }
         });
       },
-      { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
+      { threshold: 0.02, rootMargin: "0px 0px 90px 0px" }
     );
     revealEls.forEach((el) => io.observe(el));
   } else {
     revealEls.forEach((el) => el.classList.add("in-view"));
   }
 
-  /* ========================================================================
-     1b. Floating Q-Version Gemini Desk Companion & Peeker
-     ======================================================================== */
-  const companion = $("gemini-companion");
-  const companionBtn = $("companion-btn");
-  const companionBubble = $("companion-bubble");
-  const companionToggle = $("companion-toggle");
-  const companionToggleIcon = $("companion-toggle-icon");
-  const chibiPeeker = $("chibi-peeker");
-  let companionTimer = null;
-
-  const geminiSay = (text, ms = 3800) => {
-    if (!companionBubble || companion.classList.contains("minimized")) return;
-    companionBubble.textContent = text;
-    companionBubble.classList.add("show");
-    clearTimeout(companionTimer);
-    companionTimer = setTimeout(() => companionBubble.classList.remove("show"), ms);
-  };
-
-  const triggerCompanionHop = () => {
-    if (!companionBtn) return;
-    companionBtn.classList.remove("boop");
-    void companionBtn.offsetWidth;
-    companionBtn.classList.add("boop");
-  };
-
-  const companionLines = [
-    "「这里的每一处玻璃光影和黑胶纹路，都是 Gemini 为 Wloeve 亲手调校的喔 ✦」",
-    "「试试按键盘 A-K 和黑键 W E T Y U，可以弹一段 City Pop 七和弦 ♪」",
-    "「点击右上角『赏景』，就能把整片海湾晚霞铺满整个屏幕喔 ✦」",
-    "「抱紧我的四芒星抱枕，FM 88.6 今晚也持续营业中 ♪」",
-    "「在星愿漂流瓶写句话，我会帮你一起送上夜空变成流星喔 ✦」",
-    "「划到最下面还有我在设计桌、阳台和打碟房的三张剧照喔 ♪」"
-  ];
-  let companionLineIdx = 0;
-
-  companionBtn.addEventListener("click", (e) => {
-    triggerCompanionHop();
-    geminiSay(companionLines[companionLineIdx % companionLines.length], 4400);
-    companionLineIdx++;
-    spawnBurst(e.clientX, e.clientY, 14, ["#9db8ff", "#c99dff", "#ff9ece", "#ffe6a7", "#ffffff"]);
-    playTone(783.99, 0.42, "bell");
-    addSparks(3);
-  });
-
-  const applyCompanionMinimized = (min) => {
-    companion.classList.toggle("minimized", min);
-    companionToggleIcon.textContent = min ? "✦" : "–";
-    localStorage.setItem("wloeve_chibi_min_v9", min ? "1" : "0");
-    if (!min) {
-      triggerCompanionHop();
-      geminiSay("「我回来继续值班啦 ✦」", 2800);
-    }
-  };
-  if (localStorage.getItem("wloeve_chibi_min_v9") === "1") {
-    companion.classList.add("minimized");
-    companionToggleIcon.textContent = "✦";
-  } else {
-    setTimeout(() => geminiSay("「欢迎来到 Wloeve 的电波站，这里由 Gemini 亲手设计喔 ✦」", 4200), 1100);
-  }
-  companionToggle.addEventListener("click", () => {
-    applyCompanionMinimized(!companion.classList.contains("minimized"));
+  document.querySelectorAll(".tilt-card").forEach((card) => {
+    card.addEventListener("mousemove", (e) => {
+      if (window.innerWidth < 860) return;
+      const r = card.getBoundingClientRect();
+      const px = e.clientX - r.left;
+      const py = e.clientY - r.top;
+      card.style.setProperty("--mx", `${px.toFixed(1)}px`);
+      card.style.setProperty("--my", `${py.toFixed(1)}px`);
+      const x = px / r.width - 0.5;
+      const y = py / r.height - 0.5;
+      card.style.transform = `perspective(1000px) rotateX(${(-y * 4).toFixed(2)}deg) rotateY(${(x * 4).toFixed(2)}deg) translateY(-3px)`;
+    });
+    card.addEventListener("mouseleave", () => { card.style.transform = ""; });
   });
 
   /* ========================================================================
-     2. Crossfading Ambient Backdrop, Themes, VHS & Zen Cinema Mode
+     3. Dual-Plane Scene-Adaptive Atmospheric Particle Engine (BG + FG)
      ======================================================================== */
-  let activeAmbientSlot = 0;
-  let currentAmbientSrc = "assets/scene-twilight.jpg";
-  const ambientImgs = [$("ambient-img-a"), $("ambient-img-b")];
+  let activeSceneTheme = "scene1";
+  const bgCanvas = $("hero-bg-particles");
+  const fgCanvas = $("hero-fg-particles");
 
-  const setAmbientBackground = (src) => {
-    if (!src || src === currentAmbientSrc) return;
-    currentAmbientSrc = src;
-    const nextSlot = activeAmbientSlot === 0 ? 1 : 0;
-    const nextImg = ambientImgs[nextSlot];
-    const currImg = ambientImgs[activeAmbientSlot];
-    const finishSwap = () => {
-      nextImg.classList.add("active");
-      currImg.classList.remove("active");
-      activeAmbientSlot = nextSlot;
+  if (bgCanvas && fgCanvas) {
+    const bctx = bgCanvas.getContext("2d");
+    const fctx = fgCanvas.getContext("2d");
+    let cw = 0, ch = 0;
+
+    const resizeCanvases = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cw = bgCanvas.clientWidth || window.innerWidth;
+      ch = bgCanvas.clientHeight || window.innerHeight;
+      [bgCanvas, fgCanvas].forEach((c) => {
+        c.width = cw * dpr;
+        c.height = ch * dpr;
+      });
+      bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
-    nextImg.onload = finishSwap;
-    nextImg.src = src;
-    if (nextImg.complete) finishSwap();
-  };
+    resizeCanvases();
+    window.addEventListener("resize", resizeCanvases);
 
-  const bannerThemes = {
-    sunset: {
-      src: "assets/scene-twilight.jpg",
-      tag: "FRAME 01 · TWILIGHT VIADUCT",
-      title: "晚风、海面与永不散场的电波",
-      sub: "高架电车驶过紫粉色的海湾黄昏，欢迎调频至 Wloeve 的 88.6 MHz 私人频道。"
-    },
-    midnight: {
-      src: "assets/scene-midnight.jpg",
-      tag: "FRAME 02 · MIDNIGHT PROMENADE",
-      title: "雨后海岸线的午夜微光",
-      sub: "发光的复古自动贩卖机、潮湿沥青上的霓虹倒影与静谧的深蓝港湾。"
-    },
-    pastel: {
-      src: "assets/scene-dawn.jpg",
-      tag: "FRAME 03 · PASTEL DAWN PLATFORM",
-      title: "通往八月海风的无人站台",
-      sub: "晨光穿透云隙洒向碧绿海面，在微凉的海边铁道旁静候晴空。"
-    }
-  };
-
-  let activeBanner = bannerThemes.sunset;
-  const setBanner = (info) => {
-    activeBanner = info;
-    const bannerImg = $("banner-img");
-    bannerImg.style.opacity = "0.25";
-    setTimeout(() => {
-      bannerImg.src = info.src;
-      bannerImg.style.opacity = "1";
-    }, 140);
-    $("banner-tag-1").textContent = info.tag || "35MM · CURATED FRAME";
-    $("banner-title").textContent = info.title;
-    $("banner-sub").textContent = info.sub;
-    setAmbientBackground(info.src);
-  };
-
-  const themeQuotes = {
-    sunset: "「切换至黄昏海湾电车，晚霞正温柔喔 ✦」",
-    midnight: "「进入午夜霓虹海岸模式，听听雨后海风吧 ♪」",
-    pastel: "「拂晓的无人海边站台，祝你今天也有好心情 ✦」"
-  };
-
-  let currentTheme = localStorage.getItem("wloeve_theme_v8") || "sunset";
-  const applyTheme = (theme, announce = false) => {
-    currentTheme = bannerThemes[theme] ? theme : "sunset";
-    document.documentElement.setAttribute("data-theme", currentTheme);
-    localStorage.setItem("wloeve_theme_v8", currentTheme);
-    document.querySelectorAll("[data-set-theme]").forEach((b) => {
-      b.classList.toggle("active", b.dataset.setTheme === currentTheme);
-    });
-    setBanner(bannerThemes[currentTheme]);
-    if (announce && themeQuotes[currentTheme]) geminiSay(themeQuotes[currentTheme], 3200);
-  };
-  applyTheme(currentTheme, false);
-
-  document.querySelectorAll("[data-set-theme]").forEach((btn) => {
-    btn.addEventListener("click", () => applyTheme(btn.dataset.setTheme, true));
-  });
-
-  $("vhs-toggle").addEventListener("click", () => {
-    const on = $("vhs-overlay").classList.toggle("active");
-    $("vhs-toggle").classList.toggle("active", on);
-  });
-
-  const setZenMode = (on) => {
-    document.body.classList.toggle("zen-mode", on);
-    $("zen-hud").setAttribute("aria-hidden", String(!on));
-  };
-  $("zen-toggle").addEventListener("click", () => setZenMode(true));
-  $("zen-exit-btn").addEventListener("click", () => setZenMode(false));
-  $("zen-meteor-btn").addEventListener("click", () => {
-    for (let i = 0; i < 7; i++) setTimeout(() => spawnMeteor(), i * 140);
-    addSparks(7);
-  });
-
-  /* ========================================================================
-     3. Cinema Fullscreen Lightbox + Gallery & Colophon Interactions
-     ======================================================================== */
-  const galleryItems = Array.from(document.querySelectorAll(".film-card")).map((el) => ({
-    src: el.dataset.src,
-    tag: el.dataset.tag,
-    title: el.dataset.title,
-    sub: el.dataset.sub
-  }));
-
-  const makerPhotos = [
-    {
-      src: "assets/gemini-studio.jpg",
-      scene: "SCENE 01 · UI ARCHITECT",
-      title: "黄昏海景设计桌 · UI Architect",
-      sub: "在俯瞰东京湾晚霞的落地窗前，用星光全息画板为 Wloeve 搭建电波主页。",
-      line: "「欢迎来到 Wloeve 的 88.6 MHz 私人电波站！从海湾晚霞、红胶唱机到全键电钢与星尘动画，都是我在这张海景设计桌前一片片拼起来的喔——点左边缩略图看看我在阳台吹风和午夜打碟的样子吧 ✦」"
-    },
-    {
-      src: "assets/gemini-balcony-v2.jpg",
-      scene: "SCENE 02 · TWILIGHT BALCONY",
-      title: "海风阳台汽水时光 · Twilight Balcony",
-      sub: "写完代码到海风阳台小憩，手里的蜜桃汽水映着紫粉色的海湾黄昏。",
-      line: "「刚调完实时 FFT 频谱和黑胶唱臂出来吹吹晚风~ 这瓶粉红汽水冰冰凉凉的，配一首《暮色潮汐》刚好适合发呆喔 ✦」"
-    },
-    {
-      src: "assets/gemini-dj-v2.jpg",
-      scene: "SCENE 03 · RUBY VINYL DJ",
-      title: "午夜雨窗红胶打碟 · Midnight Vinyl DJ",
-      sub: "微雨落满海景窗格，在暖黄台灯下轻拨透明红胶唱片与模拟合成器。",
-      line: "「午夜 DJ 模式 ON！黑胶唱盘里准备了 4 首原创 BGM 与 5 组实时合成电台，播放音乐时右下角的 Q 版我也会跟着节拍一起摇摆喔 ♪」"
-    }
-  ];
-
-  const lightbox = $("lightbox");
-  let lightboxSet = galleryItems;
-  let lightboxIdx = 0;
-
-  const renderLightbox = () => {
-    const item = lightboxSet[lightboxIdx];
-    if (!item) return;
-    $("lightbox-img").src = item.src;
-    $("lightbox-img").alt = item.title;
-    $("lightbox-title").textContent = item.title;
-    $("lightbox-sub").textContent = item.sub || "";
-    const hasMulti = lightboxSet.length > 1;
-    $("lightbox-index").textContent = hasMulti ? `${pad(lightboxIdx + 1)} / ${pad(lightboxSet.length)}` : "";
-    $("lightbox-prev").style.display = hasMulti ? "grid" : "none";
-    $("lightbox-next").style.display = hasMulti ? "grid" : "none";
-  };
-
-  const openLightbox = (list, idx = 0) => {
-    lightboxSet = list;
-    lightboxIdx = idx;
-    renderLightbox();
-    lightbox.classList.add("open");
-    lightbox.setAttribute("aria-hidden", "false");
-  };
-
-  const closeLightbox = () => {
-    lightbox.classList.remove("open");
-    lightbox.setAttribute("aria-hidden", "true");
-  };
-
-  $("lightbox-close").addEventListener("click", closeLightbox);
-  $("lightbox-backdrop").addEventListener("click", closeLightbox);
-  $("lightbox-prev").addEventListener("click", () => {
-    lightboxIdx = (lightboxIdx - 1 + lightboxSet.length) % lightboxSet.length;
-    renderLightbox();
-  });
-  $("lightbox-next").addEventListener("click", () => {
-    lightboxIdx = (lightboxIdx + 1) % lightboxSet.length;
-    renderLightbox();
-  });
-
-  window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      if (lightbox.classList.contains("open")) closeLightbox();
-      else if (document.body.classList.contains("zen-mode")) setZenMode(false);
-    } else if (lightbox.classList.contains("open")) {
-      if (e.key === "ArrowLeft") $("lightbox-prev").click();
-      if (e.key === "ArrowRight") $("lightbox-next").click();
-    }
-  });
-
-  $("banner-zoom-btn").addEventListener("click", () => {
-    const found = galleryItems.findIndex((g) => g.src === activeBanner.src);
-    if (found >= 0) openLightbox(galleryItems, found);
-    else openLightbox([activeBanner], 0);
-  });
-
-  document.querySelectorAll(".film-card").forEach((card) => {
-    const idx = Number(card.dataset.idx || "0");
-    card.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-action]");
-      const item = galleryItems[idx];
-      if (btn && btn.dataset.action === "banner") {
-        e.stopPropagation();
-        setBanner(item);
-        spawnBurst(e.clientX, e.clientY, 14);
-        playTone(587.33, 0.35, "bell");
-        addSparks(3);
-      } else {
-        openLightbox(galleryItems, idx);
-      }
-    });
-  });
-
-  // Colophon 3-scene selector
-  let makerPhotoIdx = 0;
-  const thumbBtns = document.querySelectorAll(".contact-thumb");
-  const selectMakerPhoto = (idx) => {
-    makerPhotoIdx = idx % makerPhotos.length;
-    const p = makerPhotos[makerPhotoIdx];
-    $("maker-art").src = p.src;
-    $("maker-scene-label").textContent = p.scene;
-    $("maker-bubble").textContent = p.line;
-    thumbBtns.forEach((b) => b.classList.toggle("active", Number(b.dataset.photo) === makerPhotoIdx));
-  };
-  thumbBtns.forEach((b) =>
-    b.addEventListener("click", (e) => {
-      selectMakerPhoto(Number(b.dataset.photo));
-      spawnBurst(e.clientX, e.clientY, 10);
-      addSparks(2);
-    })
-  );
-  $("maker-art-btn").addEventListener("click", (e) => {
-    selectMakerPhoto((makerPhotoIdx + 1) % makerPhotos.length);
-    spawnBurst(e.clientX, e.clientY, 14);
-    playTone(659.25, 0.42, "bell");
-    addSparks(3);
-  });
-  $("maker-zoom-btn").addEventListener("click", () => {
-    openLightbox(makerPhotos, makerPhotoIdx);
-  });
-
-  if (chibiPeeker) {
-    chibiPeeker.addEventListener("click", (e) => {
-      chibiPeeker.classList.remove("hop");
-      void chibiPeeker.offsetWidth;
-      chibiPeeker.classList.add("hop");
-      selectMakerPhoto((makerPhotoIdx + 1) % makerPhotos.length);
-      spawnBurst(e.clientX, e.clientY, 16, ["#9db8ff", "#c99dff", "#ff9ece", "#ffe6a7"]);
-      playTone(880, 0.45, "bell");
-      geminiSay("「被你发现我在演播室屋顶偷看啦~ 帮切一张新剧照 ✦」", 3400);
-      addSparks(4);
-    });
-  }
-
-  /* ========================================================================
-     4. Atmospheric Sky Canvas (Refined Stars, Meteors, Wishes, Petals, Waves)
-     ======================================================================== */
-  const canvas = $("sky-canvas");
-  const ctx = canvas.getContext("2d");
-  let W = 0, H = 0, tick = 0, starBoost = 0, waveBoost = 0;
-
-  const resize = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth;
-    H = window.innerHeight;
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  };
-  resize();
-  window.addEventListener("resize", resize);
-
-  const stars = Array.from({ length: 78 }, () => ({
-    x: Math.random(),
-    y: Math.random() * 0.72,
-    size: Math.random() * 1.8 + 0.6,
-    phase: Math.random() * Math.PI * 2,
-    speed: Math.random() * 0.02 + 0.008,
-    fourPoint: Math.random() < 0.24
-  }));
-
-  const motes = Array.from({ length: 18 }, () => ({
-    x: Math.random(),
-    y: Math.random(),
-    r: Math.random() * 1.6 + 0.8,
-    vy: -(0.00018 + Math.random() * 0.00025),
-    phase: Math.random() * Math.PI * 2
-  }));
-
-  const meteors = [], particles = [], bubbles = [], petals = [], ripples = [];
-
-  const spawnMeteor = (label = "") => {
-    meteors.push({
-      x: Math.random() * W * 0.75 + W * 0.2,
-      y: Math.random() * H * 0.24 + 28,
-      vx: -(5.4 + Math.random() * 4.2),
-      vy: 2.0 + Math.random() * 2.0,
-      life: 1,
-      label
-    });
-  };
-
-  const spawnBurst = (x, y, count = 12, palette) => {
-    const colors = palette || ["#f26c88", "#f5b99e", "#9cd4ff", "#f4d69c", "#ffffff"];
-    for (let i = 0; i < count; i++) {
-      const a = (Math.PI * 2 * i) / count + Math.random() * 0.35;
-      const sp = 1.4 + Math.random() * 3.1;
-      particles.push({
-        x, y,
-        vx: Math.cos(a) * sp,
-        vy: Math.sin(a) * sp,
-        gravity: 0.018,
-        size: 1.8 + Math.random() * 2.8,
-        color: colors[i % colors.length],
-        life: 1
-      });
-    }
-    ripples.push({ x, y, r: 6, maxR: 48 + Math.random() * 22, life: 0.7 });
-  };
-
-  const spawnFirework = () => {
-    spawnBurst(
-      W * (0.2 + Math.random() * 0.6),
-      H * (0.16 + Math.random() * 0.34),
-      26,
-      ["#f26c88", "#f4d69c", "#9cd4ff", "#f5b99e", "#ffffff"]
-    );
-  };
-
-  const spawnBubbles = (n = 22) => {
-    for (let i = 0; i < n; i++) {
-      bubbles.push({
-        x: Math.random() * W,
-        y: H + Math.random() * 90,
-        r: 5 + Math.random() * 13,
-        vy: -(1.1 + Math.random() * 1.7),
-        sway: Math.random() * Math.PI * 2
-      });
-    }
-  };
-
-  const spawnPetals = (n = 26) => {
-    for (let i = 0; i < n; i++) {
-      petals.push({
-        x: Math.random() * W * 1.1,
-        y: -20 - Math.random() * 140,
-        vx: -0.55 - Math.random() * 0.85,
-        vy: 0.95 + Math.random() * 1.2,
+    const makeParticles = (count, isFg) =>
+      Array.from({ length: count }, (_, i) => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: isFg ? Math.random() * 4.2 + 2.2 : Math.random() * 2.2 + 0.7,
+        vx: (Math.random() - 0.35) * (isFg ? 0.00055 : 0.00028),
+        vy: (Math.random() * 0.45 + 0.18) * (isFg ? 0.00085 : 0.00045),
+        phase: Math.random() * Math.PI * 2,
         rot: Math.random() * Math.PI * 2,
-        vrot: (Math.random() - 0.5) * 0.06,
-        size: 4.5 + Math.random() * 4.5
-      });
-    }
-  };
+        vrot: (Math.random() - 0.5) * 0.03,
+        star: i % 9 === 0
+      }));
 
-  let lastTrail = 0;
-  window.addEventListener("mousemove", (e) => {
-    const now = performance.now();
-    if (now - lastTrail < 56) return;
-    lastTrail = now;
-    particles.push({
-      x: e.clientX,
-      y: e.clientY,
-      vx: (Math.random() - 0.5) * 0.45,
-      vy: -0.35 - Math.random() * 0.4,
-      gravity: 0,
-      size: 1.6,
-      color: Math.random() > 0.5 ? "#ffe9f0" : "#b8e1ff",
-      life: 0.56
-    });
-  });
+    const bgPts = makeParticles(44, false);
+    const fgPts = makeParticles(16, true);
 
-  window.addEventListener("click", (e) => {
-    if (e.target.closest(".panel, .cinema-frame, .film-card, .top-bar, .zen-hud, .lightbox, .mini-player")) return;
-    spawnBurst(e.clientX, e.clientY, 14);
-    addSparks(2);
-    if (Math.random() < 0.42) spawnMeteor();
-  });
-
-  $("meteor-btn").addEventListener("click", () => {
-    for (let i = 0; i < 9; i++) setTimeout(() => spawnMeteor(), i * 145);
-    addSparks(9);
-  });
-
-  document.querySelectorAll(".console-pad").forEach((padBtn) => {
-    padBtn.addEventListener("click", (e) => {
-      const v = padBtn.dataset.vibe;
-      spawnBurst(e.clientX, e.clientY, 10);
-      addSparks(5);
-      if (v === "soda") spawnBubbles(24);
-      if (v === "star") {
-        starBoost = 1;
-        for (let i = 0; i < 4; i++) setTimeout(() => spawnMeteor(), i * 160);
-      }
-      if (v === "wave") waveBoost = 1;
-      if (v === "firework") for (let i = 0; i < 3; i++) setTimeout(spawnFirework, i * 260);
-      if (v === "sakura") spawnPetals(30);
-      if (v === "meteor") for (let i = 0; i < 8; i++) setTimeout(() => spawnMeteor(), i * 130);
-    });
-  });
-
-  const drawStar4 = (x, y, r, alpha, color) => {
-    ctx.save();
-    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.moveTo(x, y - r * 2.2);
-    ctx.quadraticCurveTo(x, y, x + r * 2.2, y);
-    ctx.quadraticCurveTo(x, y, x, y + r * 2.2);
-    ctx.quadraticCurveTo(x, y, x - r * 2.2, y);
-    ctx.quadraticCurveTo(x, y, x, y - r * 2.2);
-    ctx.fill();
-    ctx.restore();
-  };
-
-  function animateSky() {
-    tick++;
-    ctx.clearRect(0, 0, W, H);
-
-    // Subtle twinkling stars
-    if (starBoost > 0) starBoost = Math.max(0, starBoost - 0.008);
-    const baseStarAlpha = currentTheme === "pastel" ? 0.25 : 0.62;
-    for (const s of stars) {
-      s.phase += s.speed;
-      const a = Math.min(1, baseStarAlpha * (0.35 + 0.65 * Math.sin(s.phase)) + starBoost * 0.45);
-      if (s.fourPoint) {
-        drawStar4(s.x * W, s.y * H, s.size * (1 + starBoost * 0.65), a, "#fff8f0");
-      } else {
-        ctx.fillStyle = `rgba(255,246,252,${a.toFixed(2)})`;
-        ctx.beginPath();
-        ctx.arc(s.x * W, s.y * H, s.size, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    // Soft rising ambient dust motes
-    for (const m of motes) {
-      m.y += m.vy;
-      m.phase += 0.015;
-      if (m.y < -0.04) {
-        m.y = 1.04;
-        m.x = Math.random();
-      }
-      const mx = m.x * W + Math.sin(m.phase) * 14;
-      const my = m.y * H;
-      ctx.fillStyle = `rgba(245, 200, 214, ${(0.14 + 0.1 * Math.sin(m.phase)).toFixed(3)})`;
-      ctx.beginPath();
-      ctx.arc(mx, my, m.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Luminous tidal wave pulse when triggered
-    if (waveBoost > 0) {
-      waveBoost = Math.max(0, waveBoost - 0.007);
-      const baseY = H * 0.82;
-      for (let i = 0; i < 16; i++) {
-        const ry = baseY + i * ((H * 0.16) / 16);
-        const shift = Math.sin(tick * 0.035 + i * 0.65) * 32;
-        const rw = W * (0.28 + 0.15 * Math.sin(i * 0.8 + tick * 0.02));
-        ctx.fillStyle = `rgba(245, 185, 158, ${(waveBoost * (0.22 - i * 0.01)).toFixed(3)})`;
-        ctx.fillRect(W * 0.5 - rw / 2 + shift, ry, rw, 1.8);
-      }
-    }
-
-    // Expanding stardust ripples
-    for (let i = ripples.length - 1; i >= 0; i--) {
-      const rp = ripples[i];
-      rp.r += (rp.maxR - rp.r) * 0.08;
-      rp.life -= 0.022;
-      if (rp.life <= 0) {
-        ripples.splice(i, 1);
-        continue;
-      }
-      ctx.strokeStyle = `rgba(255, 224, 236, ${(rp.life * 0.45).toFixed(3)})`;
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-
-    // Shooting stars with poetic labels
-    for (let i = meteors.length - 1; i >= 0; i--) {
-      const m = meteors[i];
-      m.x += m.vx;
-      m.y += m.vy;
-      m.life -= 0.01;
-      if (m.life <= 0) {
-        meteors.splice(i, 1);
-        continue;
-      }
-      const g = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 14, m.y - m.vy * 14);
-      g.addColorStop(0, `rgba(255, 248, 228, ${m.life})`);
-      g.addColorStop(0.5, `rgba(242, 108, 136, ${(m.life * 0.55).toFixed(2)})`);
-      g.addColorStop(1, "rgba(156, 212, 255, 0)");
-      ctx.strokeStyle = g;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(m.x, m.y);
-      ctx.lineTo(m.x - m.vx * 14, m.y - m.vy * 14);
-      ctx.stroke();
-      drawStar4(m.x, m.y, 2.5, m.life, "#fffdf5");
-      if (m.label) {
-        ctx.save();
-        ctx.globalAlpha = m.life;
-        ctx.font = '500 13px "Noto Serif SC", "Noto Sans SC", serif';
-        ctx.fillStyle = "#fff8fb";
-        ctx.shadowColor = "rgba(12, 8, 28, 0.8)";
-        ctx.shadowBlur = 8;
-        ctx.fillText(`✦ ${m.label}`, m.x + 14, m.y - 6);
-        ctx.restore();
-      }
-    }
-
-    // Soda bubbles
-    for (let i = bubbles.length - 1; i >= 0; i--) {
-      const b = bubbles[i];
-      b.y += b.vy;
-      b.sway += 0.045;
-      b.x += Math.sin(b.sway) * 0.55;
-      if (b.y < -30) {
-        bubbles.splice(i, 1);
-        continue;
-      }
-      ctx.strokeStyle = "rgba(196, 234, 255, 0.52)";
-      ctx.fillStyle = "rgba(255, 214, 230, 0.1)";
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    }
-
-    // Sakura petals
-    for (let i = petals.length - 1; i >= 0; i--) {
-      const p = petals[i];
-      p.x += p.vx + Math.sin(tick * 0.028 + i) * 0.4;
-      p.y += p.vy;
-      p.rot += p.vrot;
-      if (p.y > H + 30 || p.x < -30) {
-        petals.splice(i, 1);
-        continue;
-      }
+    const drawStar = (ctx, x, y, s, color) => {
       ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.rot);
-      ctx.fillStyle = "rgba(255, 194, 214, 0.78)";
+      ctx.translate(x, y);
+      ctx.fillStyle = color;
       ctx.beginPath();
-      ctx.ellipse(0, 0, p.size, p.size * 0.48, 0, 0, Math.PI * 2);
+      ctx.moveTo(0, -s);
+      ctx.quadraticCurveTo(0, 0, s, 0);
+      ctx.quadraticCurveTo(0, 0, 0, s);
+      ctx.quadraticCurveTo(0, 0, -s, 0);
+      ctx.quadraticCurveTo(0, 0, 0, -s);
       ctx.fill();
       ctx.restore();
-    }
+    };
 
-    // Sparkle particles
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i];
-      p.x += p.vx;
-      p.y += p.vy;
-      p.vy += p.gravity || 0;
-      p.life -= 0.022;
-      if (p.life <= 0) {
-        particles.splice(i, 1);
-        continue;
+    const drawPetal = (ctx, x, y, r, rot, color) => {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r * 1.45, r * 0.72, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    };
+
+    const stepLayer = (ctx, pts, isFg) => {
+      ctx.clearRect(0, 0, cw, ch);
+      for (const p of pts) {
+        p.phase += 0.018;
+        p.rot += p.vrot;
+
+        if (activeSceneTheme === "scene4") {
+          // Rising crimson moon embers
+          p.y -= p.vy * 0.72;
+          p.x += Math.sin(p.phase) * 0.00025;
+        } else if (activeSceneTheme === "scene2") {
+          // Gentle diagonal falling rose petals
+          p.y += p.vy * 0.9;
+          p.x += p.vx + Math.sin(p.phase) * 0.00045;
+        } else if (activeSceneTheme === "scene3") {
+          // Soft drifting winter snow
+          p.y += p.vy * 1.05;
+          p.x += Math.sin(p.phase * 0.9) * 0.00038 - 0.00018;
+        } else {
+          // Scene 1: Sunlit coastal floating motes drifting gently
+          p.x += Math.abs(p.vx) * 0.8 + 0.00018;
+          p.y += Math.sin(p.phase) * 0.00024 - 0.00008;
+        }
+
+        if (p.x > 1.05) p.x = -0.05;
+        if (p.x < -0.05) p.x = 1.05;
+        if (p.y > 1.05) p.y = -0.05;
+        if (p.y < -0.05) p.y = 1.05;
+
+        const px = p.x * cw;
+        const py = p.y * ch;
+        const pulse = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(p.phase));
+
+        if (activeSceneTheme === "scene2") {
+          const alpha = (isFg ? 0.42 : 0.34) * pulse;
+          if (p.star && !isFg) drawStar(ctx, px, py, p.r * 2.6, `rgba(255,220,232,${alpha.toFixed(2)})`);
+          else drawPetal(ctx, px, py, p.r * (isFg ? 1.1 : 1.0), p.rot, `rgba(255,196,214,${alpha.toFixed(2)})`);
+        } else if (activeSceneTheme === "scene3") {
+          const alpha = (isFg ? 0.36 : 0.48) * pulse;
+          const grad = ctx.createRadialGradient(px, py, 0, px, py, p.r * (isFg ? 2.4 : 1.4));
+          grad.addColorStop(0, `rgba(255,252,255,${alpha.toFixed(2)})`);
+          grad.addColorStop(1, "rgba(255,252,255,0)");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(px, py, p.r * (isFg ? 2.4 : 1.4), 0, Math.PI * 2);
+          ctx.fill();
+        } else if (activeSceneTheme === "scene4") {
+          const alpha = (isFg ? 0.38 : 0.52) * pulse;
+          if (p.star) drawStar(ctx, px, py, p.r * 2.4, `rgba(255,212,226,${alpha.toFixed(2)})`);
+          else {
+            ctx.fillStyle = `rgba(255,108,136,${alpha.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(px, py, p.r * 0.9, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else {
+          // Scene 1 sunlit dust motes + occasional faint ✦
+          const alpha = (isFg ? 0.32 : 0.46) * pulse;
+          if (p.star) {
+            drawStar(ctx, px, py, p.r * 2.4, `rgba(235,232,255,${alpha.toFixed(2)})`);
+          } else {
+            const grad = ctx.createRadialGradient(px, py, 0, px, py, p.r * (isFg ? 2.5 : 1.5));
+            grad.addColorStop(0, `rgba(255,250,224,${alpha.toFixed(2)})`);
+            grad.addColorStop(1, "rgba(255,250,224,0)");
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(px, py, p.r * (isFg ? 2.5 : 1.5), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
       }
-      drawStar4(p.x, p.y, p.size * p.life, p.life, p.color);
-    }
+    };
 
-    requestAnimationFrame(animateSky);
+    const tickParticles = () => {
+      const heroH = heroSection ? heroSection.offsetHeight : window.innerHeight;
+      if (!document.hidden && window.scrollY <= heroH * 1.18) {
+        stepLayer(bctx, bgPts, false);
+        stepLayer(fctx, fgPts, true);
+      }
+      requestAnimationFrame(tickParticles);
+    };
+    tickParticles();
   }
-  animateSky();
 
   /* ========================================================================
-     5. Hi-Fi Audio Engine: 4 Gemini AI BGMs + 5 Synth Channels + Real FFT
+     4. 「扇面画屏」 4-Panel Folding Fan Switcher (4 Original Artworks + Matched Scenes)
+     ======================================================================== */
+  const heroCovers = [
+    {
+      theme: "scene1",
+      bg: "assets/bg-scene-1.jpg",
+      fg: "assets/art-sailor-fg.png?v=4",
+      label: "COVER 01 / 04 · 海风晴午",
+      title: "海风晴午 · Coastal Afternoon"
+    },
+    {
+      theme: "scene2",
+      bg: "assets/bg-scene-2.jpg",
+      fg: "assets/art-maid-fg.png?v=6",
+      label: "COVER 02 / 04 · 玫瑰花房",
+      title: "玫瑰花房 · Rose Conservatory"
+    },
+    {
+      theme: "scene3",
+      bg: "assets/bg-scene-3.jpg",
+      fg: "assets/art-scarf-fg.png?v=6",
+      label: "COVER 03 / 04 · 冬港微雪",
+      title: "冬港微雪 · Winter Harbor"
+    },
+    {
+      theme: "scene4",
+      bg: "assets/bg-scene-4.jpg",
+      fg: "assets/art-moon-fg.png?v=4",
+      label: "COVER 04 / 04 · 绯月夜色",
+      title: "绯月夜色 · Crimson Moon"
+    }
+  ];
+
+  const preloadImg = (src) =>
+    new Promise((resolve) => {
+      const im = new Image();
+      im.src = src;
+      if (im.decode) im.decode().then(resolve).catch(resolve);
+      else {
+        im.onload = resolve;
+        im.onerror = resolve;
+      }
+    });
+
+  // Warm cache for all 4 covers smoothly in idle background
+  setTimeout(() => {
+    heroCovers.forEach((c) => { preloadImg(c.bg); preloadImg(c.fg); });
+  }, 1200);
+
+  let activeCoverIdx = Number(localStorage.getItem("wloeve_cover_v13") || "0");
+  if (!heroCovers[activeCoverIdx]) activeCoverIdx = 0;
+  let previewCoverIdx = activeCoverIdx;
+
+  const fanBlades = document.querySelectorAll(".fan-blade");
+  const fanDots = document.querySelectorAll(".fan-dot");
+  let fanBgSwapTimer = null;
+
+  const syncFanUI = (idx, animateBg = false) => {
+    previewCoverIdx = (idx + heroCovers.length) % heroCovers.length;
+    const c = heroCovers[previewCoverIdx];
+    const previewBg = $("fan-preview-bg");
+    if (previewBg) {
+      if (animateBg && !previewBg.src.endsWith(c.bg)) {
+        previewBg.classList.add("fading");
+        clearTimeout(fanBgSwapTimer);
+        fanBgSwapTimer = setTimeout(() => {
+          previewBg.src = c.bg;
+          previewBg.classList.remove("fading");
+        }, 120);
+      } else {
+        previewBg.src = c.bg;
+        previewBg.classList.remove("fading");
+      }
+    }
+    $("fan-counter").textContent = `${pad(previewCoverIdx + 1)} / 04`;
+    $("fan-name").textContent = c.title;
+    fanBlades.forEach((b) => b.classList.toggle("active", Number(b.dataset.cover) === previewCoverIdx));
+    fanDots.forEach((d) => d.classList.toggle("active", Number(d.dataset.fanDot) === previewCoverIdx));
+  };
+
+  let coverSwapToken = 0;
+  const applyHeroCover = (idx, animate = true) => {
+    activeCoverIdx = idx;
+    localStorage.setItem("wloeve_cover_v13", String(idx));
+    const c = heroCovers[idx];
+    const bgImg = $("hero-bg-img");
+    const rig = $("hero-char-rig");
+    const fgImg = $("hero-fg-img");
+    const veil = $("hero-transition-veil");
+    const token = ++coverSwapToken;
+
+    const commitSwap = () => {
+      if (token !== coverSwapToken) return;
+      activeSceneTheme = c.theme;
+      if (heroSection) heroSection.dataset.theme = c.theme;
+      if (bgImg) {
+        bgImg.src = c.bg;
+        bgImg.style.opacity = "1";
+      }
+      if (rig) {
+        rig.className = `hero-char-rig theme-${c.theme}`;
+        rig.style.setProperty("--char-mask", `url('${c.fg}')`);
+      }
+      if (fgImg) {
+        fgImg.src = c.fg;
+        fgImg.alt = c.title;
+      }
+    };
+
+    if (animate && rig && bgImg) {
+      rig.classList.add("switching");
+      bgImg.style.opacity = "0.28";
+      if (veil) {
+        veil.classList.remove("sweeping");
+        void veil.offsetWidth;
+        veil.classList.add("sweeping");
+      }
+      Promise.all([
+        preloadImg(c.bg),
+        preloadImg(c.fg),
+        new Promise((r) => setTimeout(r, 210))
+      ]).then(commitSwap);
+    } else {
+      commitSwap();
+    }
+    $("hero-cover-meta").textContent = c.label;
+    syncFanUI(idx);
+  };
+  applyHeroCover(activeCoverIdx, false);
+
+  fanBlades.forEach((blade) => {
+    const idx = Number(blade.dataset.cover);
+    blade.addEventListener("mouseenter", () => syncFanUI(idx, true));
+    blade.addEventListener("focus", () => syncFanUI(idx, true));
+    blade.addEventListener("click", () => {
+      applyHeroCover(idx, true);
+      playTone(659.25, 0.35, "bell");
+      closeModal("fan-modal");
+    });
+    blade.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        applyHeroCover(idx, true);
+        playTone(659.25, 0.35, "bell");
+        closeModal("fan-modal");
+      }
+    });
+  });
+
+  fanDots.forEach((dot) => {
+    const idx = Number(dot.dataset.fanDot);
+    dot.addEventListener("click", () => {
+      syncFanUI(idx, true);
+      playTone(523.25 + idx * 65, 0.22, "bell");
+    });
+  });
+
+  if ($("fan-apply-btn")) {
+    $("fan-apply-btn").addEventListener("click", () => {
+      applyHeroCover(previewCoverIdx, true);
+      playTone(659.25, 0.35, "bell");
+      closeModal("fan-modal");
+    });
+  }
+
+  $("open-fan-btn").addEventListener("click", () => { syncFanUI(activeCoverIdx, false); openModal("fan-modal"); });
+  $("drawer-fan-btn").addEventListener("click", () => { syncFanUI(activeCoverIdx, false); openModal("fan-modal"); });
+  $("footer-fan-btn").addEventListener("click", () => { syncFanUI(activeCoverIdx, false); openModal("fan-modal"); });
+
+  /* ========================================================================
+     5. Original Artwork Lightbox (Clean Minimal Labels, Smooth Crossfade)
+     ======================================================================== */
+  const galleryWorks = [
+    { src: "assets/art-sailor.jpg", title: "Wloeve · 原画 01", sub: "Wloeve · 自设原画 01 / 04" },
+    { src: "assets/art-scarf.jpg", title: "Wloeve · 原画 02", sub: "Wloeve · 自设原画 02 / 04" },
+    { src: "assets/art-maid.jpg", title: "Wloeve · 原画 03", sub: "Wloeve · 自设原画 03 / 04" },
+    { src: "assets/art-moon.jpg", title: "Wloeve · 原画 04", sub: "Wloeve · 自设原画 04 / 04" }
+  ];
+
+  let lbIdx = 0;
+  let lbSwapTimer = null;
+  const renderLightbox = (animate = false) => {
+    const item = galleryWorks[lbIdx];
+    const lbImg = $("lb-img");
+    const applyMeta = () => {
+      lbImg.src = item.src;
+      lbImg.alt = item.title;
+      $("lb-index").textContent = `${pad(lbIdx + 1)} / ${pad(galleryWorks.length)}`;
+      $("lb-title").textContent = item.title;
+      $("lb-sub").textContent = item.sub;
+      lbImg.classList.remove("swapping");
+    };
+    if (animate) {
+      lbImg.classList.add("swapping");
+      clearTimeout(lbSwapTimer);
+      lbSwapTimer = setTimeout(applyMeta, 120);
+    } else {
+      applyMeta();
+    }
+  };
+  const openGalleryAt = (idx = 0) => {
+    lbIdx = (idx + galleryWorks.length) % galleryWorks.length;
+    renderLightbox(false);
+    openModal("lightbox");
+  };
+  $("lb-prev").addEventListener("click", () => { lbIdx = (lbIdx - 1 + galleryWorks.length) % galleryWorks.length; renderLightbox(true); });
+  $("lb-next").addEventListener("click", () => { lbIdx = (lbIdx + 1) % galleryWorks.length; renderLightbox(true); });
+
+  $("open-persona-archive").addEventListener("click", () => openGalleryAt(0));
+  $("taped-card").addEventListener("click", () => openGalleryAt(1));
+  document.querySelectorAll("[data-open-gallery]").forEach((btn) => {
+    btn.addEventListener("click", () => openGalleryAt(Number(btn.dataset.openGallery)));
+  });
+
+  /* ========================================================================
+     6. Bento Triggers & Ending Gemini Backstage Triggers
+     ======================================================================== */
+  document.querySelectorAll("[data-bento-action]").forEach((card) => {
+    card.addEventListener("click", () => {
+      const act = card.dataset.bentoAction;
+      if (act === "gallery") openGalleryAt(0);
+      if (act === "audio") openModal("audio-modal");
+      if (act === "fan") { syncFanUI(activeCoverIdx); openModal("fan-modal"); }
+      if (act === "piano") openModal("piano-modal");
+      if (act === "wish") openModal("wish-modal");
+      if (act === "timer") openModal("timer-modal");
+    });
+  });
+
+  $("nav-audio-open").addEventListener("click", () => openModal("audio-modal"));
+  $("drawer-audio-btn").addEventListener("click", () => openModal("audio-modal"));
+  $("footer-audio-btn").addEventListener("click", () => openModal("audio-modal"));
+  $("pulse-open-audio").addEventListener("click", () => openModal("audio-modal"));
+
+  // Ending Gemini triggers (no longer blocked by floating-player!)
+  $("colophon-gemini-peek").addEventListener("click", () => openModal("gemini-modal"));
+  $("colophon-gemini-btn").addEventListener("click", () => openModal("gemini-modal"));
+  $("footer-gemini-btn").addEventListener("click", () => openModal("gemini-modal"));
+  $("fp-chibi-egg").addEventListener("click", () => openModal("gemini-modal"));
+
+  $("slot-secret-star").addEventListener("click", (e) => {
+    spawnGemSpark(e.clientX, e.clientY);
+    playTone(880, 0.35, "bell");
+    showSecretToast("✦ 试试在右下角 CHEAT 输入 520 再拉杆吧");
+  });
+
+  /* ========================================================================
+     7. Hi-Fi Audio Engine + Real Album Covers + Persistent Floating Player
      ======================================================================== */
   const audioEls = [$("bgm-audio"), $("bgm-audio-2"), $("bgm-audio-3"), $("bgm-audio-4")];
-  const canRouteMediaToAnalyser = window.location.protocol === "http:" || window.location.protocol === "https:";
-  const mediaSourceLinked = new WeakSet();
+  const canRouteMedia = window.location.protocol === "http:" || window.location.protocol === "https:";
+  const linkedMedia = new WeakSet();
 
-  let audioCtx = null;
-  let masterGain = null;
-  let analyser = null;
-  let freqData = null;
-  let volumeLevel = 0.75;
-
+  let audioCtx = null, masterGain = null, analyser = null, freqData = null, volumeLevel = 0.75;
   const ensureAudio = () => {
     if (!audioCtx) {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -778,116 +780,145 @@
     if (audioCtx.state === "suspended") audioCtx.resume();
   };
 
-  const attachAudioElement = (el) => {
-    if (!el || !canRouteMediaToAnalyser || mediaSourceLinked.has(el)) return;
+  const attachMedia = (el) => {
+    if (!el || !canRouteMedia || linkedMedia.has(el)) return;
     try {
       ensureAudio();
       const src = audioCtx.createMediaElementSource(el);
       src.connect(masterGain);
-      mediaSourceLinked.add(el);
-      el.volume = 1; // Master gain handles volume cleanly
+      linkedMedia.add(el);
+      el.volume = 1;
     } catch {
       el.volume = volumeLevel;
     }
   };
+  audioEls.forEach((a) => { if (a) a.volume = volumeLevel; });
 
-  audioEls.forEach((a) => {
-    if (a) a.volume = volumeLevel;
-  });
-
-  const volumeSlider = $("volume-slider");
-  setRangeFill(volumeSlider, 75);
-  volumeSlider.addEventListener("input", () => {
-    const pct = Number(volumeSlider.value);
-    setRangeFill(volumeSlider, pct);
+  const volSlider = $("volume-slider");
+  const fpVolSlider = $("fp-vol");
+  const syncVolume = (pct) => {
+    setRangeFill(volSlider, pct);
+    setRangeFill(fpVolSlider, pct);
+    if (volSlider) volSlider.value = String(pct);
+    if (fpVolSlider) fpVolSlider.value = String(pct);
     volumeLevel = pct / 100;
     if (masterGain) masterGain.gain.value = volumeLevel;
-    audioEls.forEach((a) => {
-      if (a && !mediaSourceLinked.has(a)) a.volume = volumeLevel;
-    });
-  });
+    audioEls.forEach((a) => { if (a && !linkedMedia.has(a)) a.volume = volumeLevel; });
+  };
+  syncVolume(75);
+  volSlider.addEventListener("input", () => syncVolume(Number(volSlider.value)));
+  fpVolSlider.addEventListener("input", () => syncVolume(Number(fpVolSlider.value)));
 
+  // Real embedded album covers extracted directly from assets/bgm*.mp4
   const tracks = [
-    { type: "audio", audioIdx: 0, cover: "assets/scene-twilight.jpg", num: "AI BGM · 01", title: "暮色潮汐 · Tide at Twilight", mood: "Gemini Music AI · 80 BPM · Sunset City Pop" },
-    { type: "audio", audioIdx: 1, cover: "assets/scene-midnight.jpg", num: "AI BGM · 02", title: "午夜星际 · Midnight Horizon", mood: "Gemini Music AI · 80 BPM · J-Dream Pop" },
-    { type: "audio", audioIdx: 2, cover: "assets/scene-dawn.jpg", num: "AI BGM · 03", title: "云端晴空 · Ticket to August", mood: "Gemini Music AI · 120 BPM · Summer Pop" },
-    { type: "audio", audioIdx: 3, cover: "assets/vinyl-studio.jpg", num: "AI BGM · 04", title: "星光微醺 · Orion at the Window", mood: "Gemini Music AI · 120 BPM · Artcore Dream" },
-    { type: "synth", cover: "assets/vinyl-studio.jpg", num: "SYNTH · 01", title: "霓虹湾的晚风 (1984)", mood: "Rhodes EP · 92 BPM · Twilight", bpm: 92, chords: [[261.63, 329.63, 392, 493.88], [246.94, 311.13, 369.99, 440], [220, 261.63, 329.63, 392], [196, 246.94, 293.66, 349.23]], arp: [523.25, 659.25, 783.99, 987.77, 880, 783.99, 659.25, 587.33] },
-    { type: "synth", cover: "assets/scene-twilight.jpg", num: "SYNTH · 02", title: "碳酸星海 (Dreamcore)", mood: "Dream Pad · 84 BPM · Ethereal", bpm: 84, chords: [[293.66, 349.23, 440, 523.25], [196, 246.94, 293.66, 392], [261.63, 329.63, 392, 493.88], [220, 261.63, 329.63, 440]], arp: [587.33, 698.46, 880, 783.99, 659.25, 783.99, 987.77, 880] },
-    { type: "synth", cover: "assets/scene-midnight.jpg", num: "SYNTH · 03", title: "午夜末班电车", mood: "Lo-Fi Keys · 98 BPM · Nocturne", bpm: 98, chords: [[174.61, 220, 261.63, 329.63], [196, 246.94, 293.66, 349.23], [164.81, 196, 246.94, 293.66], [220, 261.63, 329.63, 392]], arp: [659.25, 587.33, 523.25, 659.25, 783.99, 659.25, 587.33, 523.25] },
-    { type: "synth", cover: "assets/gemini-dj-v2.jpg", num: "SYNTH · 04", title: "涩谷雨夜霓虹", mood: "Urban Jazz9 · 88 BPM · Rainy", bpm: 88, chords: [[220, 261.63, 329.63, 392], [293.66, 349.23, 440, 523.25], [196, 246.94, 293.66, 349.23], [261.63, 329.63, 392, 493.88]], arp: [440, 523.25, 659.25, 783.99, 698.46, 659.25, 587.33, 523.25] },
-    { type: "synth", cover: "assets/scene-dawn.jpg", num: "SYNTH · 05", title: "草莓汽水云端", mood: "Pastel Pop · 104 BPM · Dawn", bpm: 104, chords: [[261.63, 329.63, 392, 523.25], [293.66, 369.99, 440, 587.33], [329.63, 392, 493.88, 659.25], [392, 493.88, 587.33, 783.99]], arp: [523.25, 587.33, 659.25, 783.99, 880, 783.99, 659.25, 523.25] }
+    { type: "audio", audioIdx: 0, cover: "assets/cover-bgm-1.jpg", num: "BGM · 01", title: "暮色潮汐 · Tide at Twilight", short: "暮色潮汐", mood: "80 BPM · Sunset City Pop · ✦ Gemini" },
+    { type: "audio", audioIdx: 1, cover: "assets/cover-bgm-2.jpg", num: "BGM · 02", title: "午夜星际 · Midnight Horizon", short: "午夜星际", mood: "80 BPM · J-Dream Pop · ✦ Gemini" },
+    { type: "audio", audioIdx: 2, cover: "assets/cover-bgm-3.jpg", num: "BGM · 03", title: "云端晴空 · Ticket to August", short: "云端晴空", mood: "120 BPM · Summer Pop · ✦ Gemini" },
+    { type: "audio", audioIdx: 3, cover: "assets/cover-bgm-4.jpg", num: "BGM · 04", title: "星光微醺 · Orion at the Window", short: "星光微醺", mood: "120 BPM · Artcore Dream · ✦ Gemini" },
+    { type: "synth", cover: "assets/cover-bgm-2.jpg", num: "SYNTH · 01", title: "霓虹湾的晚风 (1984)", short: "合成电台", mood: "Rhodes EP · 92 BPM · Live Synth", bpm: 92, chords: [[261.63, 329.63, 392, 493.88], [246.94, 311.13, 369.99, 440], [220, 261.63, 329.63, 392], [196, 246.94, 293.66, 349.23]], arp: [523.25, 659.25, 783.99, 987.77, 880, 783.99, 659.25, 587.33] }
   ];
 
-  let currentTrack = 0;
-  let isPlaying = false;
-  let isBeatOn = true;
-  let isRainOn = false;
-  let stepTimer = null;
-  let stepCount = 0;
-  let rainNode = null;
+  let currentTrack = 0, isPlaying = false, isBeatOn = true, isRainOn = false, isSingleLoop = false;
+  let stepTimer = null, stepCount = 0, rainNode = null;
+  const trackPills = document.querySelectorAll(".t-pill");
+  const fpTrackItems = document.querySelectorAll(".fp-track-item");
+  const seekInput = $("bgm-seek");
+  const fpSeekInput = $("fp-seek");
 
-  const quickBtns = document.querySelectorAll(".track-pill");
-  const bgmSeek = $("bgm-seek");
-  const playIconSvg = $("play-icon-svg");
-  const miniPlayBtn = $("mini-play-btn");
-
-  const PLAY_SVG = '<path d="M8 5v14l11-7z"/>';
-  const PAUSE_SVG = '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';
-
-  let isDeckInView = true;
-  const deckCardEl = $("deck-card");
-  if ("IntersectionObserver" in window && deckCardEl) {
-    new IntersectionObserver(
-      (entries) => {
-        isDeckInView = entries[0]?.isIntersecting ?? true;
-        $("mini-player").classList.toggle("visible", isPlaying && !isDeckInView);
-      },
-      { threshold: 0.15 }
-    ).observe(deckCardEl);
-  }
-
-  const syncPlayUI = () => {
+  const updateMediaSession = () => {
+    if (!("mediaSession" in navigator)) return;
     const t = tracks[currentTrack];
-    $("cassette-shell").classList.toggle("playing", isPlaying);
-    playIconSvg.innerHTML = isPlaying ? PAUSE_SVG : PLAY_SVG;
-    $("play-btn-label").textContent = isPlaying ? "暂停电台" : "开始调频播放";
-    $("synth-status").textContent = isPlaying ? (t.type === "audio" ? "PLAYING · HI-FI" : "LIVE SYNTH") : "STANDBY";
-    $("mini-player").classList.toggle("visible", isPlaying && !isDeckInView);
-    miniPlayBtn.innerHTML = `<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor">${isPlaying ? PAUSE_SVG : PLAY_SVG}</svg>`;
-    $("zen-play-label").textContent = isPlaying ? "⏸ 暂停音乐" : "▶ 播放电台";
-    if (companion) companion.classList.toggle("jamming", isPlaying);
-    if (isPlaying) geminiSay(`「正在放送《${t.title.split(" · ")[0]}》，一起吹吹晚风吧 ♪」`, 3600);
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: t.title,
+        artist: "Gemini · Wloeve Atelier",
+        album: "FM 88.6",
+        artwork: [{ src: t.cover, sizes: "900x900", type: "image/jpeg" }]
+      });
+    } catch {}
   };
 
+  const syncAudioUI = () => {
+    const t = tracks[currentTrack];
+    $("turntable-stage").classList.toggle("playing", isPlaying);
+    if ($("card-vinyl-stage")) $("card-vinyl-stage").classList.toggle("playing", isPlaying);
+    if (floatingPlayer) floatingPlayer.classList.toggle("playing", isPlaying);
+    $("nav-eq-btn").classList.toggle("playing", isPlaying);
+    $("play-toggle-btn").textContent = isPlaying ? "⏸ 暂停播放" : "▶ 开始播放";
+    $("hero-play-text").textContent = isPlaying ? `播放中 · ${t.short}` : "FM 88.6 收听";
+    $("bento-track-badge").textContent = isPlaying ? `♪ 播放中 · ${t.short}` : `♪ ${t.short}`;
+    if ($("pulse-audio")) $("pulse-audio").textContent = isPlaying ? `ON AIR · ${t.short}` : "STANDBY";
+  };
+
+  const syncSeekUI = (curSec, durSec, isLive = false) => {
+    if (isLive) {
+      $("time-current").textContent = "LIVE";
+      $("time-total").textContent = "∞";
+      $("fp-time-cur").textContent = "LIVE";
+      $("fp-time-tot").textContent = "∞";
+      seekInput.value = "100";
+      fpSeekInput.value = "100";
+      setRangeFill(seekInput, 100);
+      setRangeFill(fpSeekInput, 100);
+      if ($("fp-progress-fill")) $("fp-progress-fill").style.width = "100%";
+      if (floatingPlayer) floatingPlayer.style.setProperty("--fp-pct", "100%");
+      return;
+    }
+    const pct = durSec ? (curSec / durSec) * 100 : 0;
+    const cTxt = fmtTime(curSec);
+    const dTxt = fmtTime(durSec || 180);
+    $("time-current").textContent = cTxt;
+    $("time-total").textContent = dTxt;
+    $("fp-time-cur").textContent = cTxt;
+    $("fp-time-tot").textContent = dTxt;
+    seekInput.value = String(pct);
+    fpSeekInput.value = String(pct);
+    setRangeFill(seekInput, pct);
+    setRangeFill(fpSeekInput, pct);
+    if ($("fp-progress-fill")) $("fp-progress-fill").style.width = `${pct.toFixed(2)}%`;
+    if (floatingPlayer) floatingPlayer.style.setProperty("--fp-pct", `${pct.toFixed(2)}%`);
+  };
+
+  const pulseSwapText = (el) => {
+    if (!el) return;
+    el.classList.remove("track-swap-anim");
+    void el.offsetWidth;
+    el.classList.add("track-swap-anim");
+  };
+
+  let lastRenderedTrack = -1;
   const renderTrack = () => {
     const t = tracks[currentTrack];
+    const changed = lastRenderedTrack !== -1 && lastRenderedTrack !== currentTrack;
+    lastRenderedTrack = currentTrack;
     $("track-num").textContent = t.num;
     $("track-title").textContent = t.title;
     $("track-mood").textContent = t.mood;
     $("track-cover").src = t.cover;
-    $("mini-player-cover").src = t.cover;
-    $("mini-player-title").textContent = t.title;
-    $("cassette-progress-wrap").style.opacity = t.type === "audio" ? "1" : "0.35";
+    if ($("deck-jacket-img")) $("deck-jacket-img").src = t.cover;
+    if ($("bento-vinyl-sleeve")) $("bento-vinyl-sleeve").src = t.cover;
+    if ($("bento-vinyl-label")) $("bento-vinyl-label").src = t.cover;
+    if ($("bento-album-aura")) $("bento-album-aura").src = t.cover;
+    $("fp-disc-art").src = t.cover;
+    $("fp-title").textContent = t.short;
+    $("fp-badge").textContent = t.type === "audio" ? `${pad(t.audioIdx + 1)} / 04 · ✦` : "SYNTH · LIVE";
+    $("seek-row").style.opacity = t.type === "audio" ? "1" : "0.35";
+    if (changed) {
+      pulseSwapText($("fp-title"));
+      pulseSwapText($("track-title"));
+    }
+
     if (t.type !== "audio") {
-      $("time-current").textContent = "LIVE";
-      $("time-total").textContent = "∞";
-      bgmSeek.value = "100";
-      setRangeFill(bgmSeek, 100);
-      $("mini-progress-bar").style.width = "100%";
+      syncSeekUI(0, 0, true);
     } else {
       const el = audioEls[t.audioIdx];
-      const pct = el && el.duration ? (el.currentTime / el.duration) * 100 : 0;
-      $("time-current").textContent = fmtTime(el ? el.currentTime : 0);
-      $("time-total").textContent = fmtTime(el && el.duration ? el.duration : 180);
-      bgmSeek.value = String(pct);
-      setRangeFill(bgmSeek, pct);
-      $("mini-progress-bar").style.width = `${pct.toFixed(1)}%`;
+      syncSeekUI(el ? el.currentTime : 0, el && el.duration ? el.duration : 180, false);
     }
-    quickBtns.forEach((b) => {
-      const idx = Number(b.dataset.trackIdx);
-      b.classList.toggle("active", idx === 4 ? currentTrack >= 4 : currentTrack === idx);
-    });
+
+    trackPills.forEach((p) => p.classList.toggle("active", currentTrack === Number(p.dataset.trackIdx)));
+    fpTrackItems.forEach((item) => item.classList.toggle("active", t.type === "audio" && Number(item.dataset.fpTrack) === t.audioIdx));
+    syncAudioUI();
+    updateMediaSession();
   };
   renderTrack();
 
@@ -896,75 +927,36 @@
     el.addEventListener("timeupdate", () => {
       const t = tracks[currentTrack];
       if (t.type !== "audio" || t.audioIdx !== idx) return;
-      const pct = el.duration ? (el.currentTime / el.duration) * 100 : 0;
-      $("time-current").textContent = fmtTime(el.currentTime);
-      $("time-total").textContent = fmtTime(el.duration || 180);
-      bgmSeek.value = String(pct);
-      setRangeFill(bgmSeek, pct);
-      $("mini-progress-bar").style.width = `${pct.toFixed(1)}%`;
+      syncSeekUI(el.currentTime, el.duration || 180, false);
+    });
+    el.addEventListener("loadedmetadata", () => {
+      const t = tracks[currentTrack];
+      if (t.type === "audio" && t.audioIdx === idx) syncSeekUI(el.currentTime, el.duration || 180, false);
+    });
+    el.addEventListener("ended", () => {
+      if (isSingleLoop) {
+        el.currentTime = 0;
+        el.play().catch(() => {});
+      } else {
+        currentTrack = (idx + 1) % 4;
+        renderTrack();
+        startPlayer();
+      }
     });
   });
 
-  bgmSeek.addEventListener("input", () => {
+  const handleSeek = (pct) => {
     const t = tracks[currentTrack];
     if (t.type !== "audio") return;
-    const pct = Number(bgmSeek.value);
-    setRangeFill(bgmSeek, pct);
+    setRangeFill(seekInput, pct);
+    setRangeFill(fpSeekInput, pct);
+    if ($("fp-progress-fill")) $("fp-progress-fill").style.width = `${pct.toFixed(2)}%`;
+    if (floatingPlayer) floatingPlayer.style.setProperty("--fp-pct", `${pct.toFixed(2)}%`);
     const el = audioEls[t.audioIdx];
     if (el && el.duration) el.currentTime = (pct / 100) * el.duration;
-  });
-
-  // Sculpted Web Audio Synth Voices
-  const playChord = (freqs, dur) => {
-    const now = audioCtx.currentTime;
-    const g = audioCtx.createGain();
-    const f = audioCtx.createBiquadFilter();
-    f.type = "lowpass";
-    f.frequency.setValueAtTime(1600, now);
-    f.frequency.exponentialRampToValueAtTime(560, now + dur);
-    g.gain.setValueAtTime(0.001, now);
-    g.gain.linearRampToValueAtTime(0.11, now + 0.08);
-    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-    f.connect(g);
-    g.connect(masterGain);
-    freqs.forEach((hz) => {
-      const o = audioCtx.createOscillator();
-      o.type = "triangle";
-      o.frequency.setValueAtTime(hz, now);
-      o.connect(f);
-      o.start(now);
-      o.stop(now + dur + 0.05);
-    });
   };
-
-  const playKick = () => {
-    const now = audioCtx.currentTime;
-    const o = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    o.type = "sine";
-    o.frequency.setValueAtTime(116, now);
-    o.frequency.exponentialRampToValueAtTime(42, now + 0.12);
-    g.gain.setValueAtTime(0.16, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-    o.connect(g);
-    g.connect(masterGain);
-    o.start(now);
-    o.stop(now + 0.15);
-  };
-
-  const playHat = () => {
-    const now = audioCtx.currentTime;
-    const o = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    o.type = "square";
-    o.frequency.setValueAtTime(6400, now);
-    g.gain.setValueAtTime(0.014, now);
-    g.gain.exponentialRampToValueAtTime(0.0005, now + 0.035);
-    o.connect(g);
-    g.connect(masterGain);
-    o.start(now);
-    o.stop(now + 0.04);
-  };
+  seekInput.addEventListener("input", () => handleSeek(Number(seekInput.value)));
+  fpSeekInput.addEventListener("input", () => handleSeek(Number(fpSeekInput.value)));
 
   const playTone = (freq, dur = 0.65, voice = "rhodes") => {
     ensureAudio();
@@ -979,424 +971,410 @@
       f.frequency.setValueAtTime(3600, now);
       g.gain.setValueAtTime(0.001, now);
       g.gain.linearRampToValueAtTime(0.11, now + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.0008, now + dur * 1.5);
-      [1, 2.002].forEach((mult, idx) => {
-        const o = audioCtx.createOscillator();
-        const og = audioCtx.createGain();
-        o.type = "sine";
-        o.frequency.setValueAtTime(freq * mult, now);
-        og.gain.value = idx === 0 ? 1 : 0.22;
-        o.connect(og);
-        og.connect(f);
-        o.start(now);
-        o.stop(now + dur * 1.6);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + dur * 1.45);
+      [1, 2.002].forEach((m, i) => {
+        const o = audioCtx.createOscillator(), og = audioCtx.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(freq * m, now);
+        og.gain.value = i === 0 ? 1 : 0.22;
+        o.connect(og); og.connect(f); o.start(now); o.stop(now + dur * 1.55);
       });
     } else if (voice === "dream") {
-      f.frequency.setValueAtTime(1450, now);
-      f.frequency.exponentialRampToValueAtTime(420, now + dur * 1.2);
-      g.gain.setValueAtTime(0.001, now);
-      g.gain.linearRampToValueAtTime(0.075, now + 0.06);
-      g.gain.exponentialRampToValueAtTime(0.0008, now + dur * 1.4);
+      f.frequency.setValueAtTime(1400, now); f.frequency.exponentialRampToValueAtTime(420, now + dur * 1.2);
+      g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.075, now + 0.06); g.gain.exponentialRampToValueAtTime(0.0008, now + dur * 1.4);
       [-6, 6].forEach((det) => {
         const o = audioCtx.createOscillator();
-        o.type = "sawtooth";
-        o.frequency.setValueAtTime(freq, now);
-        o.detune.setValueAtTime(det, now);
-        o.connect(f);
-        o.start(now);
-        o.stop(now + dur * 1.5);
+        o.type = "sawtooth"; o.frequency.setValueAtTime(freq, now); o.detune.setValueAtTime(det, now);
+        o.connect(f); o.start(now); o.stop(now + dur * 1.5);
       });
     } else {
-      // Warm Fender Rhodes electric piano
-      f.frequency.setValueAtTime(2200, now);
-      f.frequency.exponentialRampToValueAtTime(680, now + dur);
-      g.gain.setValueAtTime(0.001, now);
-      g.gain.linearRampToValueAtTime(0.14, now + 0.014);
-      g.gain.exponentialRampToValueAtTime(0.0008, now + dur * 1.15);
-
+      f.frequency.setValueAtTime(2200, now); f.frequency.exponentialRampToValueAtTime(680, now + dur);
+      g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.14, now + 0.014); g.gain.exponentialRampToValueAtTime(0.0008, now + dur * 1.15);
       const o1 = audioCtx.createOscillator();
-      o1.type = "triangle";
-      o1.frequency.setValueAtTime(freq, now);
-      o1.connect(f);
-      o1.start(now);
-      o1.stop(now + dur * 1.25);
-
-      const tine = audioCtx.createOscillator();
-      const tg = audioCtx.createGain();
-      tine.type = "sine";
-      tine.frequency.setValueAtTime(freq * 2, now);
-      tg.gain.setValueAtTime(0.26, now);
-      tg.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-      tine.connect(tg);
-      tg.connect(f);
-      tine.start(now);
-      tine.stop(now + 0.18);
+      o1.type = "triangle"; o1.frequency.setValueAtTime(freq, now); o1.connect(f); o1.start(now); o1.stop(now + dur * 1.25);
+      const tine = audioCtx.createOscillator(), tg = audioCtx.createGain();
+      tine.type = "sine"; tine.frequency.setValueAtTime(freq * 2, now);
+      tg.gain.setValueAtTime(0.24, now); tg.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      tine.connect(tg); tg.connect(f); tine.start(now); tine.stop(now + 0.18);
     }
   };
 
+  const playChord = (freqs, dur) => {
+    const now = audioCtx.currentTime, g = audioCtx.createGain(), f = audioCtx.createBiquadFilter();
+    f.type = "lowpass"; f.frequency.setValueAtTime(1550, now); f.frequency.exponentialRampToValueAtTime(560, now + dur);
+    g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.11, now + 0.08); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    f.connect(g); g.connect(masterGain);
+    freqs.forEach((hz) => { const o = audioCtx.createOscillator(); o.type = "triangle"; o.frequency.setValueAtTime(hz, now); o.connect(f); o.start(now); o.stop(now + dur + 0.05); });
+  };
+  const playKick = () => {
+    const now = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(116, now); o.frequency.exponentialRampToValueAtTime(42, now + 0.12);
+    g.gain.setValueAtTime(0.16, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+    o.connect(g); g.connect(masterGain); o.start(now); o.stop(now + 0.15);
+  };
+  const playHat = () => {
+    const now = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "square"; o.frequency.setValueAtTime(6400, now);
+    g.gain.setValueAtTime(0.014, now); g.gain.exponentialRampToValueAtTime(0.0005, now + 0.035);
+    o.connect(g); g.connect(masterGain); o.start(now); o.stop(now + 0.04);
+  };
+
   const stopPlayer = (ui = true) => {
-    clearInterval(stepTimer);
-    stepTimer = null;
-    audioEls.forEach((a) => {
-      if (a) a.pause();
-    });
+    clearInterval(stepTimer); stepTimer = null;
+    audioEls.forEach((a) => { if (a) a.pause(); });
     isPlaying = false;
-    if (ui) syncPlayUI();
+    if (ui) syncAudioUI();
   };
 
   const startPlayer = () => {
-    ensureAudio();
-    stopPlayer(false);
+    ensureAudio(); stopPlayer(false);
     const t = tracks[currentTrack];
     isPlaying = true;
-    syncPlayUI();
+    syncAudioUI();
+    updateMediaSession();
 
     if (t.type === "audio") {
       const el = audioEls[t.audioIdx];
       if (el) {
-        attachAudioElement(el);
-        el.play().catch(() => {
-          currentTrack = 4;
-          renderTrack();
-          startPlayer();
-        });
+        attachMedia(el);
+        el.play().catch(() => { currentTrack = 4; renderTrack(); startPlayer(); });
         return;
       }
     }
-
     const stepMs = (60 / t.bpm / 2) * 1000;
     const run = () => {
-      if (stepCount % 8 === 0) {
-        playChord(t.chords[Math.floor(stepCount / 8) % t.chords.length], (stepMs * 7.8) / 1000);
-      }
-      if (isBeatOn) {
-        if (stepCount % 4 === 0) playKick();
-        if (stepCount % 2 === 1) playHat();
-      }
-      if (stepCount % 2 === 0 && Math.random() < 0.78) {
-        playTone(t.arp[stepCount % t.arp.length], (stepMs * 2.2) / 1000, "bell");
-      }
+      if (stepCount % 8 === 0) playChord(t.chords[Math.floor(stepCount / 8) % t.chords.length], (stepMs * 7.8) / 1000);
+      if (isBeatOn) { if (stepCount % 4 === 0) playKick(); if (stepCount % 2 === 1) playHat(); }
+      if (stepCount % 2 === 0 && Math.random() < 0.78) playTone(t.arp[stepCount % t.arp.length], (stepMs * 2.2) / 1000, "bell");
       stepCount++;
     };
-    run();
-    stepTimer = setInterval(run, stepMs);
+    run(); stepTimer = setInterval(run, stepMs);
   };
 
   const togglePlay = () => (isPlaying ? stopPlayer() : startPlayer());
-  const nextTrack = () => {
-    currentTrack = (currentTrack + 1) % tracks.length;
-    stepCount = 0;
-    renderTrack();
-    if (isPlaying) startPlayer();
-  };
-  const prevTrack = () => {
-    currentTrack = (currentTrack - 1 + tracks.length) % tracks.length;
-    stepCount = 0;
-    renderTrack();
-    if (isPlaying) startPlayer();
-  };
 
-  $("play-toggle-btn").addEventListener("click", togglePlay);
-  $("vinyl-assembly").addEventListener("click", togglePlay);
-  $("mini-play-btn").addEventListener("click", togglePlay);
-  $("zen-play-btn").addEventListener("click", togglePlay);
-  $("next-track-btn").addEventListener("click", nextTrack);
-  $("mini-next-btn").addEventListener("click", nextTrack);
-  $("prev-track-btn").addEventListener("click", prevTrack);
-  $("mini-prev-btn").addEventListener("click", prevTrack);
-
-  $("beat-toggle-btn").addEventListener("click", () => {
-    isBeatOn = !isBeatOn;
-    $("beat-toggle-btn").classList.toggle("active", isBeatOn);
-  });
-
-  quickBtns.forEach((b) =>
-    b.addEventListener("click", () => {
-      currentTrack = Number(b.dataset.trackIdx);
-      stepCount = 0;
-      renderTrack();
-      startPlayer();
-    })
-  );
-
-  // Cozy Rain + Vinyl Crackle Generator
-  $("rain-toggle-btn").addEventListener("click", () => {
+  const toggleRain = () => {
     ensureAudio();
     if (!isRainOn) {
       const len = audioCtx.sampleRate * 3;
-      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-      const d = buf.getChannelData(0);
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate), d = buf.getChannelData(0);
       let b0 = 0, b1 = 0, b2 = 0;
       for (let i = 0; i < len; i++) {
         const w = Math.random() * 2 - 1;
-        b0 = 0.997 * b0 + w * 0.029;
-        b1 = 0.985 * b1 + w * 0.032;
-        b2 = 0.95 * b2 + w * 0.048;
-        let sample = (b0 + b1 + b2) * 0.65;
-        if (Math.random() < 0.00035) sample += (Math.random() - 0.5) * 0.45; // Subtle vinyl crackle pop
-        d[i] = sample;
+        b0 = 0.997 * b0 + w * 0.029; b1 = 0.985 * b1 + w * 0.032; b2 = 0.95 * b2 + w * 0.048;
+        let s = (b0 + b1 + b2) * 0.65;
+        if (Math.random() < 0.00035) s += (Math.random() - 0.5) * 0.45;
+        d[i] = s;
       }
-      rainNode = audioCtx.createBufferSource();
-      rainNode.buffer = buf;
-      rainNode.loop = true;
-      const f = audioCtx.createBiquadFilter();
-      const g = audioCtx.createGain();
-      f.type = "bandpass";
-      f.frequency.value = 1080;
-      f.Q.value = 0.65;
-      g.gain.value = 0.09;
-      rainNode.connect(f);
-      f.connect(g);
-      g.connect(masterGain);
-      rainNode.start();
+      rainNode = audioCtx.createBufferSource(); rainNode.buffer = buf; rainNode.loop = true;
+      const f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+      f.type = "bandpass"; f.frequency.value = 1080; g.gain.value = 0.09;
+      rainNode.connect(f); f.connect(g); g.connect(masterGain); rainNode.start();
       isRainOn = true;
-      $("rain-toggle-btn").classList.add("active");
     } else {
-      if (rainNode) {
-        rainNode.stop();
-        rainNode.disconnect();
-        rainNode = null;
-      }
+      if (rainNode) { rainNode.stop(); rainNode.disconnect(); rainNode = null; }
       isRainOn = false;
-      $("rain-toggle-btn").classList.remove("active");
+    }
+    $("rain-toggle-btn").classList.toggle("active", isRainOn);
+    $("fp-rain-btn").classList.toggle("active", isRainOn);
+  };
+
+  // Unified Morphing Vinyl Capsule State Machine (Zero-Jitter Auto-Dock)
+  let fpDockTimer = null;
+  let fpHovered = false;
+  let fpFocused = false;
+  let fpManualCooldownUntil = 0;
+  const FP_IDLE_MS = 4200;
+
+  const scheduleFpDock = (delay = FP_IDLE_MS) => {
+    clearTimeout(fpDockTimer);
+    if (!floatingPlayer) return;
+    if (fpHovered || fpFocused || floatingPlayer.classList.contains("expanded")) return;
+    fpDockTimer = setTimeout(() => {
+      if (!fpHovered && !fpFocused && !floatingPlayer.classList.contains("expanded")) {
+        floatingPlayer.classList.add("docked");
+      }
+    }, delay);
+  };
+
+  const wakeFloatingPlayer = (holdMs = FP_IDLE_MS) => {
+    if (!floatingPlayer) return;
+    clearTimeout(fpDockTimer);
+    floatingPlayer.classList.remove("docked");
+    scheduleFpDock(holdMs);
+  };
+
+  const dockFloatingPlayerNow = () => {
+    if (!floatingPlayer) return;
+    clearTimeout(fpDockTimer);
+    setFpExpanded(false);
+    fpManualCooldownUntil = Date.now() + 700;
+    floatingPlayer.classList.add("docked");
+  };
+
+  if (floatingPlayer) {
+    floatingPlayer.addEventListener("pointerenter", () => {
+      fpHovered = true;
+      clearTimeout(fpDockTimer);
+      if (Date.now() > fpManualCooldownUntil) {
+        floatingPlayer.classList.remove("docked");
+      }
+    });
+    floatingPlayer.addEventListener("pointerleave", () => {
+      fpHovered = false;
+      fpManualCooldownUntil = 0;
+      scheduleFpDock(2200);
+    });
+    floatingPlayer.addEventListener("focusin", () => {
+      fpFocused = true;
+      clearTimeout(fpDockTimer);
+      floatingPlayer.classList.remove("docked");
+    });
+    floatingPlayer.addEventListener("focusout", (e) => {
+      if (!floatingPlayer.contains(e.relatedTarget)) {
+        fpFocused = false;
+        scheduleFpDock(2200);
+      }
+    });
+
+    // Subtle bottom-right corner proximity bloom on desktop
+    let cornerWakeLock = false;
+    window.addEventListener(
+      "mousemove",
+      (e) => {
+        if (window.innerWidth < 860 || Date.now() <= fpManualCooldownUntil) return;
+        const nearCorner = window.innerWidth - e.clientX < 98 && window.innerHeight - e.clientY < 98;
+        if (nearCorner && floatingPlayer.classList.contains("docked") && !cornerWakeLock) {
+          cornerWakeLock = true;
+          wakeFloatingPlayer(3600);
+          setTimeout(() => { cornerWakeLock = false; }, 500);
+        }
+      },
+      { passive: true }
+    );
+
+    // Gracefully fold into jewel vinyl orb after initial discovery beat
+    scheduleFpDock(4000);
+  }
+
+  $("play-toggle-btn").addEventListener("click", () => { togglePlay(); wakeFloatingPlayer(4400); });
+  $("vinyl-assembly").addEventListener("click", () => { togglePlay(); wakeFloatingPlayer(4400); });
+  $("nav-eq-btn").addEventListener("click", () => { togglePlay(); wakeFloatingPlayer(4400); });
+  $("hero-play-btn").addEventListener("click", () => {
+    wakeFloatingPlayer(5200);
+    if (!isPlaying) startPlayer();
+    else setFpExpanded(true);
+  });
+  $("prev-track-btn").addEventListener("click", () => { currentTrack = (currentTrack - 1 + tracks.length) % tracks.length; stepCount = 0; renderTrack(); wakeFloatingPlayer(4400); if (isPlaying) startPlayer(); });
+  $("next-track-btn").addEventListener("click", () => { currentTrack = (currentTrack + 1) % tracks.length; stepCount = 0; renderTrack(); wakeFloatingPlayer(4400); if (isPlaying) startPlayer(); });
+  trackPills.forEach((p) => p.addEventListener("click", () => { currentTrack = Number(p.dataset.trackIdx); stepCount = 0; renderTrack(); wakeFloatingPlayer(4400); startPlayer(); }));
+  $("beat-toggle-btn").addEventListener("click", () => { isBeatOn = !isBeatOn; $("beat-toggle-btn").classList.toggle("active", isBeatOn); });
+  $("rain-toggle-btn").addEventListener("click", toggleRain);
+
+  const setFpExpanded = (open) => {
+    floatingPlayer.classList.toggle("expanded", open);
+    $("fp-drawer").setAttribute("aria-hidden", String(!open));
+    if (open) {
+      clearTimeout(fpDockTimer);
+      floatingPlayer.classList.remove("docked");
+    } else {
+      scheduleFpDock(2800);
+    }
+  };
+
+  $("fp-play").addEventListener("click", () => { togglePlay(); wakeFloatingPlayer(4400); });
+  $("fp-disc-btn").addEventListener("click", () => {
+    if (floatingPlayer.classList.contains("docked")) {
+      wakeFloatingPlayer(5000);
+    } else {
+      togglePlay();
+      wakeFloatingPlayer(4400);
+    }
+  });
+  $("fp-prev").addEventListener("click", () => {
+    currentTrack = currentTrack < 4 ? (currentTrack + 3) % 4 : 3;
+    renderTrack();
+    wakeFloatingPlayer(4400);
+    startPlayer();
+  });
+  $("fp-next").addEventListener("click", () => {
+    currentTrack = currentTrack < 4 ? (currentTrack + 1) % 4 : 0;
+    renderTrack();
+    wakeFloatingPlayer(4400);
+    startPlayer();
+  });
+  $("fp-list-btn").addEventListener("click", () => setFpExpanded(!floatingPlayer.classList.contains("expanded")));
+  $("fp-meta-toggle").addEventListener("click", () => setFpExpanded(!floatingPlayer.classList.contains("expanded")));
+  $("fp-collapse-btn").addEventListener("click", dockFloatingPlayerNow);
+  $("fp-open-deck-btn").addEventListener("click", () => {
+    setFpExpanded(false);
+    openModal("audio-modal");
+  });
+  $("fp-rain-btn").addEventListener("click", toggleRain);
+  $("fp-loop-btn").addEventListener("click", () => {
+    isSingleLoop = !isSingleLoop;
+    $("fp-loop-btn").textContent = isSingleLoop ? "单曲循环" : "顺序循环";
+    $("fp-loop-btn").classList.toggle("active", isSingleLoop);
+  });
+
+  fpTrackItems.forEach((item) => {
+    item.addEventListener("click", () => {
+      currentTrack = Number(item.dataset.fpTrack);
+      renderTrack();
+      wakeFloatingPlayer(4400);
+      startPlayer();
+    });
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!floatingPlayer || floatingPlayer.contains(e.target) || e.target.closest("#hero-play-btn")) return;
+    if (floatingPlayer.classList.contains("expanded")) {
+      setFpExpanded(false);
+    } else if (window.innerWidth < 860 && !floatingPlayer.classList.contains("docked")) {
+      scheduleFpDock(600);
     }
   });
 
-  // Real Live FFT Spectrum Visualizer (with organic idle/fallback breath)
+  // Live FFT Spectrum Visualizer
   const vizCanvas = $("visualizer-canvas");
   const vizCtx = vizCanvas.getContext("2d");
-  const BAR_COUNT = 22;
-  const smoothBars = Array.from({ length: BAR_COUNT }, () => 3);
-
-  const animateViz = () => {
-    const cw = vizCanvas.width;
-    const ch = vizCanvas.height;
+  const bars = Array.from({ length: 24 }, () => 3);
+  let vizTick = 0;
+  const drawViz = () => {
+    vizTick++;
+    const cw = vizCanvas.width, ch = vizCanvas.height;
     vizCtx.clearRect(0, 0, cw, ch);
-
-    let hasLiveSignal = false;
+    let live = false;
     if (analyser && freqData) {
       analyser.getByteFrequencyData(freqData);
-      for (let i = 0; i < 16; i++) {
-        if (freqData[i] > 2) {
-          hasLiveSignal = true;
-          break;
-        }
-      }
+      for (let i = 0; i < 16; i++) if (freqData[i] > 2) { live = true; break; }
     }
-
-    const gap = 3;
-    const barW = (cw - gap * (BAR_COUNT - 1)) / BAR_COUNT;
-    const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#f26c88";
-    const cool = getComputedStyle(document.documentElement).getPropertyValue("--accent-cool").trim() || "#9cd4ff";
-
-    for (let i = 0; i < BAR_COUNT; i++) {
+    const gap = 3, bw = (cw - gap * (bars.length - 1)) / bars.length;
+    for (let i = 0; i < bars.length; i++) {
       let target;
-      if (hasLiveSignal) {
-        const bin = Math.min(freqData.length - 1, Math.floor((i / BAR_COUNT) * 20) + 1);
-        target = 4 + (freqData[bin] / 255) * (ch - 6);
-      } else if (isPlaying) {
-        target = 6 + (0.5 + 0.5 * Math.sin(tick * 0.11 + i * 0.55) * Math.cos(tick * 0.04 + i * 0.2)) * (ch - 12);
-      } else {
-        target = 3.5 + Math.sin(tick * 0.04 + i * 0.42) * 1.8;
-      }
-
-      smoothBars[i] += (target - smoothBars[i]) * 0.24;
-      const h = Math.max(2.5, Math.min(ch - 2, smoothBars[i]));
-      const x = i * (barW + gap);
-      const y = ch - h;
-      const grad = vizCtx.createLinearGradient(0, y, 0, ch);
-      grad.addColorStop(0, cool);
-      grad.addColorStop(1, accent);
-      vizCtx.fillStyle = grad;
-      vizCtx.beginPath();
-      vizCtx.roundRect(x, y, barW, h, 2);
-      vizCtx.fill();
+      if (live) target = 4 + (freqData[Math.min(freqData.length - 1, Math.floor((i / bars.length) * 20) + 1)] / 255) * (ch - 6);
+      else if (isPlaying) target = 6 + (0.5 + 0.5 * Math.sin(vizTick * 0.11 + i * 0.52)) * (ch - 14);
+      else target = 3 + Math.sin(vizTick * 0.04 + i * 0.45) * 1.5;
+      bars[i] += (target - bars[i]) * 0.24;
+      const h = Math.max(2.5, bars[i]);
+      const g = vizCtx.createLinearGradient(0, ch - h, 0, ch);
+      g.addColorStop(0, "#f4ff7a"); g.addColorStop(1, "#f26c88");
+      vizCtx.fillStyle = g;
+      vizCtx.beginPath(); vizCtx.roundRect(i * (bw + gap), ch - h, bw, h, 2); vizCtx.fill();
     }
-
-    requestAnimationFrame(animateViz);
+    requestAnimationFrame(drawViz);
   };
-  animateViz();
+  drawViz();
 
   /* ========================================================================
-     6. Dreamcore Collector Capsule (12 Bespoke SVG Enamel Charms)
+     8. Tactile 3D MEMORY SLOT Machine
      ======================================================================== */
-  const charmIcons = {
-    sunset: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 10V4m-6.36 6.36L4.22 8.95m15.56 1.41-1.42-1.41M3 17h18M6 17a6 6 0 0 1 12 0"/></svg>',
-    soda: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 6h10l-1.2 14H8.2L7 6Zm4-3 1 3"/><circle cx="11" cy="12" r="1"/><circle cx="13.5" cy="15" r="1.2"/></svg>',
-    train: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="4" width="14" height="13" rx="3"/><path d="M5 11h14M8 20l2-3m6 3-2-3"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/></svg>',
-    tape: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="8.5" cy="12" r="2"/><circle cx="15.5" cy="12" r="2"/><path d="M8.5 14h7"/></svg>',
-    headphones: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>',
-    ice: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 13a7 7 0 0 1 14 0H5Zm2 0 1.5 6h7L17 13"/></svg>',
-    moon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11Z"/></svg>',
-    cat: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 19V7l4 3h6l4-3v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z"/><circle cx="9.5" cy="14" r="0.9"/><circle cx="14.5" cy="14" r="0.9"/></svg>',
-    star4: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z"/></svg>',
-    ferris: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="10.5" r="6.5"/><path d="M12 4v13M5.5 10.5h13M8 21l4-7 4 7"/></svg>',
-    vinyl: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>',
-    comet: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 4 9.5 14.5m2-10.5L6 9.5m14 1.5-5.5 5.5"/><circle cx="7.5" cy="16.5" r="2.5"/></svg>'
+  const secretPrizes = {
+    "001": { rarity: "SSR · ARCHIVE", title: "Wloeve 自设档案", desc: "角色：Wloeve（自设） · 设计与原画：大小姐。" },
+    "886": { rarity: "SSR · SIGNAL", title: "FM 88.6 秘密频道", desc: "调准了 Wloeve 电波站的隐藏频率，右下角悬浮播放器随时待命。" },
+    "520": { rarity: "SSR · GEMINI ✦", title: "秘密星光函", desc: "「被你用 520 召唤出来啦 ✦ 本站网页设计与 4 首背景音乐均由 Gemini 为 Wloeve 制作。」" },
+    "404": { rarity: "SP · SKETCH", title: "深夜草稿箱", desc: "凌晨三点灵感迸发的秘密角落，祝你下一份灵感一笔成形！" }
   };
 
-  const gachaPool = [
-    { id: 1, rarity: "SSR", icon: "sunset", name: "紫粉色凌晨两点晚霞", quote: "稀有梦核奇观！今天遇到的所有细碎心事都会温柔收尾。" },
-    { id: 2, rarity: "SR", icon: "soda", name: "霓虹碳酸桃子汽水", quote: "冰块与气泡在杯壁轻响，灵感和好运同步冒泡中。" },
-    { id: 3, rarity: "SR", icon: "train", name: "永不晚点的海边末班车", quote: "车窗外是流动的橘粉晚霞与海浪，安心去想去的地方吧。" },
-    { id: 4, rarity: "R", icon: "tape", name: "1984 透明红胶磁带", quote: "翻到 Side B，有一首刚好写给你此刻心情的 City Pop。" },
-    { id: 5, rarity: "R", icon: "headphones", name: "隔绝喧嚣的梦境耳机", quote: "戴上它，世界自动切换成柔和的 35mm 胶片柔光滤镜。" },
-    { id: 6, rarity: "R", icon: "ice", name: "星空弹珠汽水刨冰", quote: "甜度刚好三分，一口融化掉所有多余的紧绷与疲惫。" },
-    { id: 7, rarity: "N", icon: "moon", name: "落进窗台的银弯月", quote: "今晚适合放慢步调，听完一张唱片再安心入梦。" },
-    { id: 8, rarity: "N", icon: "cat", name: "漫步霓虹招牌的黑猫", quote: "它朝你轻轻眨了眨眼，送来一份恰到好处的小确幸。" },
-    { id: 9, rarity: "SR", icon: "star4", name: "银红四角星吊坠", quote: "星尘频率已对齐！下一秒或许会捕捉到闪光的新点子。" },
-    { id: 10, rarity: "SSR", icon: "ferris", name: "港湾发光摩天轮", quote: "隐藏藏品解锁！此刻的你正处在最迷人的波段上。" },
-    { id: 11, rarity: "R", icon: "vinyl", name: "半透明红宝石黑胶", quote: "唱针轻轻落下，整个房间都被温柔的模拟温暖感包裹。" },
-    { id: 12, rarity: "SSR", icon: "comet", name: "猎户座许愿流星", quote: "超稀有电波！现在去旁边放飞一颗星愿，幸运值翻倍。" }
+  const randomPrizes = [
+    { code: "150", rarity: "SP", title: "午后胶片票根", desc: "一张夹在画册里的旧票根，标记着晴天与晚风的频率。" },
+    { code: "248", rarity: "SR", title: "海风明信片", desc: "一张来自海岸的明信片：愿你永远保有抬头看云的心情。" },
+    { code: "712", rarity: "SR", title: "红胶唱片签", desc: "唱针落进纹路的瞬间，房间自动切换温柔午夜滤镜。" },
+    { code: "608", rarity: "R", title: "桃子汽水气泡", desc: "新的奇思妙想与好运正在同步冒泡中！" },
+    { code: "999", rarity: "SSR", title: "Wloeve × 大小姐 × Gemini", desc: "最高号段隐藏掉落 ✦ 祝你今天闪闪发光！" }
   ];
 
-  const collected = new Set(
-    JSON.parse(localStorage.getItem("wloeve_gacha_collected_v8") || localStorage.getItem("wloeve_gacha_collected_v7") || "[]")
-  );
+  let slotHistory = Number(localStorage.getItem("wloeve_slot_hist_v13") || localStorage.getItem("wloeve_slot_hist_v12") || "0");
+  $("slot-history").textContent = String(slotHistory);
+  let slotSpinning = false;
 
-  const showCharm = (it) => {
-    $("gacha-glyph").innerHTML = charmIcons[it.icon] || charmIcons.star4;
-    $("gacha-rarity").textContent = it.rarity;
-    $("gacha-rarity").classList.toggle("ssr", it.rarity === "SSR");
-    $("gacha-name").textContent = it.name;
-    $("gacha-quote").textContent = it.quote;
+  const pullSlot = () => {
+    if (slotSpinning) return;
+    slotSpinning = true;
+    const lever = $("lever-assembly");
+    lever.classList.add("pulled");
+    setTimeout(() => lever.classList.remove("pulled"), 420);
+
+    const cheatRaw = ($("slot-cheat-input").value || "").replace(/\D/g, "").padStart(3, "0");
+    let chosen, targetCode;
+    if ($("slot-cheat-input").value.trim() && secretPrizes[cheatRaw]) {
+      targetCode = cheatRaw;
+      chosen = secretPrizes[cheatRaw];
+    } else if ($("slot-cheat-input").value.trim() && cheatRaw !== "000") {
+      targetCode = cheatRaw;
+      chosen = { ...randomPrizes[Number(cheatRaw) % randomPrizes.length] };
+    } else {
+      const pick = randomPrizes[Math.floor(Math.random() * randomPrizes.length)];
+      targetCode = pick.code;
+      chosen = pick;
+    }
+
+    const rH = $("reel-hun"), rT = $("reel-ten"), rO = $("reel-one");
+    [rH, rT, rO].forEach((el) => { el.classList.remove("locked"); el.classList.add("spinning"); });
+    const lockReel = (el, digit) => {
+      if (el.classList.contains("spinning")) {
+        el.textContent = digit;
+        el.classList.remove("spinning");
+        el.classList.add("locked");
+      }
+    };
+
+    let tickCount = 0;
+    const iv = setInterval(() => {
+      tickCount++;
+      if (tickCount < 14) rH.textContent = String(Math.floor(Math.random() * 10));
+      else lockReel(rH, targetCode[0]);
+
+      if (tickCount < 22) rT.textContent = String(Math.floor(Math.random() * 10));
+      else lockReel(rT, targetCode[1]);
+
+      if (tickCount < 30) rO.textContent = String(Math.floor(Math.random() * 10));
+      else {
+        lockReel(rO, targetCode[2]);
+        clearInterval(iv);
+        slotHistory++;
+        localStorage.setItem("wloeve_slot_hist_v13", String(slotHistory));
+        $("slot-history").textContent = String(slotHistory);
+        playTone(783.99, 0.55, "bell");
+        setTimeout(() => {
+          $("prize-code").textContent = `NO. ${targetCode}`;
+          $("prize-rarity").textContent = chosen.rarity;
+          $("prize-title").textContent = chosen.title;
+          $("prize-desc").textContent = chosen.desc;
+          openModal("prize-modal");
+          slotSpinning = false;
+        }, 300);
+      }
+      if (tickCount % 3 === 0) playTone(320 + tickCount * 14, 0.06, "bell");
+    }, 44);
   };
 
-  $("gacha-glyph").innerHTML = charmIcons.vinyl;
-
-  const renderDex = () => {
-    $("gacha-count").textContent = `${collected.size} / ${gachaPool.length}`;
-    $("gacha-dex").innerHTML = "";
-    gachaPool.forEach((it) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      const ok = collected.has(it.id);
-      btn.className = `dex-slot${ok ? " unlocked" : ""}`;
-      btn.innerHTML = ok ? (charmIcons[it.icon] || "✦").replace(/width="22" height="22"/, 'width="16" height="16"') : pad(it.id);
-      btn.title = ok ? `[${it.rarity}] ${it.name}` : "尚未解锁";
-      if (ok) {
-        btn.addEventListener("click", () => {
-          showCharm(it);
-          playTone(587.33, 0.3, "bell");
-        });
-      }
-      $("gacha-dex").appendChild(btn);
-    });
-  };
-  renderDex();
-
-  $("gacha-btn").addEventListener("click", (e) => {
-    const cap = $("gacha-capsule");
-    cap.classList.remove("shaking");
-    void cap.offsetWidth;
-    cap.classList.add("shaking");
-
-    const it = gachaPool[Math.floor(Math.random() * gachaPool.length)];
-    collected.add(it.id);
-    localStorage.setItem("wloeve_gacha_collected_v8", JSON.stringify([...collected]));
-    renderDex();
-    addSparks(it.rarity === "SSR" ? 15 : 4);
-
-    setTimeout(() => {
-      showCharm(it);
-      spawnBurst(e.clientX, e.clientY, it.rarity === "SSR" ? 26 : 12);
-      if (it.rarity === "SSR") {
-        spawnMeteor(it.name);
-        playTone(783.99, 0.72, "bell");
-        triggerCompanionHop();
-        geminiSay(`「哇！抽到超稀有 SSR【${it.name}】啦 ✦」`, 4200);
-      } else {
-        playTone(523.25, 0.36, "bell");
-      }
-    }, 200);
+  $("slot-pull-btn").addEventListener("click", pullSlot);
+  $("open-manual-btn").addEventListener("click", () => openModal("manual-modal"));
+  $("prize-again-btn").addEventListener("click", () => {
+    closeModal("prize-modal");
+    $("slot-cheat-input").value = "";
+    setTimeout(pullSlot, 220);
   });
 
   /* ========================================================================
-     7. Starlight Wish Bottle
-     ======================================================================== */
-  const defaultWishes = ["今晚的晚风好温柔", "想要一直听 City Pop", "去海边坐一次末班电车"];
-  let wishes =
-    JSON.parse(localStorage.getItem("wloeve_star_wishes_v8") || localStorage.getItem("wloeve_star_wishes_v7") || "null") ||
-    [...defaultWishes];
-
-  const renderWishes = () => {
-    $("wish-log").innerHTML = "";
-    wishes.slice(0, 12).forEach((text) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "wish-pill";
-      b.textContent = `✦ ${text}`;
-      b.title = "轻点再次放飞";
-      b.addEventListener("click", (e) => {
-        spawnMeteor(text);
-        spawnBurst(e.clientX, e.clientY, 10);
-        playTone(659.25, 0.45, "bell");
-        addSparks(2);
-      });
-      $("wish-log").appendChild(b);
-    });
-    $("wish-counter").textContent = `已放飞 ${wishes.length} 颗`;
-  };
-  renderWishes();
-
-  $("wish-form").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const val = $("wish-input").value.trim();
-    if (!val) return;
-    wishes.unshift(val);
-    if (wishes.length > 30) wishes = wishes.slice(0, 30);
-    localStorage.setItem("wloeve_star_wishes_v8", JSON.stringify(wishes));
-    $("wish-input").value = "";
-    renderWishes();
-    spawnMeteor(val);
-    playTone(659.25, 0.5, "bell");
-    triggerCompanionHop();
-    geminiSay("「收到星愿！已经化作流星送往海湾夜空啦 ✦」", 3600);
-    addSparks(5);
-  });
-
-  $("clear-wishes-btn").addEventListener("click", () => {
-    wishes = [...defaultWishes];
-    localStorage.setItem("wloeve_star_wishes_v8", JSON.stringify(wishes));
-    renderWishes();
-  });
-
-  /* ========================================================================
-     8. Boutique Chromatic Electric Piano (White + Black Keys + 2 Demos)
+     9. Mini Piano + Slow-Time Chronometer
      ======================================================================== */
   let pianoVoice = "rhodes";
-  const voiceBtns = document.querySelectorAll(".seg-btn");
-  voiceBtns.forEach((b) =>
-    b.addEventListener("click", () => {
-      pianoVoice = b.dataset.voice;
-      voiceBtns.forEach((x) => x.classList.toggle("active", x === b));
-    })
-  );
+  const vPills = document.querySelectorAll(".v-pill");
+  vPills.forEach((b) => b.addEventListener("click", () => {
+    pianoVoice = b.dataset.voice;
+    vPills.forEach((x) => x.classList.toggle("active", x === b));
+  }));
 
   const keyMap = new Map();
   const triggerKey = (el) => {
     playTone(Number(el.dataset.note), 0.7, pianoVoice);
     el.classList.add("active");
-    setTimeout(() => el.classList.remove("active"), 190);
-    const r = el.getBoundingClientRect();
-    spawnBurst(r.left + r.width / 2, r.top + 8, 5);
-    addSparks(1);
+    setTimeout(() => el.classList.remove("active"), 180);
   };
-
   document.querySelectorAll(".piano-key").forEach((el) => {
     keyMap.set(el.dataset.key, el);
-    el.addEventListener("pointerdown", (e) => {
-      e.preventDefault();
-      triggerKey(el);
-    });
-  });
-
-  window.addEventListener("keydown", (e) => {
-    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
-    if (lightbox.classList.contains("open")) return;
-    const el = keyMap.get(e.key.toLowerCase());
-    if (el) triggerKey(el);
+    el.addEventListener("pointerdown", (e) => { e.preventDefault(); triggerKey(el); });
   });
 
   const demoSongs = [
@@ -1406,73 +1384,148 @@
   let demoTimers = [];
   document.querySelectorAll("[data-demo]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      demoTimers.forEach(clearTimeout);
-      demoTimers = [];
-      const seq = demoSongs[Number(btn.dataset.demo) || 0];
-      seq.forEach((k, idx) => {
-        demoTimers.push(
-          setTimeout(() => {
-            const el = keyMap.get(k);
-            if (el) triggerKey(el);
-          }, idx * 210)
-        );
+      demoTimers.forEach(clearTimeout); demoTimers = [];
+      demoSongs[Number(btn.dataset.demo) || 0].forEach((k, i) => {
+        demoTimers.push(setTimeout(() => { const el = keyMap.get(k); if (el) triggerKey(el); }, i * 205));
       });
     });
   });
 
-  /* ========================================================================
-     9. Circular SVG Chronometer
-     ======================================================================== */
-  const RING_CIRC = 2 * Math.PI * 76; // 477.52
-  const chronoProgress = $("chrono-progress");
-  let totalSec = 1500;
-  let remSec = 1500;
-  let timerId = null;
-
+  const RING_C = 2 * Math.PI * 76;
+  let totalSec = 1500, remSec = 1500, timerId = null;
   const renderTimer = () => {
     $("timer-readout").textContent = `${pad(Math.floor(remSec / 60))}:${pad(remSec % 60)}`;
-    const ratio = totalSec > 0 ? remSec / totalSec : 0;
-    chronoProgress.style.strokeDashoffset = String((RING_CIRC * (1 - ratio)).toFixed(2));
+    $("chrono-progress").style.strokeDashoffset = String((RING_C * (1 - remSec / totalSec)).toFixed(2));
   };
   renderTimer();
-
-  const stopTimer = () => {
-    clearInterval(timerId);
-    timerId = null;
-    $("timer-start-btn").textContent = "开始计时";
-  };
-
+  const stopTimer = () => { clearInterval(timerId); timerId = null; $("timer-start-btn").textContent = "▶ 开始计时"; };
   $("timer-start-btn").addEventListener("click", () => {
     if (timerId) return stopTimer();
     if (remSec <= 0) remSec = totalSec;
-    $("timer-start-btn").textContent = "暂停计时";
+    $("timer-start-btn").textContent = "⏸ 暂停计时";
     timerId = setInterval(() => {
-      remSec--;
-      renderTimer();
+      remSec--; renderTimer();
       if (remSec <= 0) {
         stopTimer();
-        for (let i = 0; i < 7; i++) setTimeout(() => spawnMeteor("时光到了 ✦"), i * 190);
-        [523.25, 659.25, 783.99, 987.77, 1174.66].forEach((hz, i) =>
-          setTimeout(() => playTone(hz, 0.9, "bell"), i * 160)
-        );
+        [523.25, 659.25, 783.99, 987.77].forEach((hz, i) => setTimeout(() => playTone(hz, 0.85, "bell"), i * 160));
       }
     }, 1000);
   });
-
-  $("timer-reset-btn").addEventListener("click", () => {
-    stopTimer();
-    remSec = totalSec;
+  $("timer-reset-btn").addEventListener("click", () => { stopTimer(); remSec = totalSec; renderTimer(); });
+  document.querySelectorAll(".p-btn").forEach((b) => b.addEventListener("click", () => {
+    stopTimer(); totalSec = Number(b.dataset.minutes) * 60; remSec = totalSec;
+    $("timer-mode-label").textContent = b.dataset.label;
+    document.querySelectorAll(".p-btn").forEach((x) => x.classList.toggle("active", x === b));
     renderTimer();
+  }));
+
+  /* ========================================================================
+     10. Ending Gemini Backstage Chat + Starlight Wishes
+     ======================================================================== */
+  const msgBox = $("sprite-messages");
+  const appendMsg = (text, who) => {
+    const div = document.createElement("div");
+    div.className = `s-msg ${who}`;
+    div.textContent = text;
+    msgBox.appendChild(div);
+    msgBox.scrollTop = msgBox.scrollHeight;
+  };
+
+  const replyAsGemini = (q) => {
+    const s = q.toLowerCase();
+    if (s.includes("归属") || s.includes("大小姐") || s.includes("自设") || s.includes("画")) {
+      return "主页站长：Wloeve；自设设计与四幅原画：大小姐；网页设计与 4 首背景音乐：Gemini ✦";
+    }
+    if (s.includes("彩蛋") || s.includes("藏") || s.includes("元素")) {
+      return "页面里悄悄藏了 4 处星光彩蛋：1）点击和场景粒子里的微弱四芒星 ✦；2）MEMORY SLOT 右侧的小星铆钉；3）悬浮歌单右下角的小贴纸；4）结尾探头的我 ✦";
+    }
+    if (s.includes("密令") || s.includes("老虎机") || s.includes("cheat")) {
+      return "MEMORY SLOT 密令：001、886、404、520 ♪";
+    }
+    if (s.includes("歌") || s.includes("bgm") || s.includes("音乐")) {
+      return "悬浮播放器内置 4 首原创 BGM（带原始专辑封面）：《暮色潮汐》《午夜星际》《云端晴空》《星光微醺》♪";
+    }
+    return "收到电波啦 ✦ 试试左上角 SWITCH COVER 切换四幅不同光影与场景的封面吧～";
+  };
+
+  const sendChat = (text) => {
+    if (!text.trim()) return;
+    appendMsg(text.trim(), "user");
+    setTimeout(() => {
+      appendMsg(replyAsGemini(text), "bot");
+      playTone(659.25, 0.3, "bell");
+    }, 240);
+  };
+
+  $("sprite-chat-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const val = $("sprite-chat-input").value;
+    $("sprite-chat-input").value = "";
+    sendChat(val);
+  });
+  document.querySelectorAll(".q-chip").forEach((c) => c.addEventListener("click", () => sendChat(c.dataset.q)));
+
+  const defaultWishes = ["希望下次画画手感拉满", "今晚的电台好温柔", "一直听 City Pop 到天亮"];
+  let wishes = JSON.parse(localStorage.getItem("wloeve_wishes_v13") || localStorage.getItem("wloeve_wishes_v12") || "null") || [...defaultWishes];
+  const renderWishes = () => {
+    const box = $("wish-log");
+    box.innerHTML = "";
+    wishes.slice(0, 14).forEach((w) => {
+      const span = document.createElement("span");
+      span.className = "w-pill";
+      span.textContent = `✦ ${w}`;
+      box.appendChild(span);
+    });
+    if ($("bento-wish-count")) $("bento-wish-count").textContent = String(wishes.length);
+  };
+  renderWishes();
+
+  $("wish-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const v = $("wish-input").value.trim();
+    if (!v) return;
+    wishes.unshift(v);
+    if (wishes.length > 30) wishes = wishes.slice(0, 30);
+    localStorage.setItem("wloeve_wishes_v13", JSON.stringify(wishes));
+    $("wish-input").value = "";
+    renderWishes();
+    playTone(783.99, 0.45, "bell");
   });
 
-  document.querySelectorAll(".preset-btn").forEach((b) =>
-    b.addEventListener("click", () => {
-      stopTimer();
-      totalSec = Number(b.dataset.minutes) * 60;
-      remSec = totalSec;
-      $("timer-mode-label").textContent = b.dataset.label;
-      document.querySelectorAll(".preset-btn").forEach((x) => x.classList.toggle("active", x === b));
-      renderTimer();
-    })
-  );
+  /* ========================================================================
+     11. Global Keyboard Shortcuts
+     ======================================================================== */
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      document.querySelectorAll(".overlay-modal.open").forEach((m) => closeModal(m.id));
+      toggleDrawer(false);
+      setFpExpanded(false);
+      return;
+    }
+    if ($("fan-modal").classList.contains("open")) {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        syncFanUI(previewCoverIdx - 1, true);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        syncFanUI(previewCoverIdx + 1, true);
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        applyHeroCover(previewCoverIdx, true);
+        playTone(659.25, 0.35, "bell");
+        closeModal("fan-modal");
+      }
+      return;
+    }
+    if ($("lightbox").classList.contains("open")) {
+      if (e.key === "ArrowLeft") $("lb-prev").click();
+      if (e.key === "ArrowRight") $("lb-next").click();
+      return;
+    }
+    if ($("piano-modal").classList.contains("open")) {
+      if (e.repeat || e.target.tagName === "INPUT") return;
+      const el = keyMap.get(e.key.toLowerCase());
+      if (el) triggerKey(el);
+    }
+  });
 })();
