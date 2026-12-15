@@ -87,12 +87,20 @@
   localStorage.setItem("wloeve_visits_v13", String(visits));
   if ($("pulse-visits")) $("pulse-visits").textContent = `#${String(visits).padStart(3, "0")}`;
 
+  const loadTrackCovers = () => {
+    document.querySelectorAll(".fp-t-cover[data-src], .t-pill img[data-src]").forEach(img => {
+      img.src = img.dataset.src;
+      delete img.dataset.src;
+    });
+  };
   const openModal = (id) => {
     const el = $(id);
     if (!el) return;
+    if (id === "audio-modal") loadTrackCovers();
     el.classList.add("open");
     el.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
+    syncAnimationLoops();
     if (id === "fan-modal") {
       el.classList.remove("fan-interactive");
       setTimeout(() => {
@@ -109,6 +117,7 @@
     if (!document.querySelector(".overlay-modal.open")) {
       document.body.style.overflow = "";
     }
+    syncAnimationLoops();
   };
 
   document.querySelectorAll("[data-close-modal]").forEach((btn) => {
@@ -119,6 +128,7 @@
   const toggleDrawer = (open) => {
     mobileDrawer.classList.toggle("open", open);
     mobileDrawer.setAttribute("aria-hidden", String(!open));
+    syncAnimationLoops();
   };
   $("mobile-menu-btn").addEventListener("click", () => toggleDrawer(true));
   $("mobile-drawer-close").addEventListener("click", () => toggleDrawer(false));
@@ -146,23 +156,59 @@
   const plazaCardEl = $("open-persona-archive");
   const tapedCardEl = $("taped-card");
 
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let heroVisible = false, heroActive = false;
+  let depthFrame = 0, vizFrame = 0;
+  let runParticles = () => {};
+  function syncAnimationLoops() {
+    const enabled = !document.hidden && !reducedMotion.matches;
+    const active = enabled && heroVisible && !mobileDrawer.classList.contains("open") &&
+      !document.querySelector(".overlay-modal.open");
+    if (heroActive !== active) {
+      heroActive = active;
+      heroSection.classList.toggle("motion-paused", !active);
+      runParticles(active);
+      if (active) requestDepth();
+      else {
+        cancelAnimationFrame(depthFrame);
+        depthFrame = 0;
+      }
+    }
+    const showViz = !document.hidden && $("audio-modal").classList.contains("open");
+    if (showViz && !vizFrame) drawViz();
+    if (!showViz || !enabled) {
+      cancelAnimationFrame(vizFrame);
+      vizFrame = 0;
+    }
+  }
+  document.addEventListener("visibilitychange", syncAnimationLoops);
+  reducedMotion.addEventListener("change", syncAnimationLoops);
+
   let targetMx = 0, targetMy = 0, curMx = 0, curMy = 0, scrollDepthY = 0;
+  function requestDepth() {
+    if (heroActive && !depthFrame) depthFrame = requestAnimationFrame(animateHeroDepth);
+  }
   if (heroSection) {
     heroSection.addEventListener("mousemove", (e) => {
-      if (window.innerWidth < 860) return;
+      if (!heroActive || window.innerWidth < 860) return;
       const r = heroSection.getBoundingClientRect();
       targetMx = ((e.clientX - r.left) / r.width - 0.5) * 2;
       targetMy = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      requestDepth();
     });
     heroSection.addEventListener("mouseleave", () => {
       targetMx = 0;
       targetMy = 0;
+      requestDepth();
     });
   }
 
   const animateHeroDepth = () => {
+    depthFrame = 0;
     curMx += (targetMx - curMx) * 0.065;
     curMy += (targetMy - curMy) * 0.065;
+    if (Math.abs(targetMx - curMx) + Math.abs(targetMy - curMy) > .002) requestDepth();
+    else { curMx = targetMx; curMy = targetMy; }
     const bgX = (curMx * -11).toFixed(2);
     const bgY = (curMy * -6.5).toFixed(2);
     const textX = (curMx * -25).toFixed(2);
@@ -173,43 +219,49 @@
     if (heroPlaneBg) heroPlaneBg.style.transform = `translate3d(${bgX}px, ${bgY}px, 0)`;
     if (heroDepthText) heroDepthText.style.transform = `translate3d(${textX}px, ${textY}px, 0)`;
     if (heroPlaneFg) heroPlaneFg.style.transform = `translate3d(${fgX}px, ${fgY}px, 0)`;
-    requestAnimationFrame(animateHeroDepth);
   };
-  animateHeroDepth();
 
   const updateScrollEffects = () => {
     const sy = window.scrollY;
     const vh = window.innerHeight || 900;
     const vw = window.innerWidth || 1440;
     const docMax = Math.max(1, document.documentElement.scrollHeight - vh);
+    const heroH = heroSection.offsetHeight;
+    const reading = !$("reader").hidden;
+    const inHero = !reading && sy < heroH;
+    const immersive = !reading && immerseTrack?.getBoundingClientRect();
+    const getCardRect = el => !reading && vw >= 900 && el && !el.matches(":hover") && el.getBoundingClientRect();
+    const plazaRect = getCardRect(plazaCardEl);
+    const tapedRect = getCardRect(tapedCardEl);
+    let activeId = reading ? "journal" : "hero";
+    if (!reading) {
+      for (const s of spySections) {
+        if (s.el.getBoundingClientRect().top <= vh * 0.42) activeId = s.id;
+      }
+    }
 
+    // Group geometry reads above, then write styles without forcing another layout.
     if (scrollProgress) {
       const pct = Math.max(0, Math.min(1, sy / docMax));
       scrollProgress.style.transform = `scaleX(${pct.toFixed(4)})`;
       scrollProgress.classList.toggle("visible", sy > 24);
     }
 
-    const heroH = heroSection ? heroSection.offsetHeight : vh;
-    const reading = !$("reader").hidden;
     const pastHero = reading || sy > heroH * 0.78;
     if (pastHero && !siteNav.classList.contains("scrolled") && window.innerWidth <= 860) dockFloatingPlayerNow();
     siteNav.classList.toggle("scrolled", pastHero);
     if (floatingPlayer) floatingPlayer.classList.toggle("on-hero", !pastHero);
-    scrollDepthY = Math.min(126, sy * 0.25);
-
-    // Active nav section spy
-    if (spySections.length) {
-      let activeId = spySections[0].id;
-      for (const s of spySections) {
-        if (s.el.getBoundingClientRect().top <= vh * 0.42) activeId = s.id;
-      }
-      if (reading) activeId = "journal";
-      navSpyLinks.forEach((lnk) => lnk.classList.toggle("active", lnk.dataset.section === activeId));
+    if (inHero !== heroVisible) {
+      heroVisible = inHero;
+      syncAnimationLoops();
     }
+    navSpyLinks.forEach((lnk) => lnk.classList.toggle("active", lnk.dataset.section === activeId));
 
     if (reading) return;
 
-    if (heroFrame) {
+    if (inHero && heroFrame) {
+      scrollDepthY = Math.min(126, sy * 0.25);
+      requestDepth();
       const p = Math.max(0, Math.min(1, sy / (heroH * 0.72)));
       const tlX = (p * 7).toFixed(2);
       const trX = (100 - p * 14).toFixed(2);
@@ -220,10 +272,9 @@
       heroFrame.style.clipPath = `polygon(${tlX}% 0%, ${trX}% 0%, ${brX}% ${brY}%, ${blX}% ${blY}%)`;
     }
 
-    if (immerseTrack && immerseCard) {
-      const rect = immerseTrack.getBoundingClientRect();
-      const totalScrollable = Math.max(1, immerseTrack.offsetHeight - vh);
-      const progress = Math.max(0, Math.min(1, -rect.top / totalScrollable));
+    if (immersive && immersive.top < vh && immersive.bottom > 0 && immerseCard) {
+      const totalScrollable = Math.max(1, immersive.height - vh);
+      const progress = Math.max(0, Math.min(1, -immersive.top / totalScrollable));
       const startW = vw <= 580 ? 90 : 74;
       const startH = vw <= 580 ? 58 : 70;
       const curW = startW + (100 - startW) * progress;
@@ -243,13 +294,13 @@
 
     // Gentle scroll-linked organic float on tilted editorial cards (desktop)
     if (vw >= 900) {
-      if (plazaCardEl && !plazaCardEl.matches(":hover")) {
-        const r = plazaCardEl.getBoundingClientRect();
+      if (plazaRect && plazaRect.top < vh && plazaRect.bottom > 0) {
+        const r = plazaRect;
         const norm = Math.max(-1, Math.min(1, (r.top + r.height * 0.5 - vh * 0.5) / vh));
         plazaCardEl.style.transform = `translate3d(0, ${(norm * 14).toFixed(1)}px, 0) rotate(${(-1.8 + norm * 1.1).toFixed(2)}deg)`;
       }
-      if (tapedCardEl && !tapedCardEl.matches(":hover")) {
-        const r = tapedCardEl.getBoundingClientRect();
+      if (tapedRect && tapedRect.top < vh && tapedRect.bottom > 0) {
+        const r = tapedRect;
         const norm = Math.max(-1, Math.min(1, (r.top + r.height * 0.5 - vh * 0.5) / vh));
         tapedCardEl.style.transform = `translate3d(0, ${(norm * 16).toFixed(1)}px, 0) rotate(${(-2.0 + norm * 1.3).toFixed(2)}deg)`;
       }
@@ -341,9 +392,11 @@
     let cw = 0, ch = 0;
 
     const resizeCanvases = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       cw = bgCanvas.clientWidth || window.innerWidth;
       ch = bgCanvas.clientHeight || window.innerHeight;
+      // Soft particles need far fewer pixels than text or the original illustration.
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25, Math.sqrt(1200000 / (cw * ch)));
+      if (bgCanvas.width === Math.floor(cw * dpr) && bgCanvas.height === Math.floor(ch * dpr)) return;
       [bgCanvas, fgCanvas].forEach((c) => {
         c.width = cw * dpr;
         c.height = ch * dpr;
@@ -395,28 +448,28 @@
       ctx.restore();
     };
 
-    const stepLayer = (ctx, pts, isFg) => {
+    const stepLayer = (ctx, pts, isFg, dt) => {
       ctx.clearRect(0, 0, cw, ch);
       for (const p of pts) {
-        p.phase += 0.018;
-        p.rot += p.vrot;
+        p.phase += 0.018 * dt;
+        p.rot += p.vrot * dt;
 
         if (activeSceneTheme === "scene4") {
           // Rising crimson moon embers
-          p.y -= p.vy * 0.72;
-          p.x += Math.sin(p.phase) * 0.00025;
+          p.y -= (p.vy * 0.72) * dt;
+          p.x += (Math.sin(p.phase) * 0.00025) * dt;
         } else if (activeSceneTheme === "scene2") {
           // Gentle diagonal falling rose petals
-          p.y += p.vy * 0.9;
-          p.x += p.vx + Math.sin(p.phase) * 0.00045;
+          p.y += (p.vy * 0.9) * dt;
+          p.x += (p.vx + Math.sin(p.phase) * 0.00045) * dt;
         } else if (activeSceneTheme === "scene3") {
           // Soft drifting winter snow
-          p.y += p.vy * 1.05;
-          p.x += Math.sin(p.phase * 0.9) * 0.00038 - 0.00018;
+          p.y += (p.vy * 1.05) * dt;
+          p.x += (Math.sin(p.phase * 0.9) * 0.00038 - 0.00018) * dt;
         } else {
           // Scene 1: Sunlit coastal floating motes drifting gently
-          p.x += Math.abs(p.vx) * 0.8 + 0.00018;
-          p.y += Math.sin(p.phase) * 0.00024 - 0.00008;
+          p.x += (Math.abs(p.vx) * 0.8 + 0.00018) * dt;
+          p.y += (Math.sin(p.phase) * 0.00024 - 0.00008) * dt;
         }
 
         if (p.x > 1.05) p.x = -0.05;
@@ -468,15 +521,24 @@
       }
     };
 
-    const tickParticles = () => {
-      const heroH = heroSection ? heroSection.offsetHeight : window.innerHeight;
-      if (!document.hidden && heroH && window.scrollY <= heroH * 1.18) {
-        stepLayer(bctx, bgPts, false);
-        stepLayer(fctx, fgPts, true);
+    let particleFrame = 0, lastDraw = 0;
+    const tickParticles = time => {
+      const elapsed = time - lastDraw;
+      if (elapsed >= 1000 / 30 - 1) {
+        const dt = Math.min(elapsed, 60) * .06;
+        stepLayer(bctx, bgPts, false, dt);
+        stepLayer(fctx, fgPts, true, dt);
+        lastDraw = time;
       }
-      requestAnimationFrame(tickParticles);
+      particleFrame = requestAnimationFrame(tickParticles);
     };
-    tickParticles();
+    runParticles = active => {
+      cancelAnimationFrame(particleFrame);
+      if (active) {
+        lastDraw = performance.now();
+        particleFrame = requestAnimationFrame(tickParticles);
+      }
+    };
   }
 
   /* ========================================================================
@@ -516,6 +578,7 @@
   const preloadImg = (src) =>
     new Promise((resolve) => {
       const im = new Image();
+      im.decoding = "async";
       im.src = src;
       if (im.decode) im.decode().then(resolve).catch(resolve);
       else {
@@ -523,11 +586,6 @@
         im.onerror = resolve;
       }
     });
-
-  // Warm cache for all 4 covers smoothly in idle background
-  setTimeout(() => {
-    heroCovers.forEach((c) => { preloadImg(c.bg); preloadImg(c.fg); });
-  }, 1200);
 
   let activeCoverIdx = Number(localStorage.getItem("wloeve_cover_v13") || "0");
   if (!heroCovers[activeCoverIdx]) activeCoverIdx = 0;
@@ -540,12 +598,14 @@
   const syncFanUI = (idx, animateBg = false) => {
     previewCoverIdx = (idx + heroCovers.length) % heroCovers.length;
     const c = heroCovers[previewCoverIdx];
+    clearTimeout(fanBgSwapTimer);
     const previewBg = $("fan-preview-bg");
     if (previewBg) {
       if (animateBg && !previewBg.src.endsWith(c.bg)) {
         previewBg.classList.add("fading");
-        clearTimeout(fanBgSwapTimer);
         fanBgSwapTimer = setTimeout(() => {
+          if (!$("fan-modal").classList.contains("open")) return;
+          preloadImg(c.fg);
           previewBg.src = c.bg;
           previewBg.classList.remove("fading");
         }, 120);
@@ -590,18 +650,18 @@
     };
 
     if (animate && rig && bgImg) {
-      rig.classList.add("switching");
-      bgImg.style.opacity = "0.28";
-      if (veil) {
-        veil.classList.remove("sweeping");
-        void veil.offsetWidth;
-        veil.classList.add("sweeping");
-      }
-      Promise.all([
-        preloadImg(c.bg),
-        preloadImg(c.fg),
-        new Promise((r) => setTimeout(r, 210))
-      ]).then(commitSwap);
+      // Keep the current scene visible until both new layers have decoded.
+      Promise.all([preloadImg(c.bg), preloadImg(c.fg)]).then(() => {
+        if (token !== coverSwapToken) return;
+        rig.classList.add("switching");
+        bgImg.style.opacity = "0.28";
+        if (veil) {
+          veil.classList.remove("sweeping");
+          void veil.offsetWidth;
+          veil.classList.add("sweeping");
+        }
+        setTimeout(commitSwap, 210);
+      });
     } else {
       commitSwap();
     }
@@ -656,7 +716,7 @@
     { src: "assets/art-sailor.jpg", title: "Wloeve · 原画 01", sub: "Wloeve · 自设原画 01 / 04" },
     { src: "assets/art-scarf.jpg", title: "Wloeve · 原画 02", sub: "Wloeve · 自设原画 02 / 04" },
     { src: "assets/art-maid.jpg", title: "Wloeve · 原画 03", sub: "Wloeve · 自设原画 03 / 04" },
-    { src: "assets/art-moon.jpg", title: "Wloeve · 原画 04", sub: "Wloeve · 自设原画 04 / 04" }
+    { src: "assets/avatar.png", title: "Wloeve · 原画 04", sub: "Wloeve · 自设原画 04 / 04" }
   ];
 
   let lbIdx = 0;
@@ -672,9 +732,9 @@
       $("lb-sub").textContent = item.sub;
       lbImg.classList.remove("swapping");
     };
+    clearTimeout(lbSwapTimer);
     if (animate) {
       lbImg.classList.add("swapping");
-      clearTimeout(lbSwapTimer);
       lbSwapTimer = setTimeout(applyMeta, 120);
     } else {
       applyMeta();
@@ -841,7 +901,7 @@
     }
     const pct = durSec ? (curSec / durSec) * 100 : 0;
     const cTxt = fmtTime(curSec);
-    const dTxt = fmtTime(durSec || 180);
+    const dTxt = durSec ? fmtTime(durSec) : "--:--";
     $("time-current").textContent = cTxt;
     $("time-total").textContent = dTxt;
     $("fp-time-cur").textContent = cTxt;
@@ -887,7 +947,7 @@
       syncSeekUI(0, 0, true);
     } else {
       const el = audioEls[t.audioIdx];
-      syncSeekUI(el ? el.currentTime : 0, el && el.duration ? el.duration : 180, false);
+      syncSeekUI(el ? el.currentTime : 0, el?.duration || 0, false);
     }
 
     trackPills.forEach((p) => p.classList.toggle("active", currentTrack === Number(p.dataset.trackIdx)));
@@ -902,11 +962,15 @@
     el.addEventListener("timeupdate", () => {
       const t = tracks[currentTrack];
       if (t.type !== "audio" || t.audioIdx !== idx) return;
-      syncSeekUI(el.currentTime, el.duration || 180, false);
+      syncSeekUI(el.currentTime, el.duration || 0, false);
     });
     el.addEventListener("loadedmetadata", () => {
+      if (el.dataset.pendingSeek) {
+        el.currentTime = Number(el.dataset.pendingSeek) * el.duration / 100;
+        delete el.dataset.pendingSeek;
+      }
       const t = tracks[currentTrack];
-      if (t.type === "audio" && t.audioIdx === idx) syncSeekUI(el.currentTime, el.duration || 180, false);
+      if (t.type === "audio" && t.audioIdx === idx) syncSeekUI(el.currentTime, el.duration || 0, false);
     });
     el.addEventListener("ended", () => {
       if (isSingleLoop) {
@@ -928,7 +992,12 @@
     if ($("fp-progress-fill")) $("fp-progress-fill").style.width = `${pct.toFixed(2)}%`;
     if (floatingPlayer) floatingPlayer.style.setProperty("--fp-pct", `${pct.toFixed(2)}%`);
     const el = audioEls[t.audioIdx];
-    if (el && el.duration) el.currentTime = (pct / 100) * el.duration;
+    if (!el) return;
+    if (el.duration) el.currentTime = (pct / 100) * el.duration;
+    else {
+      el.dataset.pendingSeek = pct;
+      el.preload = "metadata";
+    }
   };
   seekInput.addEventListener("input", () => handleSeek(Number(seekInput.value)));
   fpSeekInput.addEventListener("input", () => handleSeek(Number(fpSeekInput.value)));
@@ -1164,6 +1233,7 @@
   $("rain-toggle-btn").addEventListener("click", toggleRain);
 
   const setFpExpanded = (open) => {
+    if (open) loadTrackCovers();
     floatingPlayer.classList.toggle("expanded", open);
     $("fp-drawer").setAttribute("aria-hidden", String(!open));
     if (open) {
@@ -1254,9 +1324,8 @@
       vizCtx.fillStyle = g;
       vizCtx.beginPath(); vizCtx.roundRect(i * (bw + gap), ch - h, bw, h, 2); vizCtx.fill();
     }
-    requestAnimationFrame(drawViz);
+    vizFrame = requestAnimationFrame(drawViz);
   };
-  drawViz();
 
   /* ========================================================================
      8. Tactile 3D MEMORY SLOT Machine

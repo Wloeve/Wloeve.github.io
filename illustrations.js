@@ -19,8 +19,10 @@
       .add(type, {
         count: [0, text.length], duration: 530, ease: "linear",
         onUpdate: () => {
-          command.textContent = text.slice(0, Math.round(type.count));
-          cursor.style.transform = "translateX(" + command.getComputedTextLength() + "px)";
+          const count = Math.round(type.count);
+          if (count === command.textContent.length) return;
+          command.textContent = text.slice(0, count);
+          cursor.style.transform = "translateX(" + count * 8.5 + "px)";
         }
       }, 520)
       .add(cursor, { opacity: [1, 0, 1, 0, 1], duration: 870, ease: "inOutQuad" }, 1050);
@@ -45,10 +47,14 @@
     });
     // Sync the knob with the harmonic changes. Anime owns the only playback clock.
     const position = { frame: 0 };
+    let drawn = -1;
     timeline.add(position, {
       frame: [0, data.op - 1], ease: "linear", duration: (data.op - 1) * 1000 / data.fr,
       onUpdate: () => {
-        wave.goToAndStop(position.frame, true);
+        const frame = Math.round(position.frame);
+        if (drawn === frame) return;
+        drawn = frame;
+        wave.goToAndStop(frame, true);
         if (!screen.classList.contains("ready")) screen.classList.add("ready");
       }
     }, 0);
@@ -82,7 +88,7 @@
     const timeline = (await animations.get(art))?.timeline;
     if (!timeline) return;
     if (!canPlay(art)) timeline.complete();
-    else timeline.restart();
+    else if (timeline.paused) timeline.restart();
   }
   const finish = art => animations.get(art)?.then(result => { result?.timeline.complete(); });
 

@@ -20,9 +20,27 @@ function initAtelier({ tracks, syncAudioUI, updateScrollEffects, fitBrandWordmar
       transform: ["rotate(-36deg) scale(1.75)", "rotate(-22deg) scale(.88)", "rotate(-22deg) scale(1)"]
     }, .38, .21);
   }
-  let card = 0;
-  function turnCard(step) {
-    card = (card + step + cards.length) % cards.length;
+  let card = 0, requested = 0, turnId = 0;
+  function loadCard(index) {
+    const layers = Array.from(cards[index].querySelectorAll("img"));
+    for (const img of layers) {
+      if (img.dataset.src && (!img.src || (img.complete && !img.naturalWidth))) img.src = img.dataset.src;
+    }
+    return layers;
+  }
+  async function turnCard(step) {
+    const id = ++turnId;
+    requested = (requested + step + cards.length) % cards.length;
+    const layers = loadCard(requested);
+    // Keep the last postcard visible while the two new layers decode.
+    try {
+      await Promise.all(layers.map(img => img.decode?.()));
+    } catch {
+      if (id === turnId) requested = card;
+      return;
+    }
+    if (id !== turnId) return;
+    card = requested;
     cards.forEach((scene, i) => scene.setAttribute("aria-hidden", String(i !== card)));
     $("post-name").textContent = number(card + 1) + " / " + number(cards.length) + "　" + cards[card].dataset.title;
     move(postcard, { transform: [
@@ -31,19 +49,33 @@ function initAtelier({ tracks, syncAudioUI, updateScrollEffects, fitBrandWordmar
     ] }, .58);
     printStamp();
   }
-  $("post-prev").onclick = () => turnCard(-1);
-  $("post-next").onclick = () => turnCard(1);
-  postcard.addEventListener("pointermove", event => {
-    if (reduced.matches || event.pointerType !== "mouse") return;
+  for (const step of [-1, 1]) {
+    const button = $(step < 0 ? "post-prev" : "post-next");
+    const prepare = () => loadCard((requested + step + cards.length) % cards.length);
+    button.onpointerenter = button.onfocus = prepare;
+    button.onclick = () => turnCard(step);
+  }
+  let pointerFrame = 0, pointerX = 0, pointerY = 0;
+  function shiftLayers() {
+    pointerFrame = 0;
     const rect = postcard.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width - .5;
-    const y = (event.clientY - rect.top) / rect.height - .5;
+    if (!rect.width || !rect.height) return;
+    const x = (pointerX - rect.left) / rect.width - .5;
+    const y = (pointerY - rect.top) / rect.height - .5;
     postcard.style.setProperty("--coast-x", -x * 3 + "%");
     postcard.style.setProperty("--coast-y", -y * 3 + "%");
     postcard.style.setProperty("--oc-x", x * 5 + "%");
     postcard.style.setProperty("--oc-y", y * 2 + "%");
+  }
+  postcard.addEventListener("pointermove", event => {
+    if (reduced.matches || event.pointerType !== "mouse") return;
+    pointerX = event.clientX;
+    pointerY = event.clientY;
+    if (!pointerFrame) pointerFrame = requestAnimationFrame(shiftLayers);
   });
   postcard.addEventListener("pointerleave", () => {
+    cancelAnimationFrame(pointerFrame);
+    pointerFrame = 0;
     for (const key of ["--coast-x", "--coast-y", "--oc-x", "--oc-y"]) postcard.style.removeProperty(key);
   });
 

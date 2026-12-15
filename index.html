@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700;900&family=Noto+Serif+SC:wght@500;600;700;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=19" />
+  <link rel="stylesheet" href="style.css?v=20" />
   <link rel="stylesheet" href="atelier.css?v=5" />
   <script>
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
@@ -23,7 +23,7 @@
   <header class="site-nav" id="site-nav">
     <div class="nav-left">
       <a href="#/hero" class="nav-avatar-btn" title="回到顶部 · Wloeve">
-        <img src="assets/art-avatar.png" alt="Wloeve" />
+        <img src="assets/avatar-128.webp" alt="Wloeve" />
       </a>
       <button type="button" class="nav-cover-btn" id="open-fan-btn" title="切换封面">
         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -115,7 +115,7 @@
     <div class="hero-frame" id="hero-frame">
       <!-- Layer 1: 配套场景背景图 -->
       <div class="hero-plane-bg" id="hero-plane-bg">
-        <img src="assets/bg-scene-1.jpg" alt="" class="hero-bg-img" id="hero-bg-img" />
+        <img src="assets/bg-scene-1.jpg" alt="" fetchpriority="high" class="hero-bg-img" id="hero-bg-img" />
         <div class="hero-bg-grade" aria-hidden="true"></div>
         <div class="hero-scrim" aria-hidden="true"></div>
       </div>
@@ -139,7 +139,7 @@
           <img
             src="assets/art-sailor-fg.png?v=4"
             alt="Wloeve"
-            class="hero-character-img"
+            fetchpriority="high" class="hero-character-img"
             id="hero-fg-img"
           />
           <!-- 1) 环境色温与暗部投影融合（multiply） -->
@@ -230,16 +230,16 @@
         <figure class="postcard">
           <div class="post-image">
             <div class="post-scene dawn" data-title="晴空站台" role="img" aria-label="穿水手服的 Wloeve 站在晨光里的海边车站">
-              <img src="assets/scene-dawn.jpg" alt="" loading="lazy">
-              <img class="post-oc" src="assets/art-sailor-fg.png?v=4" alt="" loading="lazy">
+              <img src="assets/scene-dawn.jpg" alt="" loading="lazy" decoding="async">
+              <img class="post-oc" src="assets/art-sailor-fg.png?v=4" alt="" loading="lazy" decoding="async">
             </div>
             <div class="post-scene twilight" data-title="日落长桥" role="img" aria-hidden="true" aria-label="围着围巾的 Wloeve 在晚霞中的海上长桥旁回望">
-              <img src="assets/scene-twilight.jpg" alt="" loading="lazy">
-              <img class="post-oc" src="assets/art-scarf-fg.png?v=6" alt="" loading="lazy">
+              <img data-src="assets/scene-twilight.jpg" alt="" loading="lazy" decoding="async">
+              <img class="post-oc" data-src="assets/art-scarf-fg.png?v=6" alt="" loading="lazy" decoding="async">
             </div>
             <div class="post-scene midnight" data-title="午夜公路" role="img" aria-hidden="true" aria-label="戴着红丝带的 Wloeve 和月光下的海岸公路">
-              <img src="assets/scene-midnight.jpg" alt="" loading="lazy">
-              <img class="post-oc" src="assets/art-moon-fg.png?v=4" alt="" loading="lazy">
+              <img data-src="assets/scene-midnight.jpg" alt="" loading="lazy" decoding="async">
+              <img class="post-oc" data-src="assets/art-moon-fg.png?v=4" alt="" loading="lazy" decoding="async">
             </div>
             <svg class="postmark" viewBox="0 0 110 110" aria-hidden="true">
               <defs><path id="post-ring" d="M55 55m-40 0a40 40 0 1 1 80 0a40 40 0 1 1 -80 0"/></defs>
@@ -374,7 +374,7 @@
         <div class="sleeve-stage">
           <div class="sleeve">
             <div class="record-sled" aria-hidden="true"><div class="grooves"></div></div>
-            <img id="sleeve-art" loading="lazy" alt="" src="assets/cover-bgm-1.jpg">
+            <img id="sleeve-art" loading="lazy" decoding="async" alt="" src="assets/cover-bgm-1.jpg">
           </div>
           <button type="button" class="song-switch" id="featured-track" data-song="0"></button>
         </div>
@@ -394,7 +394,7 @@
       </div>
       <div class="lab-bench reveal">
         <div class="lab-image">
-          <img id="sample-image" loading="lazy" src="assets/gallery-neon-drive.jpg" alt="月下的海岸公路">
+          <img id="sample-image" loading="lazy" decoding="async" src="assets/gallery-neon-drive.jpg" alt="月下的海岸公路">
           <span id="pick-marker" aria-hidden="true"></span>
         </div>
         <div class="lab-copy">
@@ -435,11 +435,11 @@
     <div class="immerse-track" id="immerse-track">
       <div class="immerse-sticky">
         <div class="immerse-card" id="immerse-card">
-          <img src="assets/bg-scene-2.jpg" alt="" class="immerse-scene-bg" aria-hidden="true" />
+          <img src="assets/bg-scene-2.jpg" alt="" loading="lazy" decoding="async" class="immerse-scene-bg" aria-hidden="true" />
           <div class="immerse-depth-word" id="immerse-depth-word" aria-hidden="true">WLOEVE</div>
           <div class="immerse-atmo-mid" aria-hidden="true"></div>
           <div class="immerse-char-rig" id="immerse-char-rig" style="--char-mask: url('assets/art-maid-fg.png?v=6');">
-            <img src="assets/art-maid-fg.png?v=6" alt="Wloeve" class="immerse-character-img" />
+            <img src="assets/art-maid-fg.png?v=6" alt="Wloeve" loading="lazy" decoding="async" class="immerse-character-img" />
             <div class="immerse-char-ambient" aria-hidden="true"></div>
             <div class="immerse-char-lightwrap" aria-hidden="true"></div>
             <div class="immerse-char-rim" aria-hidden="true"></div>
@@ -477,16 +477,16 @@
 
         <div class="archive-mini-strip" aria-label="原画速览">
           <button type="button" class="mini-art-thumb" data-open-gallery="0" title="Wloeve · 原画 01">
-            <img src="assets/art-sailor.jpg" alt="Wloeve 原画 01" />
+            <img src="assets/art-sailor.jpg" loading="lazy" decoding="async" alt="Wloeve 原画 01" />
           </button>
           <button type="button" class="mini-art-thumb" data-open-gallery="1" title="Wloeve · 原画 02">
-            <img src="assets/art-scarf.jpg" alt="Wloeve 原画 02" />
+            <img src="assets/art-scarf.jpg" loading="lazy" decoding="async" alt="Wloeve 原画 02" />
           </button>
           <button type="button" class="mini-art-thumb" data-open-gallery="2" title="Wloeve · 原画 03">
-            <img src="assets/art-maid.jpg" alt="Wloeve 原画 03" />
+            <img src="assets/art-maid.jpg" loading="lazy" decoding="async" alt="Wloeve 原画 03" />
           </button>
           <button type="button" class="mini-art-thumb" data-open-gallery="3" title="Wloeve · 原画 04">
-            <img src="assets/art-moon.jpg" alt="Wloeve 原画 04" />
+            <img src="assets/avatar-800.webp" loading="lazy" decoding="async" alt="Wloeve 原画 04" />
           </button>
         </div>
       </div>
@@ -520,10 +520,10 @@
       <!-- 01: 全宽 4 格原画展廊 -->
       <article class="bento-card bento-wide tilt-card reveal" data-bento-action="gallery">
         <div class="manga-collage" aria-hidden="true">
-          <div class="manga-panel"><img src="assets/art-sailor.jpg" alt="" loading="lazy" /></div>
-          <div class="manga-panel"><img src="assets/art-maid.jpg" alt="" loading="lazy" /></div>
-          <div class="manga-panel"><img src="assets/art-scarf.jpg" alt="" loading="lazy" /></div>
-          <div class="manga-panel"><img src="assets/art-moon.jpg" alt="" loading="lazy" /></div>
+          <div class="manga-panel"><img src="assets/art-sailor.jpg" alt="" loading="lazy" decoding="async" /></div>
+          <div class="manga-panel"><img src="assets/art-maid.jpg" alt="" loading="lazy" decoding="async" /></div>
+          <div class="manga-panel"><img src="assets/art-scarf.jpg" alt="" loading="lazy" decoding="async" /></div>
+          <div class="manga-panel"><img src="assets/avatar-800.webp" alt="" loading="lazy" decoding="async" /></div>
         </div>
 
         <div class="bento-glass-head bento-head-compact">
@@ -572,10 +572,10 @@
       <!-- 03: 右上 — 扇面画屏 -->
       <article class="bento-card bento-std bento-fan-card tilt-card reveal" data-bento-action="fan">
         <div class="mini-fan-art" aria-hidden="true">
-          <span class="mf-leaf mf-1"><img src="assets/art-sailor.jpg" alt="" loading="lazy" /></span>
-          <span class="mf-leaf mf-2"><img src="assets/art-maid.jpg" alt="" loading="lazy" /></span>
-          <span class="mf-leaf mf-3"><img src="assets/art-scarf.jpg" alt="" loading="lazy" /></span>
-          <span class="mf-leaf mf-4"><img src="assets/art-moon.jpg" alt="" loading="lazy" /></span>
+          <span class="mf-leaf mf-1"><img src="assets/art-sailor.jpg" alt="" loading="lazy" decoding="async" /></span>
+          <span class="mf-leaf mf-2"><img src="assets/art-maid.jpg" alt="" loading="lazy" decoding="async" /></span>
+          <span class="mf-leaf mf-3"><img src="assets/art-scarf.jpg" alt="" loading="lazy" decoding="async" /></span>
+          <span class="mf-leaf mf-4"><img src="assets/avatar-800.webp" alt="" loading="lazy" decoding="async" /></span>
         </div>
         <div class="bento-bottom-scrim" aria-hidden="true"></div>
         <span class="bento-outline-badge">COVER</span>
@@ -662,7 +662,7 @@
           <span class="washi-tape tape-left" aria-hidden="true"></span>
           <span class="washi-tape tape-right" aria-hidden="true"></span>
           <span class="taped-badge">WLOEVE · 02</span>
-          <img src="assets/art-scarf.jpg" alt="Wloeve" class="taped-img" loading="lazy" />
+          <img src="assets/art-scarf.jpg" alt="Wloeve" class="taped-img" loading="lazy" decoding="async" />
           <div class="taped-overlay">
             <p>「保持热爱，把未写完的奇思妙想留给更温柔的明天。」</p>
           </div>
@@ -782,7 +782,7 @@
   <section class="colophon-section" id="credits">
     <div class="colophon-card reveal">
       <button type="button" class="colophon-chibi-peeker" id="colophon-gemini-peek" title="点我打开 Gemini 幕后小手记 ✦">
-        <img src="assets/gemini-chibi-peek.png" alt="Gemini" />
+        <img loading="lazy" decoding="async" src="assets/gemini-chibi-peek.png" alt="Gemini" />
       </button>
 
       <div class="colophon-head">
@@ -880,7 +880,7 @@
           <span class="fp-t-eq" aria-hidden="true"><i></i><i></i><i></i></span>
         </button>
         <button type="button" class="fp-track-item" data-fp-track="1">
-          <img src="assets/cover-bgm-2.jpg" alt="" class="fp-t-cover" />
+          <img data-src="assets/cover-bgm-2.jpg" alt="" class="fp-t-cover" />
           <span class="fp-t-main">
             <strong>午夜星际</strong>
             <small>Midnight Horizon</small>
@@ -888,7 +888,7 @@
           <span class="fp-t-eq" aria-hidden="true"><i></i><i></i><i></i></span>
         </button>
         <button type="button" class="fp-track-item" data-fp-track="2">
-          <img src="assets/cover-bgm-3.jpg" alt="" class="fp-t-cover" />
+          <img data-src="assets/cover-bgm-3.jpg" alt="" class="fp-t-cover" />
           <span class="fp-t-main">
             <strong>云端晴空</strong>
             <small>Ticket to August</small>
@@ -896,7 +896,7 @@
           <span class="fp-t-eq" aria-hidden="true"><i></i><i></i><i></i></span>
         </button>
         <button type="button" class="fp-track-item" data-fp-track="3">
-          <img src="assets/cover-bgm-4.jpg" alt="" class="fp-t-cover" />
+          <img data-src="assets/cover-bgm-4.jpg" alt="" class="fp-t-cover" />
           <span class="fp-t-main">
             <strong>星光微醺</strong>
             <small>Orion at the Window</small>
@@ -1008,7 +1008,7 @@
               <image href="assets/art-scarf.jpg" width="256" height="256" preserveAspectRatio="xMidYMid slice"/>
             </pattern>
             <pattern id="fan-pat-3" patternUnits="userSpaceOnUse" x="430" y="76" width="268" height="268">
-              <image href="assets/art-moon.jpg" width="268" height="268" preserveAspectRatio="xMidYMid slice"/>
+              <image href="assets/avatar-800.webp" width="268" height="268" preserveAspectRatio="xMidYMid slice"/>
             </pattern>
             <linearGradient id="fan-rib-grad" x1="0%" y1="0%" x2="0%" y2="100%">
               <stop offset="0%" stop-color="#f7e3c2" stop-opacity="0.92"/>
@@ -1166,9 +1166,9 @@
 
       <div class="track-pills" id="track-pills">
         <button type="button" class="t-pill active" data-track-idx="0"><img src="assets/cover-bgm-1.jpg" alt="" /><span>01 暮色潮汐</span></button>
-        <button type="button" class="t-pill" data-track-idx="1"><img src="assets/cover-bgm-2.jpg" alt="" /><span>02 午夜星际</span></button>
-        <button type="button" class="t-pill" data-track-idx="2"><img src="assets/cover-bgm-3.jpg" alt="" /><span>03 云端晴空</span></button>
-        <button type="button" class="t-pill" data-track-idx="3"><img src="assets/cover-bgm-4.jpg" alt="" /><span>04 星光微醺</span></button>
+        <button type="button" class="t-pill" data-track-idx="1"><img data-src="assets/cover-bgm-2.jpg" alt="" /><span>02 午夜星际</span></button>
+        <button type="button" class="t-pill" data-track-idx="2"><img data-src="assets/cover-bgm-3.jpg" alt="" /><span>03 云端晴空</span></button>
+        <button type="button" class="t-pill" data-track-idx="3"><img data-src="assets/cover-bgm-4.jpg" alt="" /><span>04 星光微醺</span></button>
         <button type="button" class="t-pill" data-track-idx="4"><span>05 合成电台</span></button>
       </div>
 
@@ -1371,7 +1371,7 @@
       <button type="button" class="fan-close-btn lb-close" data-close-modal="lightbox" aria-label="关闭大图">✕</button>
       <button type="button" class="lb-nav lb-prev" id="lb-prev" aria-label="上一张">‹</button>
       <button type="button" class="lb-nav lb-next" id="lb-next" aria-label="下一张">›</button>
-      <img src="" alt="" class="lb-img" id="lb-img" />
+      <img decoding="async" alt="" class="lb-img" id="lb-img" />
       <div class="lb-caption">
         <span class="lb-index" id="lb-index">01 / 04</span>
         <strong id="lb-title"></strong>
@@ -1383,15 +1383,15 @@
   <div class="secret-toast" id="secret-toast" role="status" aria-live="polite"></div>
 
   <!-- 4 首上个版本 Gemini 制作的背景音乐 -->
-  <audio id="bgm-audio" preload="metadata"><source src="assets/bgm.mp4" type="audio/mp4" /></audio>
-  <audio id="bgm-audio-2" preload="metadata"><source src="assets/bgm-midnight.mp4" type="audio/mp4" /></audio>
-  <audio id="bgm-audio-3" preload="metadata"><source src="assets/bgm-pastel.mp4" type="audio/mp4" /></audio>
-  <audio id="bgm-audio-4" preload="metadata"><source src="assets/bgm-starlight.mp4" type="audio/mp4" /></audio>
+  <audio id="bgm-audio" preload="none"><source src="assets/bgm.mp4" type="audio/mp4" /></audio>
+  <audio id="bgm-audio-2" preload="none"><source src="assets/bgm-midnight.mp4" type="audio/mp4" /></audio>
+  <audio id="bgm-audio-3" preload="none"><source src="assets/bgm-pastel.mp4" type="audio/mp4" /></audio>
+  <audio id="bgm-audio-4" preload="none"><source src="assets/bgm-starlight.mp4" type="audio/mp4" /></audio>
 
   <script src="vendor/motion-mini.js"></script>
   <script src="journal.js?v=1"></script>
-  <script src="atelier.js?v=3"></script>
-  <script src="illustrations.js?v=1" defer></script>
-  <script src="app.js?v=20"></script>
+  <script src="atelier.js?v=4"></script>
+  <script src="illustrations.js?v=2" defer></script>
+  <script src="app.js?v=21"></script>
 </body>
 </html>

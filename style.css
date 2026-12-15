@@ -747,6 +747,10 @@ body.hero-ready .hero-char-rig {
   animation: none !important;
 }
 
+.hero-section.motion-paused :is(.hero-char-rig, .hero-bloom, .hero-play-dot) {
+  animation-play-state: paused;
+}
+
 @keyframes hero-char-breathe {
   0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
   50% { transform: translate3d(0, -5px, 0) scale(1.004); }
@@ -1022,6 +1026,9 @@ body.hero-ready .hero-char-rig {
   pointer-events: none;
   background: radial-gradient(88% 84% at 50% 48%, transparent 56%, rgba(8, 12, 26, 0.34) 100%);
 }
+
+/* Rasterize a small repeating tile instead of applying turbulence at viewport resolution. */
+.hero-film-grain, .immerse-film-grain { background-size: 200px 200px; }
 
 /* 5e. Ultra-fine unifying paper/film grain across background + typography + character */
 .hero-film-grain {
@@ -2463,6 +2470,11 @@ body.hero-ready .hero-title-over .hero-logo-w {
 }
 
 .overlay-modal.open { opacity: 1; pointer-events: auto; }
+.overlay-modal:not(.open) {
+  visibility: hidden;
+  transition: opacity .28s var(--ease), visibility 0s .28s;
+}
+.overlay-modal:not(.open) * { animation-play-state: paused !important; }
 .modal-backdrop, .fan-backdrop { position: absolute; inset: 0; background: rgba(16, 12, 24, 0.62); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 .mono-kicker { display: block; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.16em; color: var(--rose); margin-bottom: 3px; }
 
@@ -3080,5 +3092,5 @@ body.hero-ready .hero-title-over .hero-logo-w {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
