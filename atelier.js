@@ -213,9 +213,9 @@ function initSampler() {
   const status = document.getElementById("copy-status");
   const choices = document.querySelectorAll(".scene-choices button");
   const scenes = [
-    ["gallery-neon-drive.jpg", "月下的海岸公路"],
-    ["gallery-pastel-cloud.jpg", "晴日的海滨站台"],
-    ["hero-banner.jpg", "黄昏时的海湾"]
+    ["gallery-neon-drive.jpg", "Nox"],
+    ["gallery-pastel-cloud.jpg", "Sol"],
+    ["hero-banner.jpg", "Vespera"]
   ];
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d", { willReadFrequently: true });

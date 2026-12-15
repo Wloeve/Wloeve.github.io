@@ -10,7 +10,7 @@
 .folio :is(a,button,input):focus-visible { outline: 3px solid var(--rose); outline-offset: 4px; }
 .folio-label, .folio small, .postcard figcaption { font: 600 12px/1.5 var(--font-mono); letter-spacing: .09em; }
 .folio-label { color: var(--berry); display: flex; align-items: center; gap: 14px; }
-.folio h2 { font-size: clamp(38px,4.6vw,62px); line-height: 1.16; letter-spacing: -.05em; font-weight: 900; margin-top: 14px; }
+.folio h2 { font-size: clamp(38px,4.6vw,62px); line-height: 1.16; letter-spacing: -.03em; font-weight: 900; margin-top: 14px; }
 .folio p { line-height: 1.95; color: var(--ink-2); font-size: 16px; }
 .folio .under-link { border-bottom: 1px solid currentColor; padding-block: 5px; font-weight: 600; font-size: 14px; }
 .folio .under-link:hover { color: var(--berry); }

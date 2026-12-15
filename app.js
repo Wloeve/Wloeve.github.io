@@ -549,29 +549,29 @@
       theme: "scene1",
       bg: "assets/bg-scene-1.jpg",
       fg: "assets/art-sailor-fg.png?v=4",
-      label: "COVER 01 / 04 · 海风晴午",
-      title: "海风晴午 · Coastal Afternoon"
+      label: "COVER 01 / 04 · Meridies",
+      title: "Meridies · Coastal Afternoon"
     },
     {
       theme: "scene2",
       bg: "assets/bg-scene-2.jpg",
       fg: "assets/art-maid-fg.png?v=6",
-      label: "COVER 02 / 04 · 玫瑰花房",
-      title: "玫瑰花房 · Rose Conservatory"
+      label: "COVER 02 / 04 · Rosarium",
+      title: "Rosarium · Rose Conservatory"
     },
     {
       theme: "scene3",
       bg: "assets/bg-scene-3.jpg",
       fg: "assets/art-scarf-fg.png?v=6",
-      label: "COVER 03 / 04 · 冬港微雪",
-      title: "冬港微雪 · Winter Harbor"
+      label: "COVER 03 / 04 · Bruma",
+      title: "Bruma · Winter Harbor"
     },
     {
       theme: "scene4",
       bg: "assets/bg-scene-4.jpg",
       fg: "assets/art-moon-fg.png?v=4",
-      label: "COVER 04 / 04 · 绯月夜色",
-      title: "绯月夜色 · Crimson Moon"
+      label: "COVER 04 / 04 · Luna Rubra",
+      title: "Luna Rubra · Crimson Moon"
     }
   ];
 
@@ -840,11 +840,11 @@
 
   // Real embedded album covers extracted directly from assets/bgm*.mp4
   const tracks = [
-    { type: "audio", audioIdx: 0, cover: "assets/cover-bgm-1.jpg", num: "BGM · 01", title: "暮色潮汐 · Tide at Twilight", short: "暮色潮汐", mood: "80 BPM · Sunset City Pop · ✦ Gemini" },
-    { type: "audio", audioIdx: 1, cover: "assets/cover-bgm-2.jpg", num: "BGM · 02", title: "午夜星际 · Midnight Horizon", short: "午夜星际", mood: "80 BPM · J-Dream Pop · ✦ Gemini" },
-    { type: "audio", audioIdx: 2, cover: "assets/cover-bgm-3.jpg", num: "BGM · 03", title: "云端晴空 · Ticket to August", short: "云端晴空", mood: "120 BPM · Summer Pop · ✦ Gemini" },
-    { type: "audio", audioIdx: 3, cover: "assets/cover-bgm-4.jpg", num: "BGM · 04", title: "星光微醺 · Orion at the Window", short: "星光微醺", mood: "120 BPM · Artcore Dream · ✦ Gemini" },
-    { type: "synth", cover: "assets/cover-bgm-2.jpg", num: "SYNTH · 01", title: "霓虹湾的晚风 (1984)", short: "合成电台", mood: "Rhodes EP · 92 BPM · Live Synth", bpm: 92, chords: [[261.63, 329.63, 392, 493.88], [246.94, 311.13, 369.99, 440], [220, 261.63, 329.63, 392], [196, 246.94, 293.66, 349.23]], arp: [523.25, 659.25, 783.99, 987.77, 880, 783.99, 659.25, 587.33] }
+    { type: "audio", audioIdx: 0, cover: "assets/cover-bgm-1.jpg", num: "BGM · 01", title: "Vespera · Tide at Twilight", short: "Vespera", mood: "80 BPM · Sunset City Pop · ✦ Gemini" },
+    { type: "audio", audioIdx: 1, cover: "assets/cover-bgm-2.jpg", num: "BGM · 02", title: "Nocturnum · Midnight Horizon", short: "Nocturnum", mood: "80 BPM · J-Dream Pop · ✦ Gemini" },
+    { type: "audio", audioIdx: 2, cover: "assets/cover-bgm-3.jpg", num: "BGM · 03", title: "Aestas · Ticket to August", short: "Aestas", mood: "120 BPM · Summer Pop · ✦ Gemini" },
+    { type: "audio", audioIdx: 3, cover: "assets/cover-bgm-4.jpg", num: "BGM · 04", title: "Sidus · Orion at the Window", short: "Sidus", mood: "120 BPM · Artcore Dream · ✦ Gemini" },
+    { type: "synth", cover: "assets/cover-bgm-2.jpg", num: "SYNTH · 01", title: "Resonantia · Live Synth", short: "Resonantia", mood: "Rhodes EP · 92 BPM · Live Synth", bpm: 92, chords: [[261.63, 329.63, 392, 493.88], [246.94, 311.13, 369.99, 440], [220, 261.63, 329.63, 392], [196, 246.94, 293.66, 349.23]], arp: [523.25, 659.25, 783.99, 987.77, 880, 783.99, 659.25, 587.33] }
   ];
 
   let currentTrack = 0, isPlaying = false, isBeatOn = true, isRainOn = false, isSingleLoop = false;
@@ -1331,18 +1331,18 @@
      8. Tactile 3D MEMORY SLOT Machine
      ======================================================================== */
   const secretPrizes = {
-    "001": { rarity: "SSR · ARCHIVE", title: "Wloeve 自设档案", desc: "角色：Wloeve（自设） · 设计与原画：大小姐。" },
-    "886": { rarity: "SSR · SIGNAL", title: "FM 88.6 秘密频道", desc: "调准了 Wloeve 电波站的隐藏频率，右下角悬浮播放器随时待命。" },
-    "520": { rarity: "SSR · GEMINI ✦", title: "秘密星光函", desc: "「被你用 520 召唤出来啦 ✦ 本站网页设计与 4 首背景音乐均由 Gemini 为 Wloeve 制作。」" },
-    "404": { rarity: "SP · SKETCH", title: "深夜草稿箱", desc: "凌晨三点灵感迸发的秘密角落，祝你下一份灵感一笔成形！" }
+    "001": { rarity: "SSR · CODEX", title: "Codex Wloeve", desc: "角色：Wloeve（自设） · 设计与原画：大小姐。" },
+    "886": { rarity: "SSR · SIGNAL", title: "Frequentia 88.6", desc: "已调准 Nocturna 隐藏频率，右下角悬浮播放器随时待命。" },
+    "520": { rarity: "SSR · GEMINI ✦", title: "Epistula Lucis", desc: "「被你用 520 召唤出来啦 ✦ 本站网页设计与 4 首背景音乐均由 Gemini 为 Wloeve 制作。」" },
+    "404": { rarity: "SP · SKETCH", title: "Scriptorium", desc: "凌晨三点灵感迸发的秘密角落，祝你下一份灵感一笔成形！" }
   };
 
   const randomPrizes = [
-    { code: "150", rarity: "SP", title: "午后胶片票根", desc: "一张夹在画册里的旧票根，标记着晴天与晚风的频率。" },
-    { code: "248", rarity: "SR", title: "海风明信片", desc: "一张来自海岸的明信片：愿你永远保有抬头看云的心情。" },
-    { code: "712", rarity: "SR", title: "红胶唱片签", desc: "唱针落进纹路的瞬间，房间自动切换温柔午夜滤镜。" },
-    { code: "608", rarity: "R", title: "桃子汽水气泡", desc: "新的奇思妙想与好运正在同步冒泡中！" },
-    { code: "999", rarity: "SSR", title: "Wloeve × 大小姐 × Gemini", desc: "最高号段隐藏掉落 ✦ 祝你今天闪闪发光！" }
+    { code: "150", rarity: "SP", title: "Tessera", desc: "一枚夹在画册里的旧票根，标记着晴天与晚风的频率。" },
+    { code: "248", rarity: "SR", title: "Charta Marina", desc: "一张来自海岸的明信片：愿你永远保有抬头看云的心情。" },
+    { code: "712", rarity: "SR", title: "Sigillum", desc: "唱针落进纹路的瞬间，房间自动切换温柔午夜滤镜。" },
+    { code: "608", rarity: "R", title: "Nectar", desc: "新的奇思妙想与好运正在同步冒泡中！" },
+    { code: "999", rarity: "SSR", title: "Constellatio", desc: "Wloeve × 大小姐 × Gemini · 最高号段隐藏掉落 ✦" }
   ];
 
   let slotHistory = Number(localStorage.getItem("wloeve_slot_hist_v13") || localStorage.getItem("wloeve_slot_hist_v12") || "0");
@@ -1499,15 +1499,15 @@
       return "主页站长：Wloeve；自设设计与四幅原画：大小姐；网页设计与 4 首背景音乐：Gemini ✦";
     }
     if (s.includes("彩蛋") || s.includes("藏") || s.includes("元素")) {
-      return "页面里悄悄藏了 4 处星光彩蛋：1）点击和场景粒子里的微弱四芒星 ✦；2）MEMORY SLOT 右侧的小星铆钉；3）悬浮歌单右下角的小贴纸；4）结尾探头的我 ✦";
+      return "页面里悄悄藏了 4 处彩蛋：1）点击和场景粒子里的微弱四芒星 ✦；2）Sortes 右侧的小星铆钉；3）悬浮歌单右下角的小贴纸；4）结尾探头的我 ✦";
     }
-    if (s.includes("密令") || s.includes("老虎机") || s.includes("cheat")) {
-      return "MEMORY SLOT 密令：001、886、404、520 ♪";
+    if (s.includes("密令") || s.includes("老虎机") || s.includes("sortes") || s.includes("cheat")) {
+      return "Sortes 密令：001、886、404、520 ♪";
     }
     if (s.includes("歌") || s.includes("bgm") || s.includes("音乐")) {
-      return "悬浮播放器内置 4 首原创 BGM（带原始专辑封面）：《暮色潮汐》《午夜星际》《云端晴空》《星光微醺》♪";
+      return "Nocturna 悬浮播放器内置 4 首原创 BGM（带原始专辑封面）：《Vespera》《Nocturnum》《Aestas》《Sidus》♪";
     }
-    return "收到电波啦 ✦ 试试左上角 SWITCH COVER 切换四幅不同光影与场景的封面吧～";
+    return "收到信号啦 ✦ 试试左上角 SWITCH COVER 打开 Flabellum，切换四幅不同光影与场景的封面吧～";
   };
 
   const sendChat = (text) => {

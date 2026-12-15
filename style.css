@@ -1475,7 +1475,7 @@ body.hero-ready .hero-title-over .hero-logo-w {
 .plaza-card:hover .plaza-num { transform: translateY(-4px) rotate(2deg); }
 .plaza-eyebrow { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.18em; color: var(--rose); margin-bottom: 18px; }
 .plaza-rule { width: 34px; height: 1.5px; background: var(--ink-dark); }
-.plaza-title { display: flex; flex-direction: column; font-family: "Noto Serif SC", serif; font-size: 52px; font-weight: 900; line-height: 1.06; margin-bottom: 20px; }
+.plaza-title { display: flex; flex-direction: column; font-family: var(--font-serif); font-size: clamp(42px, 4.4vw, 52px); font-weight: 700; line-height: 1.02; letter-spacing: -0.01em; margin-bottom: 20px; }
 .plaza-title-ink { color: var(--ink-dark); }
 .plaza-title-rose { color: var(--rose); font-style: italic; padding-left: 22px; }
 .plaza-desc { font-size: 14px; line-height: 1.75; color: var(--ink-2); margin-bottom: 26px; }
@@ -1716,7 +1716,7 @@ body.hero-ready .hero-title-over .hero-logo-w {
 .bento-head-bottom p { font-size: 12.5px; }
 .bento-tag { display: inline-block; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.16em; opacity: 0.86; margin-bottom: 4px; }
 .dark-tag { color: var(--rose); opacity: 1; }
-.bento-glass-head h3 { font-family: "Noto Serif SC", serif; font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+.bento-glass-head h3 { font-family: var(--font-serif); font-size: 27px; font-weight: 700; letter-spacing: 0.01em; line-height: 1.12; margin-bottom: 4px; }
 .bento-glass-head p { font-size: 13px; line-height: 1.55; color: rgba(255, 255, 255, 0.9); }
 
 .bento-bottom-row { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
@@ -1786,7 +1786,7 @@ body.hero-ready .hero-title-over .hero-logo-w {
 .nd-star { position: absolute; right: 6px; top: 6px; font-size: 11px; color: rgba(168, 152, 255, 0.72); }
 .bento-outline-badge { position: relative; z-index: 2; align-self: flex-start; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.42); color: #fff; font-family: var(--font-mono); font-size: 11px; }
 .bento-night-foot { position: relative; z-index: 2; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: #fff; }
-.bento-night-foot h4 { font-family: "Noto Serif SC", serif; font-size: 20px; margin-bottom: 3px; }
+.bento-night-foot h4 { font-family: var(--font-serif); font-size: 24px; font-weight: 700; line-height: 1.12; margin-bottom: 3px; }
 .bento-night-foot p { font-size: 12px; opacity: 0.82; }
 
 /* ==========================================================================
@@ -1829,7 +1829,7 @@ body.hero-ready .hero-title-over .hero-logo-w {
 .live-panel-card { width: 100%; padding: 34px 36px; border-radius: 26px; background: linear-gradient(155deg, #ffffff 0%, #fff6f9 100%); border: 1px solid rgba(224, 108, 136, 0.16); box-shadow: 0 24px 60px rgba(130, 74, 102, 0.1); transition: transform 0.38s var(--ease-expo), box-shadow 0.38s ease; }
 .live-panel-card:hover { transform: translateY(-3px); box-shadow: 0 30px 68px rgba(130, 74, 102, 0.14); }
 .live-panel-num { display: block; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.16em; color: var(--rose); margin-bottom: 10px; }
-.live-panel-title { font-family: "Noto Serif SC", serif; font-size: 28px; font-weight: 800; color: var(--ink-dark); }
+.live-panel-title { font-family: var(--font-serif); font-size: 32px; font-weight: 700; line-height: 1.1; color: var(--ink-dark); }
 .live-panel-italic { font-family: var(--font-serif); font-style: italic; font-size: 24px; color: var(--rose); margin-bottom: 18px; }
 .live-stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; }
 .live-stat { padding: 11px 13px; border-radius: 12px; background: rgba(253, 241, 244, 0.72); border: 1px solid rgba(224, 108, 136, 0.14); display: flex; flex-direction: column; justify-content: center; gap: 3px; min-height: 58px; }
@@ -1944,7 +1944,7 @@ body.hero-ready .hero-title-over .hero-logo-w {
 .colophon-chibi-peeker img { width: 78px; height: auto; filter: drop-shadow(0 8px 16px rgba(72, 48, 112, 0.22)); }
 
 .colophon-head { margin-bottom: 22px; }
-.colophon-head h3 { font-family: "Noto Serif SC", serif; font-size: clamp(22px, 2.4vw, 26px); color: var(--ink-dark); }
+.colophon-head h3 { font-family: var(--font-serif); font-size: clamp(26px, 2.8vw, 32px); font-weight: 700; color: var(--ink-dark); }
 .colophon-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 16px; }
 
 .colophon-item {
@@ -2523,7 +2523,7 @@ body.hero-ready .hero-title-over .hero-logo-w {
   color: var(--ink);
 }
 .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid rgba(38, 24, 34, 0.08); }
-.modal-head h3 { font-family: "Noto Serif SC", serif; font-size: 22px; font-weight: 800; color: var(--ink-dark); }
+.modal-head h3 { font-family: var(--font-serif); font-size: 26px; font-weight: 700; line-height: 1.15; color: var(--ink-dark); }
 
 /* ==========================================================================
    REDESIGNED 「扇面画屏」 Artisan Folding-Fan Cover Switcher
@@ -2901,7 +2901,7 @@ body.hero-ready .hero-title-over .hero-logo-w {
 
 .deck-readout { flex: 1; min-width: 0; }
 .track-cat { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; color: var(--rose-soft); }
-.deck-readout h4 { font-family: "Noto Serif SC", serif; font-size: 18px; margin: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.deck-readout h4 { font-family: var(--font-serif); font-size: 21px; font-weight: 700; margin: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .deck-readout p { font-family: var(--font-mono); font-size: 10.5px; opacity: 0.65; }
 .viz-box { margin-top: 8px; height: 42px; border-radius: 10px; background: rgba(255, 255, 255, 0.05); padding: 4px 6px; }
 #visualizer-canvas { width: 100%; height: 100%; }
@@ -2933,7 +2933,7 @@ body.hero-ready .hero-title-over .hero-logo-w {
 .sprite-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
 .sprite-id { display: flex; align-items: center; gap: 12px; }
 .sprite-avatar { width: 52px; height: 52px; object-fit: contain; border-radius: 16px; background: rgba(255, 255, 255, 0.82); padding: 3px; border: 1px solid rgba(142, 125, 255, 0.25); }
-.sprite-id h3 { font-family: "Noto Serif SC", serif; font-size: 20px; }
+.sprite-id h3 { font-family: var(--font-serif); font-size: 23px; font-weight: 700; }
 .gemini-credit-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
 .gemini-credit-strip div { padding: 9px 11px; border-radius: 12px; background: rgba(255, 255, 255, 0.8); border: 1px solid rgba(142, 125, 255, 0.16); display: flex; flex-direction: column; gap: 2px; }
 .gemini-credit-strip span { font-size: 10px; color: var(--ink-3); }
@@ -2986,7 +2986,7 @@ body.hero-ready .hero-title-over .hero-logo-w {
 .p-btn.active { background: var(--blush-deep); border-color: var(--rose); color: var(--crimson); }
 
 .notebook-sheet { position: relative; z-index: 2; width: min(480px, 92vw); padding: 32px 34px 28px 46px; border-radius: 20px; background-color: #fffcf5; background-image: linear-gradient(90deg, transparent 28px, rgba(224, 108, 136, 0.35) 28px, rgba(224, 108, 136, 0.35) 30px, transparent 30px), repeating-linear-gradient(180deg, transparent 0, transparent 31px, rgba(160, 140, 150, 0.16) 31px, rgba(160, 140, 150, 0.16) 32px); box-shadow: 0 30px 70px rgba(20, 10, 26, 0.34); color: var(--ink); }
-.notebook-head h3 { font-family: "Noto Serif SC", serif; font-size: 26px; margin: 4px 0 16px; }
+.notebook-head h3 { font-family: var(--font-serif); font-size: 29px; font-weight: 700; margin: 4px 0 16px; }
 .notebook-lines { font-size: 13.5px; line-height: 2; color: var(--ink-2); display: flex; flex-direction: column; gap: 8px; margin-bottom: 22px; }
 .notebook-lines ul { padding-left: 18px; }
 .notebook-lines code { font-family: var(--font-mono); font-size: 12px; padding: 1px 6px; border-radius: 5px; background: rgba(224, 108, 136, 0.14); color: var(--crimson); }
@@ -2997,7 +2997,7 @@ body.hero-ready .hero-title-over .hero-logo-w {
 .prize-top { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 14px; }
 .prize-code { font-family: var(--font-mono); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; color: var(--ink-2); }
 .prize-rarity { padding: 3px 10px; border-radius: 999px; background: var(--ink-dark); color: var(--butter); font-family: var(--font-mono); font-size: 11px; font-weight: 700; }
-.prize-sheet h3 { font-family: "Noto Serif SC", serif; font-size: 24px; margin-bottom: 10px; color: var(--ink-dark); }
+.prize-sheet h3 { font-family: var(--font-serif); font-size: 28px; font-weight: 700; margin-bottom: 10px; color: var(--ink-dark); }
 .prize-sheet p { font-size: 14px; line-height: 1.75; color: var(--ink-2); margin-bottom: 24px; }
 .prize-actions { display: flex; gap: 10px; justify-content: center; }
 .prize-btn-primary, .prize-btn-ghost { padding: 10px 20px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
