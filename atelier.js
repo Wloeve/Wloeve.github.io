@@ -10,19 +10,12 @@ function initAtelier({ tracks, syncAudioUI, updateScrollEffects, fitBrandWordmar
   };
 
   // The postcard and the record shelf share the same coast, at different hours.
-  const cards = [
-    ["scene-dawn.jpg", "晴空站台", "晨光里的海边车站"],
-    ["scene-twilight.jpg", "日落长桥", "晚霞中的海上长桥"],
-    ["scene-midnight.jpg", "午夜公路", "雨后月光下的海岸线"]
-  ];
+  const cards = document.querySelectorAll(".post-scene");
   let card = 0;
   function turnCard(step) {
     card = (card + step + cards.length) % cards.length;
-    const [image, name, description] = cards[card];
-    $("post-scene").src = "assets/" + image;
-    $("post-scene").alt = description;
-    $("post-name").textContent = number(card + 1) + " / 03　" + name;
-    enter($("post-scene"));
+    cards.forEach((scene, i) => scene.setAttribute("aria-hidden", String(i !== card)));
+    $("post-name").textContent = number(card + 1) + " / " + number(cards.length) + "　" + cards[card].dataset.title;
   }
   $("post-prev").onclick = () => turnCard(-1);
   $("post-next").onclick = () => turnCard(1);
@@ -92,7 +85,7 @@ function initAtelier({ tracks, syncAudioUI, updateScrollEffects, fitBrandWordmar
     const wasReading = !$("reader").hidden;
     // Finish pending transitions before their targets leave the rendered tree.
     if (Boolean(note) !== wasReading) {
-      const outgoing = wasReading ? [$("reader").querySelector("article")] : [$("post-scene"), $("sleeve-art")];
+      const outgoing = wasReading ? [$("reader").querySelector("article")] : [$("sleeve-art")];
       outgoing.forEach(element => element.getAnimations?.().forEach(animation => animation.finish()));
     }
     $("home").hidden = !!note;

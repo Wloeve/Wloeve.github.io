@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700;900&family=Noto+Serif+SC:wght@500;600;700;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=19" />
-  <link rel="stylesheet" href="atelier.css?v=2" />
+  <link rel="stylesheet" href="atelier.css?v=3" />
   <script>
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
     window.scrollTo(0, 0);
@@ -209,8 +209,8 @@
     <div class="folio-inner">
       <div class="intro-text reveal">
         <div lang="en">
-          <div class="folio-label"><img src="assets/art-avatar.png" width="40" height="40" alt=""> Wloeve · Student &amp; Tinkerer</div>
-          <h2 id="intro-title">Hi, I'm <em>Wloeve.</em></h2>
+          <div class="folio-label"><img src="assets/logo-w.png" width="54" height="45" alt=""> Wloeve · Student &amp; Tinkerer</div>
+          <h2 id="intro-title">this is <em>wloeve</em></h2>
           <p>Tinkering with low-level code, embedded systems, and local AI.</p>
           <p>When not debugging, probably lost in City Pop, sci-fi, or a cup of flat white.</p>
           <dl class="intro-interests">
@@ -227,7 +227,18 @@
       <div class="post-stack reveal">
         <figure class="postcard">
           <div class="post-image">
-            <img id="post-scene" src="assets/scene-dawn.jpg" alt="晨光里的海边车站" loading="lazy">
+            <div class="post-scene dawn" data-title="晴空站台" role="img" aria-label="穿水手服的 Wloeve 站在晨光里的海边车站">
+              <img src="assets/scene-dawn.jpg" alt="" loading="lazy">
+              <img class="post-oc" src="assets/art-sailor-fg.png?v=4" alt="" loading="lazy">
+            </div>
+            <div class="post-scene twilight" data-title="日落长桥" role="img" aria-hidden="true" aria-label="围着围巾的 Wloeve 在晚霞中的海上长桥旁回望">
+              <img src="assets/scene-twilight.jpg" alt="" loading="lazy">
+              <img class="post-oc" src="assets/art-scarf-fg.png?v=6" alt="" loading="lazy">
+            </div>
+            <div class="post-scene midnight" data-title="午夜公路" role="img" aria-hidden="true" aria-label="戴着红丝带的 Wloeve 和月光下的海岸公路">
+              <img src="assets/scene-midnight.jpg" alt="" loading="lazy">
+              <img class="post-oc" src="assets/art-moon-fg.png?v=4" alt="" loading="lazy">
+            </div>
             <svg class="postmark" viewBox="0 0 110 110" aria-hidden="true">
               <defs><path id="post-ring" d="M55 55m-40 0a40 40 0 1 1 80 0a40 40 0 1 1 -80 0"/></defs>
               <circle cx="55" cy="55" r="52"/><circle cx="55" cy="55" r="33"/>
@@ -1276,7 +1287,7 @@
 
   <script src="vendor/motion-mini.js"></script>
   <script src="journal.js?v=1"></script>
-  <script src="atelier.js?v=1"></script>
+  <script src="atelier.js?v=2"></script>
   <script src="app.js?v=20"></script>
 </body>
 </html>
