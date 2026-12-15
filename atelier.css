@@ -27,9 +27,29 @@
 .intro { overflow: hidden; background: linear-gradient(162deg,var(--cream) 36%,#f7efe7); }
 .intro .folio-inner { display: grid; grid-template-columns: 1fr 1.2fr; gap: 8%; align-items: center; }
 .intro .folio-label img { border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 8px #53211b20; }
-.intro h2 { font: 700 clamp(66px,7.6vw,108px)/.92 var(--font-display); margin: 28px 0; letter-spacing: -.075em; }
+.intro-text { container-type: inline-size; }
+.intro .folio-label { letter-spacing: .035em; }
+.intro h2 { font: 700 clamp(42px,15cqw,76px)/1 var(--font-display); margin: 26px 0 20px; letter-spacing: -.065em; }
 .intro h2 em { font: italic 600 1.14em/.93 var(--font-serif); color: var(--berry); letter-spacing: -.055em; }
-.intro p + p { margin-top: .65em; }
+.intro p { font-size: 17px; line-height: 1.6; text-wrap: pretty; }
+.intro p + p { margin-top: .5em; }
+.intro-interests {
+  display: grid; grid-template-columns: max-content 1fr; gap: 10px 14px; align-items: baseline;
+  margin-top: 24px; padding-top: 20px; border-top: var(--rule); font-size: 15px; line-height: 1.5;
+}
+.intro-interests dt { color: var(--berry); font: 600 13px var(--font-mono); }
+.intro-interests dd { display: flex; gap: 14px; }
+.intro-interests dd::before { content: "—"; color: var(--ink-3); }
+@container (max-width: 390px) {
+  .intro-interests { font-size: 14px; column-gap: 8px; }
+  .intro-interests dt { font-size: 12px; }
+  .intro-interests dd { gap: 8px; }
+}
+@container (max-width: 305px) {
+  .intro-interests { grid-template-columns: 1fr; gap: 4px; }
+  .intro-interests dd { margin-bottom: 6px; }
+  .intro-interests dd::before { display: none; }
+}
 .folio-links { display: flex; gap: 28px; align-items: center; margin-top: 32px; }
 .post-stack { padding: 20px; position: relative; }
 .post-stack::before, .postcard {
@@ -132,7 +152,7 @@
   .intro .folio-inner, .journal-layout { grid-template-columns: 1fr; gap: 46px; }
   .folio-inner { max-width: 520px; }
   .folio p { font-size: 15px; }
-  .intro h2 { font-size: clamp(64px,16vw,84px); margin: 20px 0; }
+  .intro h2 { margin: 20px 0; }
   .post-stack { padding: 10px; }
   .postcard figcaption { font-size: 11px; padding: 3px; }
   .folio-heading { margin-bottom: 30px; }
