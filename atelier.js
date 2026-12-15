@@ -172,16 +172,22 @@ function initAtelier({ tracks, syncAudioUI, updateScrollEffects, fitBrandWordmar
     if (note) {
       read(note);
       dockFloatingPlayerNow();
-      window.scrollTo({ top: restore ?? 0, behavior: "instant" });
+      window.scrollTo(0, restore ?? 0);
     } else {
       document.title = siteTitle;
       if (wasReading) fitBrandWordmark();
       const target = [...$("home").children].find(section => section.id === path) || $("hero");
-      if (restore !== null) window.scrollTo({ top: restore, behavior: "instant" });
-      else target.scrollIntoView({ behavior: smooth && !wasReading && !reduced.matches ? "smooth" : "instant" });
+      if (restore !== null) window.scrollTo(0, restore);
+      else if (smooth && !wasReading && !reduced.matches) {
+        try { target.scrollIntoView({ behavior: "smooth" }); } catch { target.scrollIntoView(); }
+      } else if (target === $("hero")) {
+        window.scrollTo(0, 0);
+      } else {
+        target.scrollIntoView();
+      }
       if (wasReading || smooth) {
         target.tabIndex = -1;
-        target.focus({ preventScroll: true });
+        try { target.focus({ preventScroll: true }); } catch { target.focus(); }
       }
     }
     updateScrollEffects();
@@ -192,8 +198,12 @@ function initAtelier({ tracks, syncAudioUI, updateScrollEffects, fitBrandWordmar
     if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if (link.hash !== location.hash) {
-      history.replaceState({ y: scrollY }, "", location.href);
-      history.pushState(null, "", link.hash);
+      try {
+        history.replaceState({ y: scrollY }, "", location.href);
+        history.pushState(null, "", link.hash);
+      } catch {
+        location.hash = link.hash;
+      }
     }
     closeOverlays();
     route({ smooth: true });

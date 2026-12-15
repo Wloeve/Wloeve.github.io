@@ -8,6 +8,9 @@
       ? "00:00"
       : `${pad(Math.floor(s / 60))}:${pad(Math.floor(s % 60))}`;
 
+  const storageGet = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
+  const storageSet = (key, val) => { try { localStorage.setItem(key, val); } catch {} };
+
   // Dynamically fit SVG viewBox tightly to Fredoka "LOEVE" ink bounds for sub-pixel W alignment & exact right-edge flush
   const fitBrandWordmark = () => {
     document.querySelectorAll(".hero-logo-rest").forEach((svg) => {
@@ -28,8 +31,9 @@
     });
   };
   fitBrandWordmark();
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(fitBrandWordmark);
+  if (document.fonts) {
+    if (document.fonts.ready) document.fonts.ready.then(fitBrandWordmark);
+    if (document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", fitBrandWordmark);
   }
 
   // Choreographed first-load Hero reveal
@@ -83,8 +87,8 @@
   updateClocks();
   setInterval(updateClocks, 1000);
 
-  const visits = Number(localStorage.getItem("wloeve_visits_v13") || localStorage.getItem("wloeve_visits_v12") || "0") + 1;
-  localStorage.setItem("wloeve_visits_v13", String(visits));
+  const visits = Number(storageGet("wloeve_visits_v13") || storageGet("wloeve_visits_v12") || "0") + 1;
+  storageSet("wloeve_visits_v13", String(visits));
   if ($("pulse-visits")) $("pulse-visits").textContent = `#${String(visits).padStart(3, "0")}`;
 
   const loadTrackCovers = () => {
@@ -587,7 +591,7 @@
       }
     });
 
-  let activeCoverIdx = Number(localStorage.getItem("wloeve_cover_v13") || "0");
+  let activeCoverIdx = Number(storageGet("wloeve_cover_v13") || "0");
   if (!heroCovers[activeCoverIdx]) activeCoverIdx = 0;
   let previewCoverIdx = activeCoverIdx;
 
@@ -623,7 +627,7 @@
   let coverSwapToken = 0;
   const applyHeroCover = (idx, animate = true) => {
     activeCoverIdx = idx;
-    localStorage.setItem("wloeve_cover_v13", String(idx));
+    storageSet("wloeve_cover_v13", String(idx));
     const c = heroCovers[idx];
     const bgImg = $("hero-bg-img");
     const rig = $("hero-char-rig");
@@ -1322,7 +1326,11 @@
       const g = vizCtx.createLinearGradient(0, ch - h, 0, ch);
       g.addColorStop(0, "#f4ff7a"); g.addColorStop(1, "#f26c88");
       vizCtx.fillStyle = g;
-      vizCtx.beginPath(); vizCtx.roundRect(i * (bw + gap), ch - h, bw, h, 2); vizCtx.fill();
+      if (vizCtx.roundRect) {
+        vizCtx.beginPath(); vizCtx.roundRect(i * (bw + gap), ch - h, bw, h, 2); vizCtx.fill();
+      } else {
+        vizCtx.fillRect(i * (bw + gap), ch - h, bw, h);
+      }
     }
     vizFrame = requestAnimationFrame(drawViz);
   };
@@ -1345,7 +1353,7 @@
     { code: "999", rarity: "SSR", title: "Constellatio", desc: "Wloeve × 大小姐 × Gemini · 最高号段隐藏掉落 ✦" }
   ];
 
-  let slotHistory = Number(localStorage.getItem("wloeve_slot_hist_v13") || localStorage.getItem("wloeve_slot_hist_v12") || "0");
+  let slotHistory = Number(storageGet("wloeve_slot_hist_v13") || storageGet("wloeve_slot_hist_v12") || "0");
   $("slot-history").textContent = String(slotHistory);
   let slotSpinning = false;
 
@@ -1394,7 +1402,7 @@
         lockReel(rO, targetCode[2]);
         clearInterval(iv);
         slotHistory++;
-        localStorage.setItem("wloeve_slot_hist_v13", String(slotHistory));
+        storageSet("wloeve_slot_hist_v13", String(slotHistory));
         $("slot-history").textContent = String(slotHistory);
         playTone(783.99, 0.55, "bell");
         setTimeout(() => {
@@ -1528,7 +1536,7 @@
   document.querySelectorAll(".q-chip").forEach((c) => c.addEventListener("click", () => sendChat(c.dataset.q)));
 
   const defaultWishes = ["希望下次画画手感拉满", "今晚的电台好温柔", "一直听 City Pop 到天亮"];
-  let wishes = JSON.parse(localStorage.getItem("wloeve_wishes_v13") || localStorage.getItem("wloeve_wishes_v12") || "null") || [...defaultWishes];
+  let wishes = JSON.parse(storageGet("wloeve_wishes_v13") || storageGet("wloeve_wishes_v12") || "null") || [...defaultWishes];
   const renderWishes = () => {
     const box = $("wish-log");
     box.innerHTML = "";
@@ -1548,7 +1556,7 @@
     if (!v) return;
     wishes.unshift(v);
     if (wishes.length > 30) wishes = wishes.slice(0, 30);
-    localStorage.setItem("wloeve_wishes_v13", JSON.stringify(wishes));
+    storageSet("wloeve_wishes_v13", JSON.stringify(wishes));
     $("wish-input").value = "";
     renderWishes();
     playTone(783.99, 0.45, "bell");
@@ -1591,12 +1599,16 @@
     }
   });
 
-  initAtelier({
-    tracks, syncAudioUI, updateScrollEffects, fitBrandWordmark, dockFloatingPlayerNow,
-    closeOverlays() {
-      document.querySelectorAll(".overlay-modal.open").forEach(m => closeModal(m.id));
-      toggleDrawer(false);
-      setFpExpanded(false);
-    }
-  });
+  try {
+    initAtelier({
+      tracks, syncAudioUI, updateScrollEffects, fitBrandWordmark, dockFloatingPlayerNow,
+      closeOverlays() {
+        document.querySelectorAll(".overlay-modal.open").forEach(m => closeModal(m.id));
+        toggleDrawer(false);
+        setFpExpanded(false);
+      }
+    });
+  } catch (err) {
+    console.warn("Atelier init fallback:", err);
+  }
 })();
