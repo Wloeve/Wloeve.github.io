@@ -6,7 +6,7 @@
   <title>WLOEVE // Personal Atelier</title>
   <meta name="description" content="Wloeve's Personal Atelier — Epistulae, Laboratorium, Pinacotheca（画师：大小姐）与 Nocturna 电台。" />
   <link rel="icon" type="image/png" href="assets/logo-w.png" />
-  <link rel="stylesheet" href="style.css?v=22" />
+  <link rel="stylesheet" href="style.css?v=23" />
   <link rel="stylesheet" href="atelier.css?v=6" />
   <script>
     try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
@@ -86,7 +86,7 @@
         <a href="#/work" class="drawer-link">02 · 精选项目</a>
         <a href="#/journal" class="drawer-link">03 · Epistulae</a>
         <a href="#/projects" class="drawer-link">04 · Laboratorium</a>
-        <a href="#/archive" class="drawer-link">05 · Codex Imaginum</a>
+        <a href="#/archive" class="drawer-link">05 · Liber Imaginum</a>
         <a href="#/explore" class="drawer-link">06 · 探索</a>
         <a href="#/pulse" class="drawer-link">07 · Pulsus</a>
         <a href="#/slot" class="drawer-link">08 · Sortes</a>
@@ -477,23 +477,28 @@
   <section class="archive-section" id="archive">
     <div class="archive-inner">
       <div class="archive-copy reveal">
-        <span class="eyebrow-rose">PERSONA ARCHIVE</span>
+        <span class="eyebrow-rose">ARCHIVUM · WLOEVE</span>
+        <h2 class="archive-heading">Imago <em>Wloeve</em></h2>
         <p class="archive-lead">
-          这里是 <strong>Wloeve</strong> 的自设原画收录，由画师<strong>「大小姐」</strong>绘制。
+          <strong>Wloeve</strong> 的四幅自设原画收录，由画师<strong>「大小姐」</strong>绘制。
         </p>
 
         <div class="archive-mini-strip" aria-label="原画速览">
           <button type="button" class="mini-art-thumb" data-open-gallery="0" title="Wloeve · 原画 01">
             <img src="assets/art-sailor.jpg" loading="lazy" decoding="async" alt="Wloeve 原画 01" />
+            <span class="mini-art-idx" aria-hidden="true">I</span>
           </button>
           <button type="button" class="mini-art-thumb" data-open-gallery="1" title="Wloeve · 原画 02">
             <img src="assets/art-scarf.jpg" loading="lazy" decoding="async" alt="Wloeve 原画 02" />
+            <span class="mini-art-idx" aria-hidden="true">II</span>
           </button>
           <button type="button" class="mini-art-thumb" data-open-gallery="2" title="Wloeve · 原画 03">
             <img src="assets/art-maid.jpg" loading="lazy" decoding="async" alt="Wloeve 原画 03" />
+            <span class="mini-art-idx" aria-hidden="true">III</span>
           </button>
           <button type="button" class="mini-art-thumb" data-open-gallery="3" title="Wloeve · 原画 04">
             <img src="assets/avatar-800.webp" loading="lazy" decoding="async" alt="Wloeve 原画 04" />
+            <span class="mini-art-idx" aria-hidden="true">IV</span>
           </button>
         </div>
       </div>
@@ -503,19 +508,22 @@
           <span class="plaza-num" aria-hidden="true">01</span>
           <div class="plaza-eyebrow">
             <span class="plaza-rule"></span>
-            <span>CODEX IMAGINUM</span>
+            <span>LIBER IMAGINUM</span>
           </div>
           <h3 class="plaza-title">
-            <span class="plaza-title-ink">Codex</span>
+            <span class="plaza-title-ink">Liber</span>
             <span class="plaza-title-rose">Imaginum</span>
           </h3>
           <p class="plaza-desc">
-            四幅自设原画收录
+            四幅自设原画收录 · 画师「大小姐」
           </p>
-          <button type="button" class="plaza-enter-btn" id="plaza-enter-btn">
-            <span>ENTER</span>
-            <span aria-hidden="true">→</span>
-          </button>
+          <div class="plaza-foot">
+            <span class="plaza-meta">IV PLATES</span>
+            <button type="button" class="plaza-enter-btn" id="plaza-enter-btn">
+              <span>ENTER</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
         </article>
       </div>
     </div>
@@ -1344,7 +1352,7 @@
         <p><strong>01 / 抽取：</strong>拉动右侧拉杆随机抽取彩蛋。</p>
         <p><strong>02 / 密令（CHEAT）：</strong>输入三位数字再拉杆：</p>
         <ul>
-          <li><code>001</code> — Codex Wloeve</li>
+          <li><code>001</code> — Liber Wloeve</li>
           <li><code>886</code> — Frequentia 88.6</li>
           <li><code>404</code> — Scriptorium</li>
           <li><code>520</code> — Epistula Lucis ✦</li>
@@ -1399,6 +1407,6 @@
   <script src="journal.js?v=2"></script>
   <script src="atelier.js?v=6"></script>
   <script src="illustrations.js?v=2" defer></script>
-  <script src="app.js?v=23"></script>
+  <script src="app.js?v=24"></script>
 </body>
 </html>

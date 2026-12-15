@@ -1339,7 +1339,7 @@
      8. Tactile 3D MEMORY SLOT Machine
      ======================================================================== */
   const secretPrizes = {
-    "001": { rarity: "SSR · CODEX", title: "Codex Wloeve", desc: "角色：Wloeve（自设） · 设计与原画：大小姐。" },
+    "001": { rarity: "SSR · LIBER", title: "Liber Wloeve", desc: "角色：Wloeve（自设） · 设计与原画：大小姐。" },
     "886": { rarity: "SSR · SIGNAL", title: "Frequentia 88.6", desc: "已调准 Nocturna 隐藏频率，右下角悬浮播放器随时待命。" },
     "520": { rarity: "SSR · GEMINI ✦", title: "Epistula Lucis", desc: "「被你用 520 召唤出来啦 ✦ 本站网页设计与 4 首背景音乐均由 Gemini 为 Wloeve 制作。」" },
     "404": { rarity: "SP · SKETCH", title: "Scriptorium", desc: "凌晨三点灵感迸发的秘密角落，祝你下一份灵感一笔成形！" }
