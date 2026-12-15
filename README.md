@@ -17,6 +17,7 @@
 在仓库根目录运行 `python3 -m http.server 8765 --bind 127.0.0.1`，访问 [本地主页](http://127.0.0.1:8765/)。取色器需要同源访问插画，直接双击 HTML 文件可能受浏览器限制。发布到 GitHub Pages 时可直接使用仓库中的静态文件。
 
 - `#/about` 展示个人简介与海岸明信片。编辑 `index.html` 中的 `.post-scene` 可调整每张卡片的场景、OC 前景和标题。
+- `#/work` 展示三个精选项目及技术问答。仓库链接、简介和封面插图都在 `index.html` 的 `.work-grid` 中，页面加载时无需请求 GitHub API。
 - `#/journal` 收录留声手记。编辑 `journal.js` 中的 `letters` 即可增改文章。每篇使用唯一且稳定的英文 `slug`，例如 `tide` 对应 `#/journal/tide`。用 `track` 指定第 1 至 4 首配乐，`image` 对应 `assets/` 下的图片，正文按段落写入 `paragraphs`。修改后记得同步首页篇数和脚本版本号。
 - `#/projects` 提供海岸取色器、扇面画屏和迷你电钢。取色器在本地读取像素，只有点击复制按钮才会写入剪贴板。
 
