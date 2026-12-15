@@ -4,17 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WLOEVE // Personal Atelier</title>
-  <meta name="description" content="Wloeve 的个人主页 — 自设原画集（画师：大小姐）、景深封面、午夜红胶电台与迷你工坊。" />
+  <meta name="description" content="Wloeve 的海边工作室，收录留声手记、网页实验、自设原画（画师：大小姐）和午夜红胶电台。" />
   <link rel="icon" type="image/png" href="assets/logo-w.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700;900&family=Noto+Serif+SC:wght@500;600;700;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=19" />
+  <link rel="stylesheet" href="atelier.css?v=1" />
   <script>
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-    if (window.location.hash) {
-      try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch (e) {}
-    }
     window.scrollTo(0, 0);
   </script>
 </head>
@@ -24,7 +22,7 @@
   <!-- ==================== TOP FLOATING NAVIGATION ==================== -->
   <header class="site-nav" id="site-nav">
     <div class="nav-left">
-      <a href="#hero" class="nav-avatar-btn" title="回到顶部 · Wloeve">
+      <a href="#/hero" class="nav-avatar-btn" title="回到顶部 · Wloeve">
         <img src="assets/art-avatar.png" alt="Wloeve" />
       </a>
       <button type="button" class="nav-cover-btn" id="open-fan-btn" title="切换封面">
@@ -45,9 +43,12 @@
     </div>
 
     <nav class="nav-right" aria-label="主导航">
-      <a href="#hero" class="nav-link active" data-section="hero">HOME</a>
-      <a href="#archive" class="nav-link" data-section="archive">画集</a>
-      <a href="#explore" class="nav-link" data-section="explore">探索</a>
+      <a href="#/hero" class="nav-link active" data-section="hero">HOME</a>
+      <a href="#/about" class="nav-link" data-section="about">关于</a>
+      <a href="#/journal" class="nav-link" data-section="journal">手记</a>
+      <a href="#/projects" class="nav-link" data-section="projects">实验室</a>
+      <a href="#/archive" class="nav-link" data-section="archive">画集</a>
+      <a href="#/explore" class="nav-link" data-section="explore">探索</a>
       <button type="button" class="nav-link nav-link-btn" id="nav-audio-open">电台</button>
       <a href="https://github.com/Wloeve" target="_blank" rel="noopener noreferrer" class="nav-link">GITHUB</a>
 
@@ -72,17 +73,21 @@
         <button type="button" class="icon-close-btn" id="mobile-drawer-close" aria-label="关闭菜单">✕</button>
       </div>
       <div class="mobile-drawer-links">
-        <a href="#hero" class="drawer-link">HOME</a>
-        <a href="#archive" class="drawer-link">01 · 自设画集</a>
-        <a href="#explore" class="drawer-link">02 · 音乐与工坊</a>
-        <a href="#pulse" class="drawer-link">03 · 电波脉搏</a>
-        <a href="#slot" class="drawer-link">04 · MEMORY SLOT</a>
+        <a href="#/hero" class="drawer-link">HOME</a>
+        <a href="#/about" class="drawer-link">01 · 关于我</a>
+        <a href="#/journal" class="drawer-link">02 · 留声手记</a>
+        <a href="#/projects" class="drawer-link">03 · 个人实验室</a>
+        <a href="#/archive" class="drawer-link">04 · 自设画集</a>
+        <a href="#/explore" class="drawer-link">05 · 音乐与工坊</a>
+        <a href="#/pulse" class="drawer-link">06 · 电波脉搏</a>
+        <a href="#/slot" class="drawer-link">07 · MEMORY SLOT</a>
         <button type="button" class="drawer-link drawer-action" id="drawer-fan-btn">扇面画屏 · 切换封面</button>
         <button type="button" class="drawer-link drawer-action" id="drawer-audio-btn">♪ 午夜红胶电台</button>
       </div>
     </div>
   </div>
 
+  <main id="home">
   <!-- ==================== SECTION 1: MULTI-PLANE DEPTH & LIGHTING HERO ==================== -->
   <section class="hero-section" id="hero" data-theme="scene1">
     <!-- 底层暗墨大标题：滚动斜切后与顶层主标识无缝叠合 -->
@@ -159,7 +164,7 @@
         <div class="hero-top-left">
           <p class="hero-sub">This is only the beginning — Wloeve's Personal Atelier</p>
           <div class="hero-cta-row">
-            <a href="#immerse" class="explore-pill">
+            <a href="#/about" class="explore-pill">
               <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M21 3 3 10.5l7.5 3L13.5 21 21 3Z"/></svg>
               <span>EXPLORE</span>
             </a>
@@ -196,6 +201,102 @@
             <text class="brand-txt-core" x="10" y="84">LOEVE</text>
           </svg>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="folio intro" aria-labelledby="intro-title">
+    <div class="folio-inner">
+      <div class="intro-text reveal">
+        <div class="folio-label"><img src="assets/art-avatar.png" width="40" height="40" alt=""> ABOUT ME　/　站长来信</div>
+        <h2 id="intro-title">Hello, I’m<br><em>Wloeve.</em></h2>
+        <p>欢迎来我的海边工作室。这里收藏着大小姐画的四幅自设、Gemini 写的四首歌，还有几件在浏览器里就能玩的小作品。</p>
+        <p>第一次来？选一首歌，沿着海岸线慢慢往下逛吧。</p>
+        <div class="folio-links">
+          <a class="ink-link" href="#/journal">读留声手记 <span>↓</span></a>
+          <a class="under-link" href="https://github.com/Wloeve" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
+      </div>
+      <div class="post-stack reveal">
+        <figure class="postcard">
+          <div class="post-image">
+            <img id="post-scene" src="assets/scene-dawn.jpg" alt="晨光里的海边车站" loading="lazy">
+            <svg class="postmark" viewBox="0 0 110 110" aria-hidden="true">
+              <defs><path id="post-ring" d="M55 55m-40 0a40 40 0 1 1 80 0a40 40 0 1 1 -80 0"/></defs>
+              <circle cx="55" cy="55" r="52"/><circle cx="55" cy="55" r="33"/>
+              <text><textPath href="#post-ring" textLength="250">WLOEVE ✦ PERSONAL ATELIER ✦ </textPath></text>
+              <path d="M35 55h40M35 62q5 -4 10 0t10 0t10 0t10 0M40 69q5 -4 10 0t10 0t10 0M43 55a12 12 0 0 1 24 0M55 34v-5M39 41l-4 -4M71 41l4 -4"/>
+            </svg>
+          </div>
+          <figcaption>
+            <span id="post-name" aria-live="polite">01 / 03　晴空站台</span>
+            <div>
+              <button type="button" id="post-prev" aria-label="上一张明信片">←</button>
+              <button type="button" id="post-next" aria-label="下一张明信片">→</button>
+            </div>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="journal" class="folio journal" aria-labelledby="journal-title">
+    <div class="folio-inner">
+      <div class="folio-heading reveal">
+        <div>
+          <div class="folio-label">SOUND JOURNAL　/　FM 88.6</div>
+          <h2 id="journal-title">留声手记</h2>
+        </div>
+        <p>四首歌，四封从海边寄出的信。</p>
+      </div>
+      <div class="journal-layout reveal">
+        <div class="sleeve-stage">
+          <div class="sleeve">
+            <div class="grooves" aria-hidden="true"></div>
+            <img id="sleeve-art" loading="lazy" alt="" src="assets/cover-bgm-1.jpg">
+          </div>
+          <button type="button" class="song-switch" id="featured-track" data-song="0"></button>
+        </div>
+        <ol id="journal-list"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects" class="folio lab" aria-labelledby="lab-title">
+    <div class="folio-inner">
+      <div class="folio-heading reveal">
+        <div>
+          <div class="folio-label">ATELIER LAB　/　WEB EXPERIMENTS</div>
+          <h2 id="lab-title">个人实验室</h2>
+        </div>
+        <a class="under-link" href="https://github.com/Wloeve/Wloeve.github.io" target="_blank" rel="noopener noreferrer">查看本站源码 ↗</a>
+      </div>
+      <div class="lab-bench reveal">
+        <div class="lab-image">
+          <img id="sample-image" loading="lazy" src="assets/gallery-neon-drive.jpg" alt="月下的海岸公路">
+          <span id="pick-marker" aria-hidden="true"></span>
+        </div>
+        <div class="lab-copy">
+          <div class="folio-label">01　/　COLOR PICKER</div>
+          <h3>海岸取色器</h3>
+          <p>点一点画面，采下晚霞、海浪或路灯的颜色。也可以从下面的色带选一枚。</p>
+          <div class="swatches" id="swatches" role="group" aria-label="推荐取色点"></div>
+          <div class="lab-result">
+            <span id="sample-chip"></span>
+            <input id="sample-hex" readonly aria-label="所选颜色的十六进制值">
+            <button type="button" class="under-link" id="copy-hex">复制色值</button>
+          </div>
+          <div class="scene-choices" role="group" aria-label="取色背景">
+            <button type="button" aria-pressed="true">霓虹海岸</button>
+            <button type="button" aria-pressed="false">晴日站台</button>
+            <button type="button" aria-pressed="false">暮色潮汐</button>
+          </div>
+          <span id="copy-status" role="status"></span>
+        </div>
+      </div>
+      <div class="lab-more reveal">
+        <button type="button" data-bento-action="fan"><small>02</small>扇面画屏 <span>SVG · 景深合成</span> ↗</button>
+        <button type="button" data-bento-action="piano"><small>03</small>迷你电钢 <span>Web Audio · 合成器</span> ↗</button>
       </div>
     </div>
   </section>
@@ -587,6 +688,22 @@
       </div>
     </div>
   </section>
+
+  </main>
+  <main id="reader" class="folio" hidden>
+    <article>
+      <a class="under-link" href="#/journal">← 全部手记</a>
+      <div class="folio-label" id="letter-number"></div>
+      <h1 id="letter-title" tabindex="-1"></h1>
+      <button type="button" id="letter-track" class="song-switch" data-song="0"></button>
+      <img id="letter-art" alt="">
+      <div id="letter-text"></div>
+      <nav aria-label="手记翻页">
+        <a class="under-link" href="#/journal">回到目录</a>
+        <a id="next-letter" class="under-link"></a>
+      </nav>
+    </article>
+  </main>
 
   <footer class="site-footer">
     <div class="footer-inner">
@@ -1150,6 +1267,9 @@
   <audio id="bgm-audio-3" preload="metadata"><source src="assets/bgm-pastel.mp4" type="audio/mp4" /></audio>
   <audio id="bgm-audio-4" preload="metadata"><source src="assets/bgm-starlight.mp4" type="audio/mp4" /></audio>
 
-  <script src="app.js?v=19"></script>
+  <script src="vendor/motion-mini.js"></script>
+  <script src="journal.js?v=1"></script>
+  <script src="atelier.js?v=1"></script>
+  <script src="app.js?v=20"></script>
 </body>
 </html>

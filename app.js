@@ -8,41 +8,6 @@
       ? "00:00"
       : `${pad(Math.floor(s / 60))}:${pad(Math.floor(s % 60))}`;
 
-  // Always land cleanly at Hero top on reload (prevent browser scroll restore & stale hash jump)
-  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-  const forceScrollTop = () => {
-    if (window.location.hash) {
-      try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch {}
-    }
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-  };
-  forceScrollTop();
-  window.addEventListener("load", () => {
-    forceScrollTop();
-    setTimeout(forceScrollTop, 60);
-  });
-  window.addEventListener("pageshow", (e) => {
-    if (e.persisted) forceScrollTop();
-  });
-
-  // Smooth in-page anchor scrolling WITHOUT polluting URL hash (so F5 / Cmd+R always reloads at top!)
-  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-    anchor.addEventListener("click", (e) => {
-      const id = anchor.getAttribute("href").slice(1);
-      if (!id) return;
-      if (id === "hero") {
-        e.preventDefault();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        return;
-      }
-      const target = $(id);
-      if (target) {
-        e.preventDefault();
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    });
-  });
-
   // Dynamically fit SVG viewBox tightly to Fredoka "LOEVE" ink bounds for sub-pixel W alignment & exact right-edge flush
   const fitBrandWordmark = () => {
     document.querySelectorAll(".hero-logo-rest").forEach((svg) => {
@@ -167,7 +132,7 @@
   const siteNav = $("site-nav");
   const scrollProgress = $("scroll-progress");
   const navSpyLinks = document.querySelectorAll(".nav-link[data-section]");
-  const spySections = ["hero", "archive", "explore"].map((id) => ({ id, el: $(id) })).filter((s) => s.el);
+  const spySections = Array.from(navSpyLinks, link => link.dataset.section).map((id) => ({ id, el: $(id) })).filter((s) => s.el);
   const floatingPlayer = $("floating-player");
   const heroSection = $("hero");
   const heroFrame = $("hero-frame");
@@ -225,7 +190,9 @@
     }
 
     const heroH = heroSection ? heroSection.offsetHeight : vh;
-    const pastHero = sy > heroH * 0.78;
+    const reading = !$("reader").hidden;
+    const pastHero = reading || sy > heroH * 0.78;
+    if (pastHero && !siteNav.classList.contains("scrolled") && window.innerWidth <= 860) dockFloatingPlayerNow();
     siteNav.classList.toggle("scrolled", pastHero);
     if (floatingPlayer) floatingPlayer.classList.toggle("on-hero", !pastHero);
     scrollDepthY = Math.min(126, sy * 0.25);
@@ -236,8 +203,11 @@
       for (const s of spySections) {
         if (s.el.getBoundingClientRect().top <= vh * 0.42) activeId = s.id;
       }
+      if (reading) activeId = "journal";
       navSpyLinks.forEach((lnk) => lnk.classList.toggle("active", lnk.dataset.section === activeId));
     }
+
+    if (reading) return;
 
     if (heroFrame) {
       const p = Math.max(0, Math.min(1, sy / (heroH * 0.72)));
@@ -298,7 +268,6 @@
   };
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onScroll, { passive: true });
-  updateScrollEffects();
 
   // Staggered scroll reveals for Bento cards, Archive thumbs & Colophon items
   document.querySelectorAll(".bento-card.reveal").forEach((card, i) => {
@@ -501,7 +470,7 @@
 
     const tickParticles = () => {
       const heroH = heroSection ? heroSection.offsetHeight : window.innerHeight;
-      if (!document.hidden && window.scrollY <= heroH * 1.18) {
+      if (!document.hidden && heroH && window.scrollY <= heroH * 1.18) {
         stepLayer(bctx, bgPts, false);
         stepLayer(fctx, fgPts, true);
       }
@@ -847,6 +816,12 @@
     $("play-toggle-btn").textContent = isPlaying ? "⏸ 暂停播放" : "▶ 开始播放";
     $("hero-play-text").textContent = isPlaying ? `播放中 · ${t.short}` : "FM 88.6 收听";
     $("bento-track-badge").textContent = isPlaying ? `♪ 播放中 · ${t.short}` : `♪ ${t.short}`;
+    document.querySelectorAll("[data-song]").forEach(button => {
+      const index = Number(button.dataset.song);
+      const active = isPlaying && currentTrack === index;
+      button.classList.toggle("playing", active);
+      button.textContent = (active ? "Ⅱ　暂停" : "▶　播放") + "《" + tracks[index].short + "》";
+    });
     if ($("pulse-audio")) $("pulse-audio").textContent = isPlaying ? `ON AIR · ${t.short}` : "STANDBY";
   };
 
@@ -1036,7 +1011,12 @@
       const el = audioEls[t.audioIdx];
       if (el) {
         attachMedia(el);
-        el.play().catch(() => { currentTrack = 4; renderTrack(); startPlayer(); });
+        el.play().catch(error => {
+          if (error.name === "AbortError" || !isPlaying || tracks[currentTrack] !== t) return;
+          currentTrack = 4;
+          renderTrack();
+          startPlayer();
+        });
         return;
       }
     }
@@ -1051,6 +1031,19 @@
   };
 
   const togglePlay = () => (isPlaying ? stopPlayer() : startPlayer());
+
+  document.querySelectorAll("[data-song]").forEach(button => {
+    button.addEventListener("click", () => {
+      const index = Number(button.dataset.song);
+      if (currentTrack === index) togglePlay();
+      else {
+        currentTrack = index;
+        renderTrack();
+        startPlayer();
+      }
+      wakeFloatingPlayer(4400);
+    });
+  });
 
   const toggleRain = () => {
     ensureAudio();
@@ -1526,6 +1519,15 @@
       if (e.repeat || e.target.tagName === "INPUT") return;
       const el = keyMap.get(e.key.toLowerCase());
       if (el) triggerKey(el);
+    }
+  });
+
+  initAtelier({
+    tracks, syncAudioUI, updateScrollEffects, fitBrandWordmark, dockFloatingPlayerNow,
+    closeOverlays() {
+      document.querySelectorAll(".overlay-modal.open").forEach(m => closeModal(m.id));
+      toggleDrawer(false);
+      setFpExpanded(false);
     }
   });
 })();
