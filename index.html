@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700;900&family=Noto+Serif+SC:wght@500;600;700;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=19" />
-  <link rel="stylesheet" href="atelier.css?v=4" />
+  <link rel="stylesheet" href="atelier.css?v=5" />
   <script>
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
     window.scrollTo(0, 0);
@@ -212,7 +212,7 @@
       <div class="intro-text reveal">
         <div lang="en">
           <div class="folio-label"><img src="assets/logo-w.png" width="54" height="45" alt=""> Wloeve · Student &amp; Tinkerer</div>
-          <h2 id="intro-title">This Is <em>Wloeve</em></h2>
+          <h2 id="intro-title">This Is <em>Wloeve<svg viewBox="0 0 240 22" aria-hidden="true"><path pathLength="1" d="M4 16Q111 -2 234 8Q183 9 139 18"/></svg></em></h2>
           <p>Tinkering with low-level code, embedded systems, and local AI.</p>
           <p>When not debugging, probably lost in City Pop, sci-fi, or a cup of flat white.</p>
           <dl class="intro-interests">
@@ -283,9 +283,10 @@
                 <rect x="44" y="28" width="252" height="154" rx="13" fill="#211c30" stroke="#fbf7ff" stroke-width="3"/>
                 <circle cx="62" cy="45" r="4" fill="#ff879a"/><circle cx="75" cy="45" r="4" fill="#ffd98d"/><circle cx="88" cy="45" r="4" fill="#8ce8c7"/>
                 <path d="M46 60H294" stroke="#5f5268"/>
-                <path stroke="url(#cli-spectrum)" stroke-width="8" d="M95 81v34h8v8h8v-8h8V97m0 18h8v8h8v-8h8V81m10 24h20m33-8h-20v24h20m6-36h10v36h9m4-24h10v24h9m-9-40v8"/>
+                <path class="cli-logo" stroke="url(#cli-spectrum)" stroke-width="8" d="M95 81v34h8v8h8v-8h8V97m0 18h8v8h8v-8h8V81m10 24h20m33-8h-20v24h20m6-36h10v36h9m4-24h10v24h9m-9-40v8"/>
                 <path d="m64 143 7 6-7 6" stroke="#9cdbc9" stroke-width="2"/>
-                <path d="M80 156h11" stroke="#fff" stroke-width="3"/>
+                <text class="cli-command" x="80" y="154" fill="#e5d6ff" font-size="14" font-family="monospace"></text>
+                <path class="cli-cursor" d="M80 156h11" stroke="#fff" stroke-width="3"/>
               </svg>
             </div>
             <small>PYTHON　/　LOCAL AI</small>
@@ -303,11 +304,17 @@
               <svg viewBox="0 0 340 210" fill="none" stroke-linejoin="round" stroke-linecap="round">
                 <g transform="rotate(-7 170 105)">
                   <path d="M76 165V54q0-10 10-10h56l18 18h90q10 0 10 10v93Z" fill="#d27a53" stroke="#8c432b" stroke-width="2"/>
-                  <rect x="97" y="59" width="142" height="97" rx="5" fill="#ffe7d8" stroke="#935844" stroke-width="2" transform="rotate(12 168 108)"/>
-                  <rect x="96" y="65" width="146" height="98" rx="5" fill="#fffaf0" stroke="#935844" stroke-width="2"/>
+                  <g class="file-back"><rect x="97" y="59" width="142" height="97" rx="5" fill="#ffe7d8" stroke="#935844" stroke-width="2" transform="rotate(12 168 108)"/></g>
+                  <g class="file-front">
+                    <rect x="96" y="65" width="146" height="98" rx="5" fill="#fffaf0" stroke="#935844" stroke-width="2"/>
+                    <path d="M110 78h49m-49 10h80" stroke="#e1aa8a" stroke-width="3"/>
+                  </g>
                   <path d="M83 173q-10 0-11-10L61 92q-1-10 10-10h198q10 0 8 10l-12 71q-2 10-12 10Z" fill="#ffca79" stroke="#8c432b" stroke-width="2"/>
                   <path d="M69 88h199" stroke="#ffe5aa" stroke-width="4"/>
-                  <path d="M138 115h59l-12-12m12 36h-59l12 12" stroke="#884631" stroke-width="6"/>
+                  <g stroke="#884631" stroke-width="6">
+                    <path class="file-out" d="M138 115h59l-12-12"/>
+                    <path class="file-in" d="M197 139h-59l12 12"/>
+                  </g>
                 </g>
                 <path d="M277 36v26m-13-13h26M45 138v16m-8-8h16" stroke="#fffaf5" stroke-width="4"/>
               </svg>
@@ -332,13 +339,14 @@
                 <rect x="53" y="49" width="182" height="112" rx="8" fill="#193c41" stroke="#7aaea5" stroke-width="4"/>
                 <rect x="53" y="49" width="182" height="112" rx="8" fill="url(#scope-grid)"/>
                 <path d="M54 105H234M144 50v110" stroke="#baf3de" stroke-opacity=".5" stroke-dasharray="2 3"/>
-                <path d="M55 105q11-57 22-35t22 35 22 35 22-35 22-35 22 35 22 35 22-35" stroke="#98ffbd" stroke-width="3"/>
+                <path class="scope-fallback" d="M55 105q11-57 22-35t22 35 22 35 22-35 22-35 22 35 22 35 22-35" stroke="#98ffbd" stroke-width="3"/>
                 <g stroke="#376057" stroke-width="2.5">
-                  <circle cx="268" cy="74" r="17" fill="#ffc090"/><path d="m268 74 8-10"/>
+                  <circle cx="268" cy="74" r="17" fill="#ffc090"/><path class="scope-dial" d="m268 74 8-10"/>
                   <circle cx="268" cy="119" r="17" fill="#8ec8bc"/><path d="m268 119-9-8"/>
                   <path d="M252 151h32" stroke-linecap="round"/>
                 </g>
               </svg>
+              <div class="scope-screen"></div>
             </div>
             <small>C++　/　SIGNAL PROCESSING</small>
             <h3>谐波波形生成器 <span aria-hidden="true">↗</span></h3>
@@ -365,7 +373,7 @@
       <div class="journal-layout reveal">
         <div class="sleeve-stage">
           <div class="sleeve">
-            <div class="grooves" aria-hidden="true"></div>
+            <div class="record-sled" aria-hidden="true"><div class="grooves"></div></div>
             <img id="sleeve-art" loading="lazy" alt="" src="assets/cover-bgm-1.jpg">
           </div>
           <button type="button" class="song-switch" id="featured-track" data-song="0"></button>
@@ -1382,7 +1390,8 @@
 
   <script src="vendor/motion-mini.js"></script>
   <script src="journal.js?v=1"></script>
-  <script src="atelier.js?v=2"></script>
+  <script src="atelier.js?v=3"></script>
+  <script src="illustrations.js?v=1" defer></script>
   <script src="app.js?v=20"></script>
 </body>
 </html>

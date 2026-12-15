@@ -24,3 +24,16 @@
 站内导航使用 Hash 路由，切换文章时沿用原播放器。新增样式和交互分别放在 `atelier.css` 和 `atelier.js`。由 GPT 实现本次内容扩展与交互，原画、原站设计及音乐署名见上方。
 
 `vendor/motion-mini.js` 是 Motion 12.43.0 的本地精简包，许可见 `vendor/motion-LICENSE.txt`。站点本身无需安装依赖。如需重建，在独立临时目录安装 `motion@12.43.0` 和 `esbuild@0.28.2`，在 `mini.js` 写入 `export { animate } from "motion/mini";`，执行 `npx esbuild mini.js --bundle --minify --global-name=MotionMini --outfile=motion-mini.js`。
+
+### 动效维护
+
+- Motion Mini 控制邮戳、明信片和抽出唱片的动作。样式和交互见 `atelier.css` 与 `atelier.js`。
+- `illustrations.js` 在作品插图可见时加载 Anime.js 时间轴，控制终端描线、输入光标、文件夹与旋钮。示波器还会加载 Lottie Web 和 `assets/scope.json`。静态 SVG 可独立显示，系统开启「减少动态效果」时不会主动加载这些动画包。
+- 波形关键帧由 Manim 的贝塞尔曲线工具离线生成。要重新生成，在安装 Manim 0.22.1 与 NumPy 的 Python 环境中运行 `python3 _tools/scope.py`。浏览器端不运行 Python。
+
+重建项目插画所用的两个本地模块时，在临时目录安装 `animejs@4.5.0`、`lottie-web@5.13.0` 和 `esbuild@0.28.2`。执行以下命令，将两个输出文件和对应的 MIT 许可一起保存在 `vendor/`。
+
+```sh
+echo 'export {createTimeline} from "animejs";' | npx esbuild --bundle --minify --format=esm --outfile=anime-timeline.mjs
+echo 'export {default} from "lottie-web/build/player/lottie_light.js";' | npx esbuild --bundle --minify --format=esm --outfile=lottie-light.mjs
+```

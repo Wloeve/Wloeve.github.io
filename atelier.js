@@ -2,23 +2,50 @@ function initAtelier({ tracks, syncAudioUI, updateScrollEffects, fitBrandWordmar
   const $ = id => document.getElementById(id);
   const number = n => String(n).padStart(2, "0");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const enter = (element, offset = 12) => {
+  const move = (element, frames, duration, delay = 0) => {
     if (reduced.matches || !window.MotionMini || !element.animate || !element.getClientRects().length) return;
-    MotionMini.animate(element, {
-      opacity: [0.25, 1], transform: ["translateY(" + offset + "px)", "translateY(0px)"]
-    }, { duration: 0.42, ease: [0.22, 1, 0.36, 1] });
+    MotionMini.animate(element, frames, { duration, delay, ease: [0.22, 1, 0.36, 1] });
   };
 
   // The postcard and the record shelf share the same coast, at different hours.
   const cards = document.querySelectorAll(".post-scene");
+  const postcard = document.querySelector(".postcard");
+  const stamp = postcard.querySelector(".postmark");
+  const disc = document.querySelector(".record-sled");
+  const reader = $("reader").querySelector("article");
+  const finishMotion = elements => elements.forEach(el => el.getAnimations?.().forEach(anim => anim.finish()));
+  function printStamp() {
+    move(stamp, {
+      opacity: [0, 1, 1],
+      transform: ["rotate(-36deg) scale(1.75)", "rotate(-22deg) scale(.88)", "rotate(-22deg) scale(1)"]
+    }, .38, .21);
+  }
   let card = 0;
   function turnCard(step) {
     card = (card + step + cards.length) % cards.length;
     cards.forEach((scene, i) => scene.setAttribute("aria-hidden", String(i !== card)));
     $("post-name").textContent = number(card + 1) + " / " + number(cards.length) + "　" + cards[card].dataset.title;
+    move(postcard, { transform: [
+      "translateX(0%) rotate(0deg)", "translateX(" + step * 4 + "%) rotate(" + step * 3 + "deg)",
+      "translateX(0%) rotate(0deg)"
+    ] }, .58);
+    printStamp();
   }
   $("post-prev").onclick = () => turnCard(-1);
   $("post-next").onclick = () => turnCard(1);
+  postcard.addEventListener("pointermove", event => {
+    if (reduced.matches || event.pointerType !== "mouse") return;
+    const rect = postcard.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - .5;
+    const y = (event.clientY - rect.top) / rect.height - .5;
+    postcard.style.setProperty("--coast-x", -x * 3 + "%");
+    postcard.style.setProperty("--coast-y", -y * 3 + "%");
+    postcard.style.setProperty("--oc-x", x * 5 + "%");
+    postcard.style.setProperty("--oc-y", y * 2 + "%");
+  });
+  postcard.addEventListener("pointerleave", () => {
+    for (const key of ["--coast-x", "--coast-y", "--oc-x", "--oc-y"]) postcard.style.removeProperty(key);
+  });
 
   const linkTo = note => "#/journal/" + note.slug;
   const rows = letters.map((note, index) => {
@@ -40,21 +67,42 @@ function initAtelier({ tracks, syncAudioUI, updateScrollEffects, fitBrandWordmar
     return select;
   });
 
-  function feature(index) {
+  function feature(index, animate = true) {
     const track = letters[index].track - 1;
     rows.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
     $("sleeve-art").src = tracks[track].cover;
     $("sleeve-art").alt = tracks[track].short + "专辑封面";
     $("featured-track").dataset.song = track;
     syncAudioUI();
-    enter($("sleeve-art"), -8);
+    if (!animate) return;
+    move($("sleeve-art"), { opacity: [.45, 1], transform: ["translateY(-6%) rotate(-4deg)", "translateY(0%) rotate(0deg)"] }, .5);
+    slideDisc();
   }
-  feature(0);
+  function slideDisc() {
+    move(disc, { transform: ["translateX(-37%)", "translateX(4%)", "translateX(0%)"] }, .86);
+  }
+  feature(0, false);
+  if ("IntersectionObserver" in window) {
+    const reveal = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        if (target === postcard) printStamp();
+        else slideDisc();
+        reveal.unobserve(target);
+      }
+    }, { threshold: .5 });
+    reveal.observe(postcard);
+    reveal.observe(disc);
+  }
+  const homeMotion = [postcard, stamp, $("sleeve-art"), disc];
+  reduced.addEventListener("change", () => {
+    if (reduced.matches) finishMotion([...homeMotion, reader]);
+  });
 
   const siteTitle = document.title;
   function read(note) {
     const index = letters.indexOf(note);
-    feature(index);
+    feature(index, false);
     document.title = note.title + " · Wloeve";
     $("letter-number").textContent = "VOL. " + number(index + 1) + "　/　" + note.category;
     $("letter-title").textContent = note.title;
@@ -75,7 +123,7 @@ function initAtelier({ tracks, syncAudioUI, updateScrollEffects, fitBrandWordmar
     $("next-letter").href = linkTo(next);
     $("next-letter").textContent = "下一篇 · " + next.title + " →";
     $("letter-title").focus({ preventScroll: true });
-    enter($("reader").querySelector("article"));
+    move(reader, { opacity: [.25, 1], transform: ["translateY(12px)", "translateY(0px)"] }, .42);
   }
 
   // Only switch the two main areas. The audio deck and its media nodes stay mounted.
@@ -85,8 +133,7 @@ function initAtelier({ tracks, syncAudioUI, updateScrollEffects, fitBrandWordmar
     const wasReading = !$("reader").hidden;
     // Finish pending transitions before their targets leave the rendered tree.
     if (Boolean(note) !== wasReading) {
-      const outgoing = wasReading ? [$("reader").querySelector("article")] : [$("sleeve-art")];
-      outgoing.forEach(element => element.getAnimations?.().forEach(animation => animation.finish()));
+      finishMotion(wasReading ? [reader] : homeMotion);
     }
     $("home").hidden = !!note;
     $("reader").hidden = !note;
