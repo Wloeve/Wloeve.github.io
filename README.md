@@ -16,10 +16,11 @@
 
 在仓库根目录运行 `python3 -m http.server 8765 --bind 127.0.0.1`，访问 [本地主页](http://127.0.0.1:8765/)。取色器需要同源访问插画，直接双击 HTML 文件可能受浏览器限制。发布到 GitHub Pages 时可直接使用仓库中的静态文件。
 
-- `#/about` 展示个人简介与海岸明信片。编辑 `index.html` 中的 `.post-scene` 可调整每张卡片的场景、OC 前景和标题。
-- `#/work` 展示三个精选项目及技术问答。仓库链接、简介和封面插图都在 `index.html` 的 `.work-grid` 中，页面加载时无需请求 GitHub API。
-- `#/journal` 收录留声手记。编辑 `journal.js` 中的 `letters` 即可增改文章。每篇使用唯一且稳定的英文 `slug`，例如 `tide` 对应 `#/journal/tide`。用 `track` 指定第 1 至 4 首配乐，`image` 对应 `assets/` 下的图片，正文按段落写入 `paragraphs`。修改后记得同步首页篇数和脚本版本号。
-- `#/projects` 提供海岸取色器、扇面画屏和迷你电钢。取色器在本地读取像素，只有点击复制按钮才会写入剪贴板。
+- `#/about` 展示个人简介与海岸明信片（Aurora / Crepusculum / Media Nox）。编辑 `index.html` 中的 `.post-scene` 可调整每张卡片的场景、OC 前景和标题。
+- `#/work` 展示三个精选项目、技术问答及 `Nunc` 此刻状态条。仓库链接、简介和封面插图都在 `index.html` 的 `.work-grid` 中，页面加载时无需请求 GitHub API。
+- `#/journal` 收录 `Epistulae`（6 篇海边随笔与工程笔记，支持分类筛选与阅读时长统计）。编辑 `journal.js` 中的 `letters` 即可增改文章。每篇使用唯一且稳定的英文 `slug`，例如 `tide` 对应 `#/journal/tide`。用 `track` 指定第 1 至 4 首配乐，`image` 对应 `assets/` 下的图片，正文按段落写入 `paragraphs`。修改后记得同步首页篇数和脚本版本号。
+- `#/projects` 提供 `Laboratorium`：`Spectrum` 取色器（HEX / RGB 与 CSS 色板导出）、`Unda` 谐波示波器（实时 `Vpp / Vrms / THD / CF` 计算、Web Audio 试听与 ArbExpress CSV 导出），以及 `Flabellum`（折扇画屏）和 `Claviatura`（迷你电钢）。
+- 全局快捷键 `⌘K` / `Ctrl+K` / `/` 可唤起 `Index` 命令面板，快速跳转版块、切歌、换封面或触发终端彩蛋（`whoami` / `neofetch` / `520`）。
 
 站内导航使用 Hash 路由，切换文章时沿用原播放器。新增样式和交互分别放在 `atelier.css` 和 `atelier.js`。由 GPT 实现本次内容扩展与交互，原画、原站设计及音乐署名见上方。
 

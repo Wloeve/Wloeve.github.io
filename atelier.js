@@ -1,4 +1,8 @@
-function initAtelier({ tracks, syncAudioUI, updateScrollEffects, fitBrandWordmark, dockFloatingPlayerNow, closeOverlays }) {
+function initAtelier({
+  tracks, heroCovers = [], syncAudioUI, updateScrollEffects, fitBrandWordmark,
+  dockFloatingPlayerNow, openModal, closeModal, openGalleryAt, applyHeroCover,
+  togglePlay, toggleRain, playTrack, stopAudio, closeOverlays
+}) {
   const $ = id => document.getElementById(id);
   const number = n => String(n).padStart(2, "0");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -80,8 +84,11 @@ function initAtelier({ tracks, syncAudioUI, updateScrollEffects, fitBrandWordmar
   });
 
   const linkTo = note => "#/journal/" + note.slug;
-  const rows = letters.map((note, index) => {
+  const rows = [];
+  const rowItems = [];
+  letters.forEach((note, index) => {
     const row = document.createElement("li");
+    row.dataset.group = note.group || "essay";
     const select = document.createElement("button");
     select.type = "button";
     select.setAttribute("aria-label", "选中唱片《" + tracks[note.track - 1].short + "》");
@@ -96,7 +103,19 @@ function initAtelier({ tracks, syncAudioUI, updateScrollEffects, fitBrandWordmar
     link.append(title, sub);
     row.append(select, link);
     $("journal-list").append(row);
-    return select;
+    rows.push(select);
+    rowItems.push(row);
+  });
+
+  const filterButtons = document.querySelectorAll(".journal-filters button[data-filter]");
+  filterButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      const group = btn.dataset.filter;
+      filterButtons.forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+      rowItems.forEach(row => {
+        row.hidden = group !== "all" && row.dataset.group !== group;
+      });
+    });
   });
 
   function feature(index, animate = true) {
@@ -138,6 +157,9 @@ function initAtelier({ tracks, syncAudioUI, updateScrollEffects, fitBrandWordmar
     document.title = note.title + " · Wloeve";
     $("letter-number").textContent = "VOL. " + number(index + 1) + "　/　" + note.category;
     $("letter-title").textContent = note.title;
+    const chars = note.paragraphs.join("").replace(/\s+/g, "").length;
+    const mins = Math.max(1, Math.ceil(chars / 320));
+    if ($("letter-meta")) $("letter-meta").textContent = chars + " 字 · 约 " + mins + " 分钟阅读 · ♫ " + tracks[note.track - 1].short;
     $("letter-track").dataset.song = note.track - 1;
     syncAudioUI();
     const art = $("letter-art");
@@ -151,10 +173,15 @@ function initAtelier({ tracks, syncAudioUI, updateScrollEffects, fitBrandWordmar
       p.textContent = text;
       return p;
     }));
+    const prev = letters[(index - 1 + letters.length) % letters.length];
+    if ($("prev-letter")) {
+      $("prev-letter").href = linkTo(prev);
+      $("prev-letter").textContent = "← 上一篇 · " + prev.title;
+    }
     const next = letters[(index + 1) % letters.length];
     $("next-letter").href = linkTo(next);
     $("next-letter").textContent = "下一篇 · " + next.title + " →";
-    $("letter-title").focus({ preventScroll: true });
+    try { $("letter-title").focus({ preventScroll: true }); } catch { $("letter-title").focus(); }
     move(reader, { opacity: [.25, 1], transform: ["translateY(12px)", "translateY(0px)"] }, .42);
   }
 
@@ -214,38 +241,108 @@ function initAtelier({ tracks, syncAudioUI, updateScrollEffects, fitBrandWordmar
   });
   route();
   initSampler();
+  const undaCtrl = initUnda({ stopAudio });
+
+  const tabSpectrum = $("tab-spectrum");
+  const tabUnda = $("tab-unda");
+  const panelSpectrum = $("lab-panel-spectrum");
+  const panelUnda = $("lab-panel-unda");
+  function switchLabTab(tab, scroll = false) {
+    const isUnda = tab === "unda";
+    if (tabSpectrum) tabSpectrum.setAttribute("aria-selected", String(!isUnda));
+    if (tabUnda) tabUnda.setAttribute("aria-selected", String(isUnda));
+    if (panelSpectrum) panelSpectrum.hidden = isUnda;
+    if (panelUnda) panelUnda.hidden = !isUnda;
+    undaCtrl.setActive(isUnda);
+    if (scroll && $("projects")) {
+      if ($("reader") && !$("reader").hidden) {
+        location.hash = "#/projects";
+        route({ smooth: true });
+      } else {
+        try { $("projects").scrollIntoView({ behavior: "smooth" }); } catch { $("projects").scrollIntoView(); }
+      }
+    }
+  }
+  if (tabSpectrum) tabSpectrum.onclick = () => switchLabTab("spectrum");
+  if (tabUnda) tabUnda.onclick = () => switchLabTab("unda");
+  if ($("open-unda-from-work")) $("open-unda-from-work").onclick = () => switchLabTab("unda", true);
+
+  initCommandPalette({
+    tracks,
+    heroCovers,
+    openModal,
+    closeModal,
+    openGalleryAt,
+    applyHeroCover,
+    togglePlay,
+    toggleRain,
+    playTrack,
+    switchLabTab,
+    navigateSection(sectionId) {
+      closeOverlays();
+      const hash = "#/" + sectionId;
+      if (hash !== location.hash) {
+        try {
+          history.replaceState({ y: scrollY }, "", location.href);
+          history.pushState(null, "", hash);
+        } catch {
+          location.hash = hash;
+        }
+      }
+      route({ smooth: true });
+    },
+    openLetter(slug) {
+      closeOverlays();
+      const hash = "#/journal/" + slug;
+      if (hash !== location.hash) {
+        try {
+          history.replaceState({ y: scrollY }, "", location.href);
+          history.pushState(null, "", hash);
+        } catch {
+          location.hash = hash;
+        }
+      }
+      route({ smooth: true });
+    }
+  });
 }
 
 function initSampler() {
   const image = document.getElementById("sample-image");
   const marker = document.getElementById("pick-marker");
   const value = document.getElementById("sample-hex");
+  const rgbOut = document.getElementById("sample-rgb");
   const status = document.getElementById("copy-status");
   const choices = document.querySelectorAll(".scene-choices button");
   const scenes = [
     ["gallery-neon-drive.jpg", "Nox"],
     ["gallery-pastel-cloud.jpg", "Sol"],
-    ["hero-banner.jpg", "Vespera"]
+    ["hero-banner.jpg", "Vespera"],
+    ["bg-scene-2.jpg", "Rosarium"]
   ];
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   const points = [[0.13, 0.86], [0.33, 0.12], [0.68, 0.34], [0.78, 0.5], [0.92, 0.67]];
   let ready = false;
   let selected = points[2];
+  let paletteColors = [];
 
   function colorAt(x, y) {
     // Reverse the centered object-fit: cover crop to sample the visible pixels.
     const scale = Math.max(image.clientWidth / canvas.width, image.clientHeight / canvas.height);
-    const px = canvas.width / 2 + (x - 0.5) * image.clientWidth / scale;
-    const py = canvas.height / 2 + (y - 0.5) * image.clientHeight / scale;
-    const pixel = ctx.getImageData(Math.min(canvas.width - 1, Math.floor(px)), Math.min(canvas.height - 1, Math.floor(py)), 1, 1).data;
-    return "#" + [...pixel.slice(0, 3)].map(c => c.toString(16).padStart(2, "0")).join("").toUpperCase();
+    const px = Math.max(0, Math.min(canvas.width - 1, Math.floor(canvas.width / 2 + (x - 0.5) * image.clientWidth / scale)));
+    const py = Math.max(0, Math.min(canvas.height - 1, Math.floor(canvas.height / 2 + (y - 0.5) * image.clientHeight / scale)));
+    const d = ctx.getImageData(px, py, 1, 1).data;
+    const hex = "#" + [d[0], d[1], d[2]].map(c => c.toString(16).padStart(2, "0")).join("").toUpperCase();
+    return { hex, rgb: `rgb(${d[0]}, ${d[1]}, ${d[2]})` };
   }
   function pick(x, y) {
     if (!ready) return;
     selected = [x, y];
-    value.value = colorAt(x, y);
-    document.getElementById("sample-chip").style.background = value.value;
+    const picked = colorAt(x, y);
+    value.value = picked.hex;
+    if (rgbOut) rgbOut.textContent = picked.rgb;
+    document.getElementById("sample-chip").style.background = picked.hex;
     marker.style.left = x * 100 + "%";
     marker.style.top = y * 100 + "%";
     marker.hidden = false;
@@ -261,15 +358,18 @@ function initSampler() {
   function refreshPalette() {
     if (!image.clientWidth) return;
     try {
+      const cols = [];
       const buttons = points.map(([x, y]) => {
         const swatch = document.createElement("button");
         swatch.type = "button";
-        const color = colorAt(x, y);
-        swatch.setAttribute("aria-label", "选取 " + color);
-        swatch.style.background = color;
+        const { hex } = colorAt(x, y);
+        cols.push(hex);
+        swatch.setAttribute("aria-label", "选取 " + hex);
+        swatch.style.background = hex;
         swatch.onclick = () => pick(x, y);
         return swatch;
       });
+      paletteColors = cols;
       document.getElementById("swatches").replaceChildren(...buttons);
       ready = true;
       pick(...selected);
@@ -311,4 +411,515 @@ function initSampler() {
       status.textContent = "已选中色值，请手动复制。";
     }
   };
+
+  const copyCssBtn = document.getElementById("copy-palette-css");
+  if (copyCssBtn) {
+    copyCssBtn.onclick = async () => {
+      if (!ready || !paletteColors.length) return;
+      const cssVars = ":root {\n" + paletteColors.map((hex, i) => `  --palette-${i + 1}: ${hex};`).join("\n") + "\n}";
+      try {
+        await navigator.clipboard.writeText(cssVars);
+        status.textContent = "已复制 5 枚色板 CSS 变量";
+      } catch {
+        status.textContent = paletteColors.join(" · ");
+      }
+    };
+  }
+}
+
+function initUnda({ stopAudio }) {
+  const canvas = document.getElementById("unda-canvas");
+  if (!canvas) return { setActive() {} };
+  const ctx = canvas.getContext("2d");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+  const inputs = {
+    h1: document.getElementById("unda-h1"),
+    h2: document.getElementById("unda-h2"),
+    h3: document.getElementById("unda-h3"),
+    h5: document.getElementById("unda-h5"),
+    phase: document.getElementById("unda-phase")
+  };
+  const outs = {
+    h1: document.getElementById("unda-h1-val"),
+    h2: document.getElementById("unda-h2-val"),
+    h3: document.getElementById("unda-h3-val"),
+    h5: document.getElementById("unda-h5-val"),
+    phase: document.getElementById("unda-phase-val")
+  };
+  const presets = {
+    sinus: { h1: 1.0, h2: 0.0, h3: 0.0, h5: 0.0, phase: 0 },
+    quadratum: { h1: 1.0, h2: 0.0, h3: 0.33, h5: 0.2, phase: 0 },
+    dentes: { h1: 1.0, h2: -0.5, h3: 0.33, h5: 0.2, phase: 0 },
+    campana: { h1: 0.85, h2: 0.42, h3: -0.25, h5: 0.32, phase: 45 }
+  };
+  const presetBtns = document.querySelectorAll("[data-unda-preset]");
+  const audioBtn = document.getElementById("unda-audio-btn");
+  const exportBtn = document.getElementById("unda-export-csv");
+  const statusEl = document.getElementById("unda-status");
+
+  let activeTab = false;
+  let inViewport = false;
+  let rafId = 0;
+  let sweep = 0;
+
+  // Dedicated lightweight Web Audio voice so Unda stays independent of BGM deck
+  let undaCtx = null, undaOsc = null, undaGain = null, undaPlaying = false;
+
+  const getParams = () => ({
+    h1: Number(inputs.h1.value),
+    h2: Number(inputs.h2.value),
+    h3: Number(inputs.h3.value),
+    h5: Number(inputs.h5.value),
+    phase: Number(inputs.phase.value)
+  });
+
+  const evalWave = (theta, p) => {
+    const phi = p.phase * Math.PI / 180;
+    return p.h1 * Math.sin(theta) +
+      p.h2 * Math.sin(2 * theta + phi) +
+      p.h3 * Math.sin(3 * theta + phi) +
+      p.h5 * Math.sin(5 * theta + phi);
+  };
+
+  function updateMetrics() {
+    const p = getParams();
+    outs.h1.textContent = p.h1.toFixed(2);
+    outs.h2.textContent = p.h2.toFixed(2);
+    outs.h3.textContent = p.h3.toFixed(2);
+    outs.h5.textContent = p.h5.toFixed(2);
+    outs.phase.textContent = p.phase + "°";
+
+    const N = 1024;
+    let min = Infinity, max = -Infinity, sumSq = 0;
+    for (let i = 0; i < N; i++) {
+      const y = evalWave((i / N) * Math.PI * 2, p);
+      if (y < min) min = y;
+      if (y > max) max = y;
+      sumSq += y * y;
+    }
+    const vpp = max - min;
+    const vrms = Math.sqrt(sumSq / N);
+    const harm = Math.sqrt(p.h2 * p.h2 + p.h3 * p.h3 + p.h5 * p.h5);
+    const thd = p.h1 > 0.01 ? (harm / p.h1) * 100 : (harm > 0 ? 100 : 0);
+    const peak = Math.max(Math.abs(max), Math.abs(min));
+    const cf = vrms > 1e-4 ? peak / vrms : 0;
+
+    document.getElementById("unda-vpp").textContent = vpp.toFixed(2) + " V";
+    document.getElementById("unda-vrms").textContent = vrms.toFixed(2) + " V";
+    document.getElementById("unda-thd").textContent = thd.toFixed(1) + "%";
+    document.getElementById("unda-cf").textContent = cf.toFixed(2);
+
+    if (undaPlaying && undaCtx && undaOsc) applyPeriodicWave(p);
+  }
+
+  function applyPeriodicWave(p) {
+    if (!undaCtx || !undaOsc) return;
+    const real = new Float32Array(6);
+    const imag = new Float32Array(6);
+    const phi = p.phase * Math.PI / 180;
+    const s = Math.sin(phi), c = Math.cos(phi);
+    imag[1] = p.h1;
+    real[2] = p.h2 * s; imag[2] = p.h2 * c;
+    real[3] = p.h3 * s; imag[3] = p.h3 * c;
+    real[5] = p.h5 * s; imag[5] = p.h5 * c;
+    undaOsc.setPeriodicWave(undaCtx.createPeriodicWave(real, imag));
+  }
+
+  function stopSynth() {
+    if (!undaPlaying) return;
+    undaPlaying = false;
+    if (audioBtn) {
+      audioBtn.classList.remove("playing");
+      audioBtn.textContent = "▶ Audire · 试听";
+    }
+    if (undaGain && undaCtx) {
+      const t = undaCtx.currentTime;
+      undaGain.gain.cancelScheduledValues(t);
+      undaGain.gain.setTargetAtTime(0.0001, t, 0.02);
+    }
+    if (undaOsc) {
+      const osc = undaOsc;
+      undaOsc = null;
+      setTimeout(() => { try { osc.stop(); osc.disconnect(); } catch {} }, 60);
+    }
+  }
+
+  function startSynth() {
+    stopAudio?.();
+    if (!undaCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      undaCtx = new AC();
+    }
+    if (undaCtx.state === "suspended") undaCtx.resume();
+    stopSynth();
+
+    const filter = undaCtx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 1800;
+    undaGain = undaCtx.createGain();
+    undaGain.gain.setValueAtTime(0.0001, undaCtx.currentTime);
+    undaGain.gain.linearRampToValueAtTime(0.11, undaCtx.currentTime + 0.04);
+
+    undaOsc = undaCtx.createOscillator();
+    undaOsc.frequency.value = 220;
+    applyPeriodicWave(getParams());
+    undaOsc.connect(filter);
+    filter.connect(undaGain);
+    undaGain.connect(undaCtx.destination);
+    undaOsc.start();
+    undaPlaying = true;
+    if (audioBtn) {
+      audioBtn.classList.add("playing");
+      audioBtn.textContent = "⏸ Silere · 停止";
+    }
+  }
+
+  function drawScope() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = canvas.clientWidth || 640;
+    const h = canvas.clientHeight || 360;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    // Sub-grid
+    ctx.strokeStyle = "rgba(136, 247, 191, 0.1)";
+    ctx.lineWidth = 1;
+    const cols = 8, rowsCount = 6;
+    for (let i = 1; i < cols; i++) {
+      const gx = (w / cols) * i;
+      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+    }
+    for (let j = 1; j < rowsCount; j++) {
+      const gy = (h / rowsCount) * j;
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+    }
+
+    // Center axes
+    ctx.strokeStyle = "rgba(168, 255, 214, 0.28)";
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
+    ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const p = getParams();
+    const scaleY = h * 0.22;
+    const pts = 220;
+
+    ctx.save();
+    ctx.strokeStyle = "#88f7bf";
+    ctx.lineWidth = 2.6;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.shadowColor = "rgba(128, 255, 192, 0.65)";
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    for (let i = 0; i <= pts; i++) {
+      const t = i / pts;
+      const x = t * w;
+      const y = h / 2 - evalWave(t * Math.PI * 4 - sweep, p) * scaleY;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function syncLoop() {
+    const shouldAnimate = activeTab && inViewport && !document.hidden && !reduced.matches;
+    if (shouldAnimate && !rafId) {
+      const tick = () => {
+        sweep = (sweep + 0.025) % (Math.PI * 2);
+        drawScope();
+        rafId = requestAnimationFrame(tick);
+      };
+      rafId = requestAnimationFrame(tick);
+    } else if (!shouldAnimate && rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  }
+
+  function applyPreset(name, markBtn = true) {
+    const data = presets[name];
+    if (!data) return;
+    Object.keys(data).forEach(k => { if (inputs[k]) inputs[k].value = String(data[k]); });
+    if (markBtn) presetBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.undaPreset === name)));
+    updateMetrics();
+    drawScope();
+  }
+
+  presetBtns.forEach(btn => {
+    btn.onclick = () => applyPreset(btn.dataset.undaPreset, true);
+  });
+  Object.values(inputs).forEach(input => {
+    if (!input) return;
+    input.addEventListener("input", () => {
+      presetBtns.forEach(b => b.setAttribute("aria-pressed", "false"));
+      updateMetrics();
+      drawScope();
+    });
+  });
+
+  if (audioBtn) {
+    audioBtn.onclick = () => {
+      if (undaPlaying) stopSynth();
+      else startSynth();
+    };
+  }
+
+  if (exportBtn) {
+    exportBtn.onclick = () => {
+      const p = getParams();
+      const N = 1024;
+      const samples = [];
+      let peak = 0;
+      for (let i = 0; i < N; i++) {
+        const theta = (i / N) * Math.PI * 2;
+        const val = evalWave(theta, p);
+        peak = Math.max(peak, Math.abs(val));
+        samples.push({ idx: i, theta, val });
+      }
+      const norm = peak > 1e-6 ? peak : 1;
+      const lines = ["index,phase_rad,amplitude"];
+      for (const s of samples) {
+        lines.push(`${s.idx},${s.theta.toFixed(6)},${(s.val / norm).toFixed(6)}`);
+      }
+      const blob = new Blob([lines.join("\n") + "\n"], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "unda-harmonic.csv";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      if (statusEl) statusEl.textContent = "已导出 1024 点 ArbExpress CSV";
+    };
+  }
+
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(entries => {
+      inViewport = entries[0]?.isIntersecting || false;
+      syncLoop();
+    }, { threshold: 0.15 }).observe(canvas);
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopSynth();
+    syncLoop();
+  });
+  reduced.addEventListener("change", syncLoop);
+  window.addEventListener("wloeve:main-audio-start", stopSynth);
+
+  applyPreset("campana", true);
+
+  return {
+    setActive(on) {
+      activeTab = on;
+      if (!on) stopSynth();
+      else {
+        updateMetrics();
+        drawScope();
+      }
+      syncLoop();
+    }
+  };
+}
+
+function initCommandPalette(api) {
+  const modal = document.getElementById("index-modal");
+  const input = document.getElementById("cmd-input");
+  const list = document.getElementById("cmd-list");
+  const easter = document.getElementById("cmd-easter");
+  const openBtn = document.getElementById("nav-cmd-btn");
+  const drawerBtn = document.getElementById("drawer-cmd-btn");
+  if (!modal || !input || !list) return;
+
+  const actions = [
+    { group: "NAVIGATION", title: "Hero · 主页封面", sub: "回到景深首屏顶部", tag: "#hero", keys: "home hero 首页 顶部", run: () => api.navigateSection("hero") },
+    { group: "NAVIGATION", title: "About · This Is Wloeve", sub: "个人简介与海岸明信片", tag: "#about", keys: "about 关于 简介 明信片", run: () => api.navigateSection("about") },
+    { group: "NAVIGATION", title: "Selected Work & Nunc", sub: "W-cli / 局域网互传 / 谐波工具 & 此刻近况", tag: "#work", keys: "work nunc projects 作品 项目", run: () => api.navigateSection("work") },
+    { group: "NAVIGATION", title: "Epistulae", sub: "六篇海边随笔与工程笔记", tag: "#journal", keys: "epistulae journal 手记 文章", run: () => api.navigateSection("journal") },
+    { group: "NAVIGATION", title: "Laboratorium", sub: "Spectrum 取色器 & Unda 谐波示波器", tag: "#projects", keys: "laboratorium lab spectrum unda 实验室", run: () => api.navigateSection("projects") },
+    { group: "NAVIGATION", title: "Liber Imaginum", sub: "Wloeve 自设画集（画师：大小姐）", tag: "#archive", keys: "liber imaginum archive 画集 原画", run: () => api.navigateSection("archive") },
+    { group: "NAVIGATION", title: "Pinacotheca · Bento", sub: "展廊 / Nocturna / Flabellum / Claviatura / Horologium", tag: "#explore", keys: "pinacotheca explore 探索 工坊", run: () => api.navigateSection("explore") },
+    { group: "NAVIGATION", title: "Pulsus & Sortes", sub: "实时电台遥测 & 抽取彩蛋", tag: "#pulse", keys: "pulsus sortes slot 抽奖", run: () => api.navigateSection("pulse") },
+    { group: "NAVIGATION", title: "Colophon", sub: "制作鸣谢 & Gemini 附言", tag: "#credits", keys: "colophon credits 鸣谢", run: () => api.navigateSection("credits") },
+
+    ...letters.map((note, idx) => ({
+      group: "EPISTULAE",
+      title: note.title,
+      sub: note.category + " · " + api.tracks[note.track - 1].short,
+      tag: "VOL." + String(idx + 1).padStart(2, "0"),
+      keys: note.slug + " " + note.category + " " + note.title,
+      run: () => api.openLetter(note.slug)
+    })),
+
+    { group: "NOCTURNA", title: "播放 / 暂停 Nocturna", sub: "切换当前 FM 88.6 曲目状态", tag: "PLAY", keys: "play pause music audio 播放 暂停 音乐", run: () => api.togglePlay() },
+    { group: "NOCTURNA", title: "Pluvia · 细雨底噪", sub: "开启或关闭环境雨声层", tag: "FX", keys: "pluvia rain 雨声 底噪", run: () => api.toggleRain() },
+    ...api.tracks.map((t, idx) => ({
+      group: "NOCTURNA",
+      title: t.title,
+      sub: t.mood,
+      tag: t.num,
+      keys: "track bgm " + t.short + " " + t.title,
+      run: () => api.playTrack(idx)
+    })),
+
+    ...api.heroCovers.map((c, idx) => ({
+      group: "FLABELLUM",
+      title: c.title,
+      sub: "切换首屏景深封面与氛围粒子",
+      tag: "COVER 0" + (idx + 1),
+      keys: "cover flabellum 封面 " + c.title,
+      run: () => api.applyHeroCover(idx, true)
+    })),
+
+    { group: "INSTRUMENTA", title: "Unda · 谐波示波器", sub: "在 Laboratorium 中调节谐波并导出 CSV", tag: "LAB 02", keys: "unda oscilloscope wave csv 示波器 谐波", run: () => api.switchLabTab("unda", true) },
+    { group: "INSTRUMENTA", title: "Spectrum · 取色实验室", sub: "像素取色与 CSS 色板导出", tag: "LAB 01", keys: "spectrum color hex rgb 取色器", run: () => api.switchLabTab("spectrum", true) },
+    { group: "INSTRUMENTA", title: "Flabellum · 折扇画屏", sub: "打开四幅自设封面选择器", tag: "MODAL", keys: "flabellum 折扇", run: () => api.openModal("fan-modal") },
+    { group: "INSTRUMENTA", title: "Claviatura · 合成器电钢", sub: "打开键盘演奏迷你电钢", tag: "SYNTH", keys: "claviatura piano synth 钢琴", run: () => api.openModal("piano-modal") },
+    { group: "INSTRUMENTA", title: "Horologium · 计时器", sub: "打开 Studium / Otium / Quies 专注计时", tag: "TIMER", keys: "horologium timer 计时", run: () => api.openModal("timer-modal") },
+    { group: "INSTRUMENTA", title: "Votum · 愿景胶囊", sub: "写下或查看留存的小心愿", tag: "WISH", keys: "votum wish 心愿", run: () => api.openModal("wish-modal") },
+    { group: "INSTRUMENTA", title: "Pinacotheca · 全屏灯箱", sub: "浏览大小姐绘制的四幅自设原画", tag: "ART", keys: "pinacotheca gallery lightbox 原画 大图", run: () => api.openGalleryAt(0) },
+    { group: "INSTRUMENTA", title: "Postscriptum · Gemini", sub: "打开结尾幕后手记与彩蛋说明", tag: "NOTE", keys: "postscriptum gemini 彩蛋 鸣谢", run: () => api.openModal("gemini-modal") }
+  ];
+
+  const easterEggs = {
+    whoami: "wloeve@atelier\nRole: Student · Tinkerer (C++ / Rust / Python / PIO)\nOC Art: 大小姐   |   Web & BGM: Gemini ✦",
+    neofetch: "        ✦   WLOEVE // ATELIER\n  OS    : GitHub Pages Static HTML5\n  Host  : Wloeve\n  Art   : 大小姐 (4 Original OC Plates)\n  Audio : Nocturna FM 88.6 (4 BGMs + WebAudio Synth)\n  Lab   : Spectrum + Unda Harmonic Scope",
+    help: "可用快捷指令：\n• 输入关键词筛选页面版块、手记文章、BGM 或工具\n• 终端彩蛋命令：whoami / neofetch / 520 / help",
+    "520": "✦ Epistula Lucis — 按 Enter 打开 Postscriptum · Gemini"
+  };
+
+  let filtered = actions;
+  let activeIdx = 0;
+
+  function renderResults() {
+    const raw = input.value.trim().toLowerCase();
+    if (easter) {
+      if (easterEggs[raw]) {
+        easter.textContent = easterEggs[raw];
+        easter.hidden = false;
+      } else {
+        easter.hidden = true;
+      }
+    }
+
+    filtered = raw
+      ? actions.filter(item =>
+          (item.title + " " + item.sub + " " + item.tag + " " + item.keys).toLowerCase().includes(raw)
+        )
+      : actions;
+
+    activeIdx = 0;
+    list.replaceChildren();
+    if (!filtered.length) {
+      const empty = document.createElement("div");
+      empty.className = "cmd-empty";
+      empty.textContent = easterEggs[raw] ? "按 Esc 返回，或换个关键词试试。" : "没有找到匹配项，试试输入 ep, unda, vesp, whoami。";
+      list.appendChild(empty);
+      return;
+    }
+
+    let lastGroup = "";
+    filtered.forEach((item, i) => {
+      if (!raw && item.group !== lastGroup) {
+        lastGroup = item.group;
+        const g = document.createElement("div");
+        g.className = "cmd-group-title";
+        g.textContent = item.group;
+        list.appendChild(g);
+      }
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cmd-item" + (i === activeIdx ? " active" : "");
+      btn.setAttribute("role", "option");
+      btn.setAttribute("aria-selected", String(i === activeIdx));
+
+      const main = document.createElement("span");
+      main.className = "cmd-item-main";
+      const strong = document.createElement("strong");
+      strong.textContent = item.title;
+      const small = document.createElement("small");
+      small.textContent = item.sub;
+      main.append(strong, small);
+
+      const tag = document.createElement("span");
+      tag.className = "cmd-item-tag";
+      tag.textContent = item.tag;
+
+      btn.append(main, tag);
+      btn.onclick = () => execute(i);
+      btn.onmouseenter = () => setActive(i);
+      list.appendChild(btn);
+    });
+  }
+
+  function setActive(nextIdx) {
+    const items = list.querySelectorAll(".cmd-item");
+    if (!items.length) return;
+    activeIdx = (nextIdx + items.length) % items.length;
+    items.forEach((el, i) => {
+      const on = i === activeIdx;
+      el.classList.toggle("active", on);
+      el.setAttribute("aria-selected", String(on));
+      if (on) el.scrollIntoView({ block: "nearest" });
+    });
+  }
+
+  function execute(idx) {
+    const raw = input.value.trim().toLowerCase();
+    if (raw === "520") {
+      api.closeModal("index-modal");
+      api.openModal("gemini-modal");
+      return;
+    }
+    const item = filtered[idx];
+    if (!item) return;
+    api.closeModal("index-modal");
+    item.run();
+  }
+
+  function openPalette() {
+    input.value = "";
+    renderResults();
+    api.openModal("index-modal");
+    setTimeout(() => input.focus(), 40);
+  }
+
+  if (openBtn) openBtn.onclick = openPalette;
+  if (drawerBtn) drawerBtn.onclick = openPalette;
+  input.addEventListener("input", renderResults);
+  input.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown") { e.preventDefault(); setActive(activeIdx + 1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setActive(activeIdx - 1); }
+    else if (e.key === "Enter") { e.preventDefault(); execute(activeIdx); }
+  });
+
+  window.addEventListener("keydown", e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if (modal.classList.contains("open")) api.closeModal("index-modal");
+      else openPalette();
+      return;
+    }
+    if (
+      e.key === "/" &&
+      !e.metaKey && !e.ctrlKey && !e.altKey &&
+      !modal.classList.contains("open") &&
+      !document.querySelector(".overlay-modal.open") &&
+      !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "")
+    ) {
+      e.preventDefault();
+      openPalette();
+    }
+  });
 }

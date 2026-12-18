@@ -1074,6 +1074,7 @@
   };
 
   const startPlayer = () => {
+    window.dispatchEvent(new Event("wloeve:main-audio-start"));
     ensureAudio(); stopPlayer(false);
     const t = tracks[currentTrack];
     isPlaying = true;
@@ -1601,7 +1602,28 @@
 
   try {
     initAtelier({
-      tracks, syncAudioUI, updateScrollEffects, fitBrandWordmark, dockFloatingPlayerNow,
+      tracks,
+      heroCovers,
+      syncAudioUI,
+      updateScrollEffects,
+      fitBrandWordmark,
+      dockFloatingPlayerNow,
+      openModal,
+      closeModal,
+      openGalleryAt,
+      applyHeroCover,
+      togglePlay,
+      toggleRain,
+      playTrack(idx) {
+        currentTrack = Math.max(0, Math.min(tracks.length - 1, Number(idx) || 0));
+        stepCount = 0;
+        renderTrack();
+        startPlayer();
+        wakeFloatingPlayer(4400);
+      },
+      stopAudio() {
+        stopPlayer();
+      },
       closeOverlays() {
         document.querySelectorAll(".overlay-modal.open").forEach(m => closeModal(m.id));
         toggleDrawer(false);

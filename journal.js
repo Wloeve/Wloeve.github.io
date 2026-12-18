@@ -4,6 +4,7 @@ const letters = [
     slug: "tide",
     title: "落日经过这座桥",
     category: "海边来信",
+    group: "essay",
     track: 1,
     image: "scene-twilight.jpg",
     alt: "晚霞下延伸向海面的铁轨",
@@ -17,6 +18,7 @@ const letters = [
     slug: "midnight",
     title: "把末班车留给夜色",
     category: "短篇",
+    group: "essay",
     track: 2,
     image: "scene-midnight.jpg",
     alt: "雨后的海边公路和亮着灯的自动售货机",
@@ -31,6 +33,7 @@ const letters = [
     slug: "august",
     title: "开往八月的单程票",
     category: "海边来信",
+    group: "essay",
     track: 3,
     image: "gallery-pastel-cloud.jpg",
     alt: "蓝天下面朝大海的无人站台",
@@ -45,6 +48,7 @@ const letters = [
     slug: "vinyl",
     title: "屏幕角落的那张唱片",
     category: "建站手记",
+    group: "essay",
     track: 4,
     image: "vinyl-studio.jpg",
     alt: "傍晚窗边的红色唱片和耳机",
@@ -52,6 +56,34 @@ const letters = [
       "打开一幅画时，最希望播放器让出来的，是画面。可只要想切歌，又希望它随时都在。右下角那张小唱片，就是这两个愿望的折中。",
       "把鼠标移开，等几秒，曲名和控制键会收起来。剩下的圆形封面还能告诉你两件事。转动代表音乐在播放，外圈走过的弧长代表这一首已经唱了多久。",
       "Epistulae 沿用了同一个播放器。你可以在这里放起《Sidus》，再翻到另一封信。只要没有按下新的播放键，上一页的音乐就会跟着你走。"
+    ]
+  },
+  {
+    slug: "oscillator",
+    title: "把谐波写进一张表里",
+    category: "工程笔记",
+    group: "tech",
+    track: 2,
+    image: "scene-midnight.jpg",
+    alt: "夜色中的海岸公路与灯光",
+    paragraphs: [
+      "写 ArbExpress 谐波工具之前，我一直靠心算和电子表格拼接测试波形。只是多加两阶奇次谐波，算出来的采样点就经常对不上号。",
+      "于是干脆把傅里叶叠加写成一个直观的小窗口：拖动基波、二次和三次谐波的幅度与相位，屏幕立刻算出峰峰值 Vpp 与有效值 Vrms，再去导出能直接塞进信号发生器的 CSV。",
+      "最踏实的一刻，是把文件导入之后，真正接上桌面示波器，看见荧光屏上跳出来的轮廓和工具里画的一模一样——纸上的数学终于在铜线里亮了起来。"
+    ]
+  },
+  {
+    slug: "local-silicon",
+    title: "在本地显存里养一台终端",
+    category: "工程笔记",
+    group: "tech",
+    track: 3,
+    image: "gallery-neon-drive.jpg",
+    alt: "月光下的霓虹海岸公路",
+    paragraphs: [
+      "在自己的显卡上跑本地模型，最迷人的是那种完全离线、不催促也不打扰的安静感。唯一让人头疼的，是切模型前总得手动清一遍显存，不然系统很快就会顶进交换空间。",
+      "W-cli 就是顺着这个小执念写出来的。用 @ 直接把仓库里的源码摘进上下文，切引擎时自动卸载上一个进程，顺手在底栏看着剩余内存和生成速度。",
+      "比起在十几个网页标签之间来回复制粘贴，黑底终端里这一行安静闪动的光标，反而更像一间趁手的个人工作室。"
     ]
   }
 ];
