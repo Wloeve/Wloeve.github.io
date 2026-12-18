@@ -157,7 +157,11 @@ function initAtelier({
     document.title = note.title + " · Wloeve";
     $("letter-number").textContent = "VOL. " + number(index + 1) + "　/　" + note.category;
     $("letter-title").textContent = note.title;
-    const chars = note.paragraphs.join("").replace(/\s+/g, "").length;
+    if ($("letter-dek")) {
+      $("letter-dek").textContent = note.dek || "";
+      $("letter-dek").hidden = !note.dek;
+    }
+    const chars = (note.paragraphs.join("") + (note.quote || "")).replace(/\s+/g, "").length;
     const mins = Math.max(1, Math.ceil(chars / 320));
     if ($("letter-meta")) $("letter-meta").textContent = chars + " 字 · 约 " + mins + " 分钟阅读 · ♫ " + tracks[note.track - 1].short;
     $("letter-track").dataset.song = note.track - 1;
@@ -168,11 +172,19 @@ function initAtelier({
     art.src = "assets/" + note.image;
     if (art.complete) art.style.opacity = "1";
     art.alt = note.alt;
-    $("letter-text").replaceChildren(...note.paragraphs.map(text => {
+    const bodyNodes = [];
+    note.paragraphs.forEach((text, i) => {
       const p = document.createElement("p");
       p.textContent = text;
-      return p;
-    }));
+      bodyNodes.push(p);
+      if (i === 1 && note.quote) {
+        const bq = document.createElement("blockquote");
+        bq.className = "reader-quote";
+        bq.textContent = note.quote;
+        bodyNodes.push(bq);
+      }
+    });
+    $("letter-text").replaceChildren(...bodyNodes);
     const prev = letters[(index - 1 + letters.length) % letters.length];
     if ($("prev-letter")) {
       $("prev-letter").href = linkTo(prev);
