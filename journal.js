@@ -2,7 +2,7 @@
 const letters = [
   {
     slug: "tide",
-    title: "落日经过这座桥",
+    title: "跨海桥、晚霞与八十拍",
     category: "随笔",
     group: "essay",
     track: 1,
@@ -20,7 +20,7 @@ const letters = [
   },
   {
     slug: "midnight",
-    title: "把末班车留给夜色",
+    title: "雨后公路与冷白售货机",
     category: "随笔",
     group: "essay",
     track: 2,
@@ -38,7 +38,7 @@ const letters = [
   },
   {
     slug: "august",
-    title: "开往八月的单程票",
+    title: "无人站台与八月积云",
     category: "随笔",
     group: "essay",
     track: 3,
@@ -56,7 +56,7 @@ const letters = [
   },
   {
     slug: "vinyl",
-    title: "屏幕角落的那张唱片",
+    title: "让播放器安静地退居角落",
     category: "建站手记",
     group: "tech",
     track: 4,
@@ -74,7 +74,7 @@ const letters = [
   },
   {
     slug: "oscillator",
-    title: "把谐波写进一张表里",
+    title: "从傅里叶公式到示波器荧光屏",
     category: "工程笔记",
     group: "tech",
     track: 2,
@@ -92,7 +92,7 @@ const letters = [
   },
   {
     slug: "local-silicon",
-    title: "在本地显存里养一台终端",
+    title: "离线显存里的命令行工坊",
     category: "工程笔记",
     group: "tech",
     track: 3,
