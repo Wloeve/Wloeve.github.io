@@ -38,3 +38,13 @@
 echo 'export {createTimeline} from "animejs";' | npx esbuild --bundle --minify --format=esm --outfile=anime-timeline.mjs
 echo 'export {default} from "lottie-web/build/player/lottie_light.js";' | npx esbuild --bundle --minify --format=esm --outfile=lottie-light.mjs
 ```
+
+### GPT 分支：体验与可访问性改进
+
+- 手记支持标题、正文与关键词检索；分类与数量随 `journal.js` 自动更新。目录显示摘要、阅读时长和配乐，阅读页提供可直接分享的文章链接。
+- 精选项目增加本站自身的开发案例。桌面手记采用随滚动保持的唱片布局，手机端使用紧凑的唱片控制区。首页景深主视觉与原画资产保持原样。
+- Spectrum 增加黑/白文字对比度参考和本机色彩口袋（最多 8 枚，支持移除与 CSS 导出），不向服务器发送收藏数据。
+- 键盘导航改进：跳过封面、导航当前状态、弹窗焦点循环/恢复、移动菜单状态，以及实验室标签的方向键切换；关闭的弹层不进入 Tab 序列。
+- 折扇的 SVG 纹理、展廊素材与实验室图像在需要时加载；隐藏页面时暂停时钟更新。首屏关键画面不延迟加载。
+
+可选回归测试（不会给站点引入构建依赖）：安装 Python Playwright 和 Chromium 后运行 `python3 _tools/smoke.py` 与 `python3 _tools/smoke.py --mobile`。脚本启动临时本地 HTTP 服务，验证交互、检查浏览器错误与横向溢出，并输出初次加载的本地资源字节数。可用 `--screenshots ./screenshots` 查看布局。

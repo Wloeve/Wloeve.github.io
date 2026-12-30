@@ -5,9 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WLOEVE // Personal Atelier</title>
   <meta name="description" content="Wloeve's Personal Atelier — Epistulae, Laboratorium, Pinacotheca（画师：大小姐）与 Nocturna 电台。" />
+  <meta name="theme-color" content="#faf7f2" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="WLOEVE // Personal Atelier" />
+  <meta property="og:description" content="个人工作室：海边手记、开源项目、原画展廊与互动实验室。" />
+  <meta property="og:url" content="https://wloeve.github.io/" />
+  <meta property="og:image" content="https://wloeve.github.io/assets/hero-banner.jpg" />
+  <link rel="canonical" href="https://wloeve.github.io/" />
   <link rel="icon" type="image/png" href="assets/logo-w.png" />
   <link rel="stylesheet" href="style.css?v=24" />
-  <link rel="stylesheet" href="atelier.css?v=8" />
+  <link rel="stylesheet" href="atelier.css?v=9" />
   <script>
     try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
     window.scrollTo(0, 0);
@@ -24,6 +31,7 @@
   </script>
 </head>
 <body>
+  <a class="skip-link" href="#/about">跳过封面，进入内容</a>
   <!-- Hairline Scroll Progress Bar -->
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
   <!-- ==================== TOP FLOATING NAVIGATION ==================== -->
@@ -71,14 +79,14 @@
         <span class="eq-bar"></span>
       </button>
 
-      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="打开导航菜单">
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="打开导航菜单" aria-expanded="false" aria-controls="mobile-drawer">
         <span></span><span></span>
       </button>
     </nav>
   </header>
 
   <!-- Mobile Navigation Drawer -->
-  <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+  <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true" role="dialog" aria-modal="true" aria-label="导航菜单" inert>
     <div class="mobile-drawer-panel">
       <div class="mobile-drawer-head">
         <span class="mono-kicker">WLOEVE // NAVIGATION</span>
@@ -374,6 +382,23 @@
         </article>
       </div>
 
+      <article class="atelier-case reveal" aria-labelledby="atelier-case-title">
+        <div class="case-graphic" aria-hidden="true">
+          <div class="case-window">
+            <div class="case-window-bar"><span></span><span></span><span></span><small>WLOEVE.GITHUB.IO</small></div>
+            <div class="case-layers"><div></div><div></div><div></div><span>WELCOME</span><b>W</b></div>
+            <div class="case-window-bottom"><span>HTML</span><span>CSS</span><span>JS</span><span>✦</span></div>
+          </div>
+        </div>
+        <div class="case-copy">
+          <div class="folio-label">04　/　BUILDING IN PUBLIC</div>
+          <h3 id="atelier-case-title">Personal Atelier</h3>
+          <p>你正在浏览的这间工作室，也是一个从零开始的前端实验。多层景深、纯静态页面、交互式实验与唱片电台，都在同一个无需构建的 GitHub Pages 项目中运行。</p>
+          <ul class="case-tags" aria-label="技术特点"><li>静态站点</li><li>Hash 路由</li><li>Web Audio</li><li>Canvas / SVG</li></ul>
+          <div class="case-actions"><a class="ink-link" href="https://github.com/Wloeve/Wloeve.github.io" target="_blank" rel="noopener noreferrer">查看源码 ↗</a><a class="under-link" href="#/projects">走进实验室 ↓</a></div>
+        </div>
+      </article>
+
       <div class="nunc-strip reveal" aria-label="此刻近况">
         <div class="nunc-head">
           <span class="folio-label">NUNC　/　PRESENTIA</span>
@@ -408,11 +433,17 @@
           <h2 id="journal-title">Epistulae</h2>
         </div>
         <div class="journal-head-right">
-          <p>四张唱片，六篇手记与工程随笔。</p>
+          <p>配一张唱片，慢慢读一封信。这里收藏海边随笔、工程笔记和建站手记。</p>
           <div class="journal-filters" role="group" aria-label="手记分类">
             <button type="button" data-filter="all" aria-pressed="true">全部 · 06</button>
             <button type="button" data-filter="essay" aria-pressed="false">随笔 · 03</button>
             <button type="button" data-filter="tech" aria-pressed="false">工程与建站 · 03</button>
+          </div>
+          <div class="journal-search">
+            <label for="journal-query" class="visually-hidden">搜索手记</label>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+            <input id="journal-query" type="search" placeholder="搜索标题、正文或关键词" autocomplete="off" spellcheck="false">
+            <button id="journal-clear" type="button" aria-label="清除搜索" hidden>✕</button>
           </div>
         </div>
       </div>
@@ -424,7 +455,11 @@
           </div>
           <button type="button" class="song-switch" id="featured-track" data-song="0"></button>
         </div>
-        <ol id="journal-list"></ol>
+        <div class="journal-index">
+          <p id="journal-results" class="journal-results" role="status" aria-live="polite"></p>
+          <ol id="journal-list"></ol>
+          <p id="journal-empty" class="journal-empty" hidden>没有找到匹配的手记。试试其他关键词，或切回「全部」。</p>
+        </div>
       </div>
     </div>
   </section>
@@ -439,7 +474,7 @@
         <div class="lab-head-right">
           <div class="lab-tabs" role="tablist" aria-label="实验切换">
             <button type="button" role="tab" id="tab-spectrum" data-lab-tab="spectrum" aria-selected="true" aria-controls="lab-panel-spectrum">01 · Spectrum</button>
-            <button type="button" role="tab" id="tab-unda" data-lab-tab="unda" aria-selected="false" aria-controls="lab-panel-unda">02 · Unda</button>
+            <button type="button" role="tab" id="tab-unda" data-lab-tab="unda" aria-selected="false" aria-controls="lab-panel-unda" tabindex="-1">02 · Unda</button>
           </div>
           <a class="under-link" href="https://github.com/Wloeve/Wloeve.github.io" target="_blank" rel="noopener noreferrer">查看本站源码 ↗</a>
         </div>
@@ -447,7 +482,7 @@
 
       <div class="lab-bench reveal" id="lab-panel-spectrum" role="tabpanel" aria-labelledby="tab-spectrum">
         <div class="lab-image">
-          <img id="sample-image" loading="lazy" decoding="async" src="assets/gallery-neon-drive.jpg" alt="Nox">
+          <img id="sample-image" loading="lazy" decoding="async" data-defer-src="assets/gallery-neon-drive.jpg" alt="Nox">
           <span id="pick-marker" aria-hidden="true"></span>
         </div>
         <div class="lab-copy">
@@ -470,8 +505,24 @@
             <button type="button" aria-pressed="false">Vespera</button>
             <button type="button" aria-pressed="false">Rosarium</button>
           </div>
+          <div class="spectrum-contrast" aria-label="文字对比度参考">
+            <span class="contrast-label">文字对比度</span>
+            <span id="contrast-dark" class="contrast-chip" aria-label="黑色文字">Aa <b>–</b></span>
+            <span id="contrast-light" class="contrast-chip" aria-label="白色文字">Aa <b>–</b></span>
+          </div>
           <span id="copy-status" role="status"></span>
         </div>
+        <details class="palette-pocket" id="palette-pocket">
+            <summary>色彩口袋 <span id="pocket-count">0 / 8</span></summary>
+            <p>收集喜欢的颜色，在这台设备上保留。普通文字对比度可参考 4.5:1。</p>
+            <div class="pocket-actions">
+              <button type="button" id="pocket-save" disabled>＋ 收藏当前色</button>
+              <button type="button" id="pocket-copy" disabled>复制收藏 CSS</button>
+            </div>
+            <ul id="pocket-list" aria-label="收藏的颜色"></ul>
+            <p id="pocket-empty">还没有收藏。试着从场景里采一枚颜色。</p>
+            <span id="pocket-status" role="status"></span>
+          </details>
       </div>
 
       <div class="lab-bench unda-bench reveal" id="lab-panel-unda" role="tabpanel" aria-labelledby="tab-unda" hidden>
@@ -532,11 +583,11 @@
     <div class="immerse-track" id="immerse-track">
       <div class="immerse-sticky">
         <div class="immerse-card" id="immerse-card">
-          <img src="assets/bg-scene-2.jpg" alt="" loading="lazy" decoding="async" class="immerse-scene-bg" aria-hidden="true" />
+          <img data-defer-src="assets/bg-scene-2.jpg" alt="" loading="lazy" decoding="async" class="immerse-scene-bg" aria-hidden="true" />
           <div class="immerse-depth-word" id="immerse-depth-word" aria-hidden="true">WLOEVE</div>
           <div class="immerse-atmo-mid" aria-hidden="true"></div>
-          <div class="immerse-char-rig" id="immerse-char-rig" style="--char-mask: url('assets/art-maid-fg.png?v=6');">
-            <img src="assets/art-maid-fg.png?v=6" alt="Wloeve" loading="lazy" decoding="async" class="immerse-character-img" />
+          <div class="immerse-char-rig" id="immerse-char-rig" data-defer-mask="assets/art-maid-fg.png?v=6">
+            <img data-defer-src="assets/art-maid-fg.png?v=6" alt="Wloeve" loading="lazy" decoding="async" class="immerse-character-img" />
             <div class="immerse-char-ambient" aria-hidden="true"></div>
             <div class="immerse-char-lightwrap" aria-hidden="true"></div>
             <div class="immerse-char-rim" aria-hidden="true"></div>
@@ -575,19 +626,19 @@
 
         <div class="archive-mini-strip" aria-label="原画速览">
           <button type="button" class="mini-art-thumb" data-open-gallery="0" title="Wloeve · 原画 01">
-            <img src="assets/art-sailor.jpg" loading="lazy" decoding="async" alt="Wloeve 原画 01" />
+            <img data-defer-src="assets/art-sailor.jpg" loading="lazy" decoding="async" alt="Wloeve 原画 01" />
             <span class="mini-art-idx" aria-hidden="true">I</span>
           </button>
           <button type="button" class="mini-art-thumb" data-open-gallery="1" title="Wloeve · 原画 02">
-            <img src="assets/art-scarf.jpg" loading="lazy" decoding="async" alt="Wloeve 原画 02" />
+            <img data-defer-src="assets/art-scarf.jpg" loading="lazy" decoding="async" alt="Wloeve 原画 02" />
             <span class="mini-art-idx" aria-hidden="true">II</span>
           </button>
           <button type="button" class="mini-art-thumb" data-open-gallery="2" title="Wloeve · 原画 03">
-            <img src="assets/art-maid.jpg" loading="lazy" decoding="async" alt="Wloeve 原画 03" />
+            <img data-defer-src="assets/art-maid.jpg" loading="lazy" decoding="async" alt="Wloeve 原画 03" />
             <span class="mini-art-idx" aria-hidden="true">III</span>
           </button>
           <button type="button" class="mini-art-thumb" data-open-gallery="3" title="Wloeve · 原画 04">
-            <img src="assets/avatar-800.webp" loading="lazy" decoding="async" alt="Wloeve 原画 04" />
+            <img data-defer-src="assets/avatar-800.webp" loading="lazy" decoding="async" alt="Wloeve 原画 04" />
             <span class="mini-art-idx" aria-hidden="true">IV</span>
           </button>
         </div>
@@ -625,10 +676,10 @@
       <!-- 01: 全宽 4 格原画展廊 -->
       <article class="bento-card bento-wide tilt-card reveal" data-bento-action="gallery">
         <div class="manga-collage" aria-hidden="true">
-          <div class="manga-panel"><img src="assets/art-sailor.jpg" alt="" loading="lazy" decoding="async" /></div>
-          <div class="manga-panel"><img src="assets/art-maid.jpg" alt="" loading="lazy" decoding="async" /></div>
-          <div class="manga-panel"><img src="assets/art-scarf.jpg" alt="" loading="lazy" decoding="async" /></div>
-          <div class="manga-panel"><img src="assets/avatar-800.webp" alt="" loading="lazy" decoding="async" /></div>
+          <div class="manga-panel"><img data-defer-src="assets/art-sailor.jpg" alt="" loading="lazy" decoding="async" /></div>
+          <div class="manga-panel"><img data-defer-src="assets/art-maid.jpg" alt="" loading="lazy" decoding="async" /></div>
+          <div class="manga-panel"><img data-defer-src="assets/art-scarf.jpg" alt="" loading="lazy" decoding="async" /></div>
+          <div class="manga-panel"><img data-defer-src="assets/avatar-800.webp" alt="" loading="lazy" decoding="async" /></div>
         </div>
 
         <div class="bento-glass-head bento-head-compact">
@@ -644,16 +695,16 @@
 
       <!-- 02: 左侧跨两行 — Nocturna（加载真实专辑封面封套 + 旋转红胶） -->
       <article class="bento-card bento-tall bento-vinyl-art tilt-card reveal" data-bento-action="audio">
-        <img src="assets/cover-bgm-1.jpg" alt="" class="bento-album-aura" id="bento-album-aura" aria-hidden="true" />
+        <img src="assets/cover-bgm-1.jpg" alt="" class="bento-album-aura" id="bento-album-aura" loading="lazy" decoding="async" aria-hidden="true" />
         <div class="card-vinyl-stage" id="card-vinyl-stage" aria-hidden="true">
           <div class="card-album-sleeve">
-            <img src="assets/cover-bgm-1.jpg" alt="" id="bento-vinyl-sleeve" />
+            <img src="assets/cover-bgm-1.jpg" alt="" id="bento-vinyl-sleeve" loading="lazy" decoding="async" />
           </div>
           <div class="card-vinyl-disc">
             <div class="card-vinyl-grooves"></div>
             <div class="card-vinyl-sheen"></div>
             <div class="card-vinyl-label">
-              <img src="assets/cover-bgm-1.jpg" alt="" id="bento-vinyl-label" />
+              <img src="assets/cover-bgm-1.jpg" alt="" id="bento-vinyl-label" loading="lazy" decoding="async" />
               <span class="card-vinyl-pin"></span>
             </div>
           </div>
@@ -677,10 +728,10 @@
       <!-- 03: 右上 — Flabellum -->
       <article class="bento-card bento-std bento-fan-card tilt-card reveal" data-bento-action="fan">
         <div class="mini-fan-art" aria-hidden="true">
-          <span class="mf-leaf mf-1"><img src="assets/art-sailor.jpg" alt="" loading="lazy" decoding="async" /></span>
-          <span class="mf-leaf mf-2"><img src="assets/art-maid.jpg" alt="" loading="lazy" decoding="async" /></span>
-          <span class="mf-leaf mf-3"><img src="assets/art-scarf.jpg" alt="" loading="lazy" decoding="async" /></span>
-          <span class="mf-leaf mf-4"><img src="assets/avatar-800.webp" alt="" loading="lazy" decoding="async" /></span>
+          <span class="mf-leaf mf-1"><img data-defer-src="assets/art-sailor.jpg" alt="" loading="lazy" decoding="async" /></span>
+          <span class="mf-leaf mf-2"><img data-defer-src="assets/art-maid.jpg" alt="" loading="lazy" decoding="async" /></span>
+          <span class="mf-leaf mf-3"><img data-defer-src="assets/art-scarf.jpg" alt="" loading="lazy" decoding="async" /></span>
+          <span class="mf-leaf mf-4"><img data-defer-src="assets/avatar-800.webp" alt="" loading="lazy" decoding="async" /></span>
         </div>
         <div class="bento-bottom-scrim" aria-hidden="true"></div>
         <span class="bento-outline-badge">FLABELLUM</span>
@@ -923,7 +974,11 @@
       <h1 id="letter-title" tabindex="-1"></h1>
       <p class="reader-dek" id="letter-dek"></p>
       <div class="reader-meta" id="letter-meta"></div>
-      <button type="button" id="letter-track" class="song-switch" data-song="0"></button>
+      <div class="reader-actions">
+        <button type="button" id="letter-track" class="song-switch" data-song="0"></button>
+        <button type="button" id="letter-copy" class="reader-copy"><span aria-hidden="true">↗</span> 复制文章链接</button>
+        <span id="letter-copy-status" role="status" aria-live="polite"></span>
+      </div>
       <img id="letter-art" alt="">
       <div id="letter-text"></div>
       <nav aria-label="手记翻页">
@@ -1080,7 +1135,7 @@
   </aside>
 
   <!-- ==================== MODAL 1: 「扇面画屏」高定折扇封面切换器 ==================== -->
-  <div class="overlay-modal fan-modal" id="fan-modal" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="overlay-modal fan-modal" id="fan-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Flabellum · 切换封面" inert>
     <div class="fan-backdrop" data-close-modal="fan-modal"></div>
     <div class="fan-bg-stage" aria-hidden="true">
       <img src="assets/bg-scene-1.jpg" alt="" class="fan-preview-bg" id="fan-preview-bg" />
@@ -1107,16 +1162,16 @@
           <defs>
             <!-- Calibrated userSpaceOnUse crops so each face sits cleanly in the wide upper arc -->
             <pattern id="fan-pat-0" patternUnits="userSpaceOnUse" x="64" y="68" width="272" height="362">
-              <image href="assets/art-sailor.jpg" width="272" height="362" preserveAspectRatio="xMidYMin slice"/>
+              <image data-fan-src="assets/art-sailor.jpg" width="272" height="362" preserveAspectRatio="xMidYMin slice"/>
             </pattern>
             <pattern id="fan-pat-1" patternUnits="userSpaceOnUse" x="184" y="32" width="218" height="290">
-              <image href="assets/art-maid.jpg" width="218" height="290" preserveAspectRatio="xMidYMin slice"/>
+              <image data-fan-src="assets/art-maid.jpg" width="218" height="290" preserveAspectRatio="xMidYMin slice"/>
             </pattern>
             <pattern id="fan-pat-2" patternUnits="userSpaceOnUse" x="342" y="34" width="256" height="256">
-              <image href="assets/art-scarf.jpg" width="256" height="256" preserveAspectRatio="xMidYMid slice"/>
+              <image data-fan-src="assets/art-scarf.jpg" width="256" height="256" preserveAspectRatio="xMidYMid slice"/>
             </pattern>
             <pattern id="fan-pat-3" patternUnits="userSpaceOnUse" x="430" y="76" width="268" height="268">
-              <image href="assets/avatar-800.webp" width="268" height="268" preserveAspectRatio="xMidYMid slice"/>
+              <image data-fan-src="assets/avatar-800.webp" width="268" height="268" preserveAspectRatio="xMidYMid slice"/>
             </pattern>
             <linearGradient id="fan-rib-grad" x1="0%" y1="0%" x2="0%" y2="100%">
               <stop offset="0%" stop-color="#f7e3c2" stop-opacity="0.92"/>
@@ -1219,7 +1274,7 @@
   </div>
 
   <!-- ==================== MODAL 2: 午夜红胶电台（内置真实专辑封面 + FFT） ==================== -->
-  <div class="overlay-modal soft-modal" id="audio-modal" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="overlay-modal soft-modal" id="audio-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Nocturna · 电台" inert>
     <div class="modal-backdrop" data-close-modal="audio-modal"></div>
     <div class="modal-sheet audio-sheet">
       <div class="modal-head">
@@ -1294,12 +1349,12 @@
   </div>
 
   <!-- ==================== MODAL 3: 结尾彩蛋 · GEMINI 幕后小手记 ==================== -->
-  <div class="overlay-modal soft-modal" id="gemini-modal" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="overlay-modal soft-modal" id="gemini-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Postscriptum · 幕后手记" inert>
     <div class="modal-backdrop" data-close-modal="gemini-modal"></div>
     <div class="sprite-sheet">
       <div class="sprite-head">
         <div class="sprite-id">
-          <img src="assets/gemini-chibi-float.png" alt="Gemini" class="sprite-avatar" />
+          <img src="assets/gemini-chibi-float.png" alt="Gemini" class="sprite-avatar" loading="lazy" decoding="async" />
           <div>
             <span class="mono-kicker">POSTSCRIPTUM · GEMINI ✦</span>
             <h3>Postscriptum · Gemini</h3>
@@ -1333,7 +1388,7 @@
   </div>
 
   <!-- ==================== MODAL 4: Votum ==================== -->
-  <div class="overlay-modal soft-modal" id="wish-modal" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="overlay-modal soft-modal" id="wish-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Votum · 心愿" inert>
     <div class="modal-backdrop" data-close-modal="wish-modal"></div>
     <div class="modal-sheet wish-sheet">
       <div class="modal-head">
@@ -1352,7 +1407,7 @@
   </div>
 
   <!-- ==================== MODAL 5: Claviatura ==================== -->
-  <div class="overlay-modal soft-modal" id="piano-modal" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="overlay-modal soft-modal" id="piano-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Claviatura · 电钢" inert>
     <div class="modal-backdrop" data-close-modal="piano-modal"></div>
     <div class="modal-sheet piano-sheet">
       <div class="modal-head">
@@ -1398,7 +1453,7 @@
   </div>
 
   <!-- ==================== MODAL 6: Horologium ==================== -->
-  <div class="overlay-modal soft-modal" id="timer-modal" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="overlay-modal soft-modal" id="timer-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Horologium · 专注计时" inert>
     <div class="modal-backdrop" data-close-modal="timer-modal"></div>
     <div class="modal-sheet timer-sheet">
       <div class="modal-head">
@@ -1434,7 +1489,7 @@
   </div>
 
   <!-- ==================== MODAL 7: Sortes 说明书 ==================== -->
-  <div class="overlay-modal soft-modal" id="manual-modal" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="overlay-modal soft-modal" id="manual-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Manuale · 彩蛋说明" inert>
     <div class="modal-backdrop" data-close-modal="manual-modal"></div>
     <div class="notebook-sheet">
       <div class="notebook-head">
@@ -1456,7 +1511,7 @@
   </div>
 
   <!-- ==================== MODAL 8: SLOT 结果卡 ==================== -->
-  <div class="overlay-modal soft-modal" id="prize-modal" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="overlay-modal soft-modal" id="prize-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Sortes · 抽取结果" inert>
     <div class="modal-backdrop" data-close-modal="prize-modal"></div>
     <div class="prize-sheet">
       <div class="prize-top">
@@ -1473,7 +1528,7 @@
   </div>
 
   <!-- ==================== MODAL 9: 全屏原画灯箱 ==================== -->
-  <div class="overlay-modal lightbox-modal" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="overlay-modal lightbox-modal" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="原画灯箱" inert>
     <div class="fan-backdrop" data-close-modal="lightbox"></div>
     <div class="lb-dialog">
       <button type="button" class="fan-close-btn lb-close" data-close-modal="lightbox" aria-label="关闭大图">✕</button>
@@ -1489,7 +1544,7 @@
   </div>
 
   <!-- ==================== MODAL 10: Index 命令面板 (⌘K / /) ==================== -->
-  <div class="overlay-modal soft-modal cmd-modal" id="index-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Index 命令面板">
+  <div class="overlay-modal soft-modal cmd-modal" id="index-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Index 命令面板" inert>
     <div class="modal-backdrop" data-close-modal="index-modal"></div>
     <div class="cmd-sheet">
       <div class="cmd-input-row">
@@ -1517,8 +1572,8 @@
 
   <script src="vendor/motion-mini.js"></script>
   <script src="journal.js?v=5"></script>
-  <script src="atelier.js?v=8"></script>
+  <script src="atelier.js?v=9"></script>
   <script src="illustrations.js?v=2" defer></script>
-  <script src="app.js?v=25"></script>
+  <script src="app.js?v=26"></script>
 </body>
 </html>

@@ -86,6 +86,11 @@ function initAtelier({
   const linkTo = note => "#/journal/" + note.slug;
   const rows = [];
   const rowItems = [];
+  const readingStats = note => {
+    const chars = (note.paragraphs.join("") + (note.quote || "")).replace(/\s+/g, "").length;
+    return { chars, mins: Math.max(1, Math.ceil(chars / 320)) };
+  };
+  const searchable = letters.map(note => [note.title, note.dek, note.category, note.slug, note.quote, ...note.paragraphs, tracks[note.track - 1].short].join(" ").toLocaleLowerCase());
   letters.forEach((note, index) => {
     const row = document.createElement("li");
     row.dataset.group = note.group || "essay";
@@ -99,8 +104,11 @@ function initAtelier({
     const title = document.createElement("strong");
     title.textContent = note.title;
     const sub = document.createElement("small");
-    sub.textContent = note.category + "　/　♫ " + tracks[note.track - 1].short;
-    link.append(title, sub);
+    sub.textContent = note.category + " · " + readingStats(note).mins + " 分钟 · ♫ " + tracks[note.track - 1].short;
+    const dek = document.createElement("span");
+    dek.className = "journal-dek";
+    dek.textContent = note.dek || "";
+    link.append(title, sub, dek);
     row.append(select, link);
     $("journal-list").append(row);
     rows.push(select);
@@ -108,15 +116,39 @@ function initAtelier({
   });
 
   const filterButtons = document.querySelectorAll(".journal-filters button[data-filter]");
+  const queryInput = $("journal-query");
+  const clearQuery = $("journal-clear");
+  let filterGroup = "all";
+  function filterJournal() {
+    const words = queryInput.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    let count = 0;
+    rowItems.forEach((row, i) => {
+      const matchesGroup = filterGroup === "all" || row.dataset.group === filterGroup;
+      row.hidden = !matchesGroup || !words.every(word => searchable[i].includes(word));
+      if (!row.hidden) count++;
+    });
+    $("journal-results").textContent = `${count} / ${letters.length} 篇手记`;
+    $("journal-empty").hidden = count !== 0;
+    clearQuery.hidden = queryInput.value.length === 0;
+  }
   filterButtons.forEach(btn => {
+    const group = btn.dataset.filter;
+    const label = btn.textContent.split(" · ")[0];
+    const count = letters.filter(note => group === "all" || (note.group || "essay") === group).length;
+    btn.textContent = `${label} · ${number(count)}`;
     btn.addEventListener("click", () => {
-      const group = btn.dataset.filter;
+      filterGroup = group;
       filterButtons.forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
-      rowItems.forEach(row => {
-        row.hidden = group !== "all" && row.dataset.group !== group;
-      });
+      filterJournal();
     });
   });
+  queryInput.addEventListener("input", filterJournal);
+  clearQuery.addEventListener("click", () => {
+    queryInput.value = "";
+    filterJournal();
+    queryInput.focus();
+  });
+  filterJournal();
 
   function feature(index, animate = true) {
     const track = letters[index].track - 1;
@@ -151,7 +183,29 @@ function initAtelier({
   });
 
   const siteTitle = document.title;
+  let activeLetter = null;
+  $("letter-copy").addEventListener("click", async () => {
+    if (!activeLetter) return;
+    const url = new URL(linkTo(activeLetter), location.href).href;
+    const status = $("letter-copy-status");
+    try {
+      await navigator.clipboard.writeText(url);
+      status.textContent = "链接已复制";
+    } catch {
+      // In restricted/non-secure contexts, expose the exact URL for manual copying.
+      const field = document.createElement("input");
+      field.type = "url";
+      field.readOnly = true;
+      field.value = url;
+      field.setAttribute("aria-label", "文章分享链接");
+      status.replaceChildren(field);
+      field.focus();
+      field.select();
+    }
+  });
   function read(note) {
+    activeLetter = note;
+    $("letter-copy-status").replaceChildren();
     const index = letters.indexOf(note);
     feature(index, false);
     document.title = note.title + " · Wloeve";
@@ -161,8 +215,7 @@ function initAtelier({
       $("letter-dek").textContent = note.dek || "";
       $("letter-dek").hidden = !note.dek;
     }
-    const chars = (note.paragraphs.join("") + (note.quote || "")).replace(/\s+/g, "").length;
-    const mins = Math.max(1, Math.ceil(chars / 320));
+    const { chars, mins } = readingStats(note);
     if ($("letter-meta")) $("letter-meta").textContent = chars + " 字 · 约 " + mins + " 分钟阅读 · ♫ " + tracks[note.track - 1].short;
     $("letter-track").dataset.song = note.track - 1;
     syncAudioUI();
@@ -261,8 +314,8 @@ function initAtelier({
   const panelUnda = $("lab-panel-unda");
   function switchLabTab(tab, scroll = false) {
     const isUnda = tab === "unda";
-    if (tabSpectrum) tabSpectrum.setAttribute("aria-selected", String(!isUnda));
-    if (tabUnda) tabUnda.setAttribute("aria-selected", String(isUnda));
+    if (tabSpectrum) { tabSpectrum.setAttribute("aria-selected", String(!isUnda)); tabSpectrum.tabIndex = isUnda ? -1 : 0; }
+    if (tabUnda) { tabUnda.setAttribute("aria-selected", String(isUnda)); tabUnda.tabIndex = isUnda ? 0 : -1; }
     if (panelSpectrum) panelSpectrum.hidden = isUnda;
     if (panelUnda) panelUnda.hidden = !isUnda;
     undaCtrl.setActive(isUnda);
@@ -277,6 +330,13 @@ function initAtelier({
   }
   if (tabSpectrum) tabSpectrum.onclick = () => switchLabTab("spectrum");
   if (tabUnda) tabUnda.onclick = () => switchLabTab("unda");
+  [tabSpectrum, tabUnda].forEach(tab => tab.addEventListener("keydown", event => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const target = event.key === "Home" ? tabSpectrum : event.key === "End" ? tabUnda : tab === tabSpectrum ? tabUnda : tabSpectrum;
+    switchLabTab(target.dataset.labTab);
+    target.focus();
+  }));
   if ($("open-unda-from-work")) $("open-unda-from-work").onclick = () => switchLabTab("unda", true);
 
   initCommandPalette({
@@ -338,6 +398,83 @@ function initSampler() {
   let ready = false;
   let selected = points[2];
   let paletteColors = [];
+  const pocketKey = "wloeve_spectrum_pocket_v1";
+  const pocketList = document.getElementById("pocket-list");
+  const pocketSave = document.getElementById("pocket-save");
+  const pocketCopy = document.getElementById("pocket-copy");
+  const pocketStatus = document.getElementById("pocket-status");
+  let pocket = [];
+  try {
+    const saved = JSON.parse(localStorage.getItem(pocketKey) || "[]");
+    if (Array.isArray(saved)) pocket = [...new Set(saved.filter(hex => typeof hex === "string" && /^#[0-9A-F]{6}$/i.test(hex)).map(hex => hex.toUpperCase()))].slice(0, 8);
+  } catch {}
+  function luminance(hex) {
+    const linear = [1, 3, 5].map(i => {
+      const s = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return s <= .04045 ? s / 12.92 : ((s + .055) / 1.055) ** 2.4;
+    });
+    return .2126 * linear[0] + .7152 * linear[1] + .0722 * linear[2];
+  }
+  function contrast(hex) {
+    const lightness = luminance(hex);
+    return { dark: (lightness + .05) / .05, light: 1.05 / (lightness + .05) };
+  }
+  function showContrast(hex) {
+    const ratios = contrast(hex);
+    for (const [id, ink, ratio] of [["contrast-dark", "#000", ratios.dark], ["contrast-light", "#fff", ratios.light]]) {
+      const chip = document.getElementById(id);
+      chip.style.background = hex; chip.style.color = ink;
+      chip.querySelector("b").textContent = ratio.toFixed(2) + ":1";
+      chip.title = (ratio >= 4.5 ? "达到普通文字 4.5:1 参考值" : "低于普通文字 4.5:1 参考值");
+    }
+  }
+  function syncPocketSave() {
+    pocketSave.disabled = !ready || pocket.includes(value.value) || pocket.length >= 8;
+    pocketSave.textContent = pocket.includes(value.value) ? "✓ 已收藏" : pocket.length >= 8 ? "已收藏 8 枚" : "＋ 收藏当前色";
+  }
+  function persistPocket() {
+    try { localStorage.setItem(pocketKey, JSON.stringify(pocket)); return true; } catch { return false; }
+  }
+  function renderPocket() {
+    const nodes = pocket.map(hex => {
+      const li = document.createElement("li");
+      const copy = document.createElement("button");
+      copy.type = "button"; copy.className = "pocket-swatch"; copy.textContent = hex;
+      copy.style.background = hex; copy.style.color = contrast(hex).dark >= contrast(hex).light ? "#000" : "#fff";
+      copy.setAttribute("aria-label", "复制收藏颜色 " + hex);
+      copy.onclick = async () => {
+        try { await navigator.clipboard.writeText(hex); pocketStatus.textContent = "已复制 " + hex; }
+        catch { pocketStatus.textContent = hex; }
+      };
+      const remove = document.createElement("button");
+      remove.type = "button"; remove.className = "pocket-remove"; remove.textContent = "×";
+      remove.setAttribute("aria-label", "移除收藏颜色 " + hex);
+      remove.onclick = () => {
+        pocket = pocket.filter(color => color !== hex);
+        pocketStatus.textContent = persistPocket() ? "已移除 " + hex : "已移除；浏览器未允许保存到下次访问";
+        renderPocket();
+        (pocketList.querySelector("button") || pocketSave).focus();
+      };
+      li.append(copy, remove); return li;
+    });
+    pocketList.replaceChildren(...nodes);
+    document.getElementById("pocket-count").textContent = `${pocket.length} / 8`;
+    document.getElementById("pocket-empty").hidden = pocket.length !== 0;
+    pocketCopy.disabled = pocket.length === 0;
+    syncPocketSave();
+  }
+  pocketSave.onclick = () => {
+    if (!ready || pocket.length >= 8 || pocket.includes(value.value)) return;
+    pocket.push(value.value);
+    pocketStatus.textContent = persistPocket() ? "已收藏 " + value.value : "已收藏；浏览器未允许保存到下次访问";
+    renderPocket();
+  };
+  pocketCopy.onclick = async () => {
+    const css = ":root {\n" + pocket.map((hex, i) => `  --pocket-${i + 1}: ${hex};`).join("\n") + "\n}";
+    try { await navigator.clipboard.writeText(css); pocketStatus.textContent = "已复制收藏 CSS"; }
+    catch { pocketStatus.textContent = pocket.join(" · "); }
+  };
+  renderPocket();
 
   function colorAt(x, y) {
     // Reverse the centered object-fit: cover crop to sample the visible pixels.
@@ -358,6 +495,8 @@ function initSampler() {
     marker.style.left = x * 100 + "%";
     marker.style.top = y * 100 + "%";
     marker.hidden = false;
+    showContrast(picked.hex);
+    syncPocketSave();
     status.textContent = "";
   }
   function sample() {
@@ -400,6 +539,8 @@ function initSampler() {
       marker.hidden = true;
       selected = points[2];
       ready = false;
+      syncPocketSave();
+      delete image.dataset.deferSrc;
       image.src = "assets/" + scenes[i][0];
       image.alt = scenes[i][1];
     };

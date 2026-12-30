@@ -70,7 +70,7 @@
 
   document.addEventListener("click", (e) => {
     if (e.target.closest("button, a.explore-pill, .plaza-card, .bento-card")) {
-      if (Math.random() < 0.42) spawnGemSpark(e.clientX, e.clientY);
+      if (e.detail && !matchMedia("(prefers-reduced-motion: reduce)").matches && Math.random() < 0.42) spawnGemSpark(e.clientX, e.clientY);
     }
   });
 
@@ -84,8 +84,17 @@
     if ($("nav-clock")) $("nav-clock").textContent = hm;
     if ($("pulse-clock")) $("pulse-clock").textContent = hms;
   };
-  updateClocks();
-  setInterval(updateClocks, 1000);
+  let clockTimer = null;
+  function syncClock() {
+    clearInterval(clockTimer);
+    clockTimer = null;
+    if (!document.hidden) {
+      updateClocks();
+      clockTimer = setInterval(updateClocks, 1000);
+    }
+  }
+  syncClock();
+  document.addEventListener("visibilitychange", syncClock);
 
   const visits = Number(storageGet("wloeve_visits_v13") || storageGet("wloeve_visits_v12") || "0") + 1;
   storageSet("wloeve_visits_v13", String(visits));
@@ -97,14 +106,75 @@
       delete img.dataset.src;
     });
   };
+  const mobileDrawer = $("mobile-drawer");
+  const menuButton = $("mobile-menu-btn");
+  const overlayStack = [];
+  const openers = new WeakMap();
+  const currentOverlay = () => overlayStack.at(-1) || null;
+  const focusableSelector = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+  const focusable = el => [...el.querySelectorAll(focusableSelector)].filter(node =>
+    node.tabIndex >= 0 && node.getClientRects().length && getComputedStyle(node).visibility !== "hidden" && !node.closest('[hidden],[inert],[aria-hidden="true"]'));
+  const focusElement = el => {
+    if (!el || !el.isConnected || el.closest('[inert],[hidden]')) return;
+    try { el.focus({ preventScroll: true }); } catch { el.focus(); }
+  };
+  function syncOverlays() {
+    const top = currentOverlay();
+    for (const child of document.body.children) {
+      if (child.matches('.overlay-modal,.mobile-drawer')) {
+        child.inert = child !== top;
+        child.setAttribute('aria-hidden', String(child !== top));
+      } else if (child.matches('header,main,footer,aside,.skip-link')) {
+        child.inert = !!top;
+      }
+    }
+    document.body.style.overflow = top ? "hidden" : "";
+    menuButton.setAttribute('aria-expanded', String(mobileDrawer.classList.contains('open')));
+    syncAnimationLoops();
+  }
+  function showOverlay(el, opener) {
+    if (currentOverlay() === el) return;
+    if (!overlayStack.includes(el)) {
+      openers.set(el, opener || document.activeElement);
+      overlayStack.push(el);
+    }
+    el.classList.add('open');
+    syncOverlays();
+    const first = el.id === 'index-modal' ? $("cmd-input") : focusable(el)[0];
+    if (!first) el.tabIndex = -1;
+    focusElement(first || el);
+  }
+  function hideOverlay(el, { restore = true } = {}) {
+    const idx = overlayStack.indexOf(el);
+    if (idx < 0) return;
+    const wasTop = currentOverlay() === el;
+    overlayStack.splice(idx, 1);
+    el.classList.remove('open', 'fan-interactive');
+    const opener = openers.get(el);
+    openers.delete(el);
+    syncOverlays();
+    if (!restore || !wasTop) return;
+    const top = currentOverlay();
+    if (opener && (!top || top.contains(opener))) focusElement(opener);
+    else if (top) focusElement(focusable(top)[0] || top);
+  }
   const openModal = (id) => {
     const el = $(id);
     if (!el) return;
+    let opener = document.activeElement;
+    const previous = currentOverlay();
+    if (previous && previous !== el) {
+      opener = previous === mobileDrawer ? menuButton : openers.get(previous) || opener;
+      hideOverlay(previous, { restore: false });
+    }
     if (id === "audio-modal") loadTrackCovers();
-    el.classList.add("open");
-    el.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
-    syncAnimationLoops();
+    if (id === "fan-modal") {
+      el.querySelectorAll('image[data-fan-src]').forEach(image => {
+        image.setAttribute('href', image.dataset.fanSrc);
+        delete image.dataset.fanSrc;
+      });
+    }
+    showOverlay(el, opener);
     if (id === "fan-modal") {
       el.classList.remove("fan-interactive");
       setTimeout(() => {
@@ -112,32 +182,34 @@
       }, 560);
     }
   };
-
   const closeModal = (id) => {
     const el = $(id);
-    if (!el) return;
-    el.classList.remove("open", "fan-interactive");
-    el.setAttribute("aria-hidden", "true");
-    if (!document.querySelector(".overlay-modal.open")) {
-      document.body.style.overflow = "";
-    }
-    syncAnimationLoops();
+    if (el) hideOverlay(el);
   };
 
   document.querySelectorAll("[data-close-modal]").forEach((btn) => {
     btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
   });
 
-  const mobileDrawer = $("mobile-drawer");
-  const toggleDrawer = (open) => {
-    mobileDrawer.classList.toggle("open", open);
-    mobileDrawer.setAttribute("aria-hidden", String(!open));
-    syncAnimationLoops();
+  const toggleDrawer = (open, restore = true) => {
+    if (open) showOverlay(mobileDrawer, menuButton);
+    else hideOverlay(mobileDrawer, { restore });
   };
-  $("mobile-menu-btn").addEventListener("click", () => toggleDrawer(true));
+  menuButton.addEventListener("click", () => toggleDrawer(true));
   $("mobile-drawer-close").addEventListener("click", () => toggleDrawer(false));
   mobileDrawer.addEventListener("click", (e) => {
-    if (e.target === mobileDrawer || e.target.classList.contains("drawer-link")) toggleDrawer(false);
+    if (e.target === mobileDrawer) toggleDrawer(false);
+    else if (e.target.closest('a.drawer-link')) toggleDrawer(false, false);
+  });
+  // Keep keyboard focus in the active dialog; closed dialogs are inert even during fading.
+  document.addEventListener('keydown', e => {
+    const top = currentOverlay();
+    if (!top || e.key !== 'Tab') return;
+    const controls = focusable(top);
+    if (!controls.length) { e.preventDefault(); focusElement(top); return; }
+    const first = controls[0], last = controls.at(-1), active = document.activeElement;
+    if (e.shiftKey && (active === first || !top.contains(active))) { e.preventDefault(); focusElement(last); }
+    else if (!e.shiftKey && (active === last || !top.contains(active))) { e.preventDefault(); focusElement(first); }
   });
 
   /* ========================================================================
@@ -259,7 +331,12 @@
       heroVisible = inHero;
       syncAnimationLoops();
     }
-    navSpyLinks.forEach((lnk) => lnk.classList.toggle("active", lnk.dataset.section === activeId));
+    navSpyLinks.forEach(lnk => {
+      const active = lnk.dataset.section === activeId;
+      if (lnk.classList.contains("active") !== active) lnk.classList.toggle("active", active);
+      if (active && lnk.getAttribute("aria-current") !== "location") lnk.setAttribute("aria-current", "location");
+      if (!active && lnk.hasAttribute("aria-current")) lnk.removeAttribute("aria-current");
+    });
 
     if (reading) return;
 
@@ -323,6 +400,29 @@
   };
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onScroll, { passive: true });
+
+  // Hidden SVG textures and section-specific masks are otherwise fetched at first paint.
+  // Hydrate only when the containing section is near the viewport, including deep links.
+  function loadSectionMedia(section) {
+    section.querySelectorAll('img[data-defer-src]').forEach(img => {
+      if (!img.getAttribute('src')) img.src = img.dataset.deferSrc;
+      delete img.dataset.deferSrc;
+    });
+    section.querySelectorAll('[data-defer-mask]').forEach(el => {
+      el.style.setProperty('--char-mask', `url('${el.dataset.deferMask}')`);
+      delete el.dataset.deferMask;
+    });
+  }
+  const delayedSections = [...document.querySelectorAll('#home section')].filter(section => section.querySelector('[data-defer-src],[data-defer-mask]'));
+  if ('IntersectionObserver' in window) {
+    const mediaObserver = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) {
+        loadSectionMedia(entry.target);
+        mediaObserver.unobserve(entry.target);
+      }
+    }, { rootMargin: '480px 0px', threshold: 0 });
+    delayedSections.forEach(section => mediaObserver.observe(section));
+  } else delayedSections.forEach(loadSectionMedia);
 
   // Staggered scroll reveals for Bento cards, Archive thumbs & Colophon items
   document.querySelectorAll(".bento-card.reveal").forEach((card, i) => {
@@ -1567,20 +1667,21 @@
      11. Global Keyboard Shortcuts
      ======================================================================== */
   window.addEventListener("keydown", (e) => {
+    if (e.defaultPrevented) return;
     if (e.key === "Escape") {
-      document.querySelectorAll(".overlay-modal.open").forEach((m) => closeModal(m.id));
-      toggleDrawer(false);
-      setFpExpanded(false);
+      const top = currentOverlay();
+      if (top) { e.preventDefault(); hideOverlay(top); }
+      else setFpExpanded(false);
       return;
     }
-    if ($("fan-modal").classList.contains("open")) {
+    if (currentOverlay()?.id === "fan-modal") {
       if (e.key === "ArrowLeft") {
         e.preventDefault();
         syncFanUI(previewCoverIdx - 1, true);
       } else if (e.key === "ArrowRight") {
         e.preventDefault();
         syncFanUI(previewCoverIdx + 1, true);
-      } else if (e.key === "Enter") {
+      } else if (e.key === "Enter" && !e.target.closest('button,a,input,[role="button"]')) {
         e.preventDefault();
         applyHeroCover(previewCoverIdx, true);
         playTone(659.25, 0.35, "bell");
@@ -1588,12 +1689,12 @@
       }
       return;
     }
-    if ($("lightbox").classList.contains("open")) {
+    if (currentOverlay()?.id === "lightbox") {
       if (e.key === "ArrowLeft") $("lb-prev").click();
       if (e.key === "ArrowRight") $("lb-next").click();
       return;
     }
-    if ($("piano-modal").classList.contains("open")) {
+    if (currentOverlay()?.id === "piano-modal") {
       if (e.repeat || e.target.tagName === "INPUT") return;
       const el = keyMap.get(e.key.toLowerCase());
       if (el) triggerKey(el);
@@ -1625,8 +1726,7 @@
         stopPlayer();
       },
       closeOverlays() {
-        document.querySelectorAll(".overlay-modal.open").forEach(m => closeModal(m.id));
-        toggleDrawer(false);
+        while (currentOverlay()) hideOverlay(currentOverlay(), { restore: false });
         setFpExpanded(false);
       }
     });
