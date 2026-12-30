@@ -6,10 +6,8 @@
   <title>WLOEVE // Personal Atelier</title>
   <meta name="description" content="Wloeve's Personal Atelier — Epistulae, Laboratorium, Pinacotheca（画师：大小姐）与 Nocturna 电台。" />
   <link rel="icon" type="image/svg+xml" href="assets/logo/favicon.svg" />
-  <link rel="preload" as="image" href="assets/bg-scene-1.jpg" fetchpriority="high" />
-  <link rel="preload" as="image" href="assets/art-sailor-fg.png?v=4" fetchpriority="high" />
-  <link rel="stylesheet" href="style.css?v=25" />
-  <link rel="stylesheet" href="atelier.css?v=9" />
+  <link rel="stylesheet" href="style.css?v=26" />
+  <link rel="stylesheet" href="atelier.css?v=10" />
   <script>
     try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
     window.scrollTo(0, 0);
@@ -116,7 +114,7 @@
   <section class="hero-section" id="hero" data-theme="scene1">
     <!-- 底层暗墨大标题：滚动斜切后与顶层主标识无缝叠合 -->
     <div class="hero-title-under hero-brand-lockup" aria-hidden="true">
-      <img src="assets/logo-w.png" alt="" class="hero-logo-w" />
+      <img alt="" class="hero-logo-w" id="hero-logo-under" />
       <svg class="hero-logo-rest" viewBox="4 17.2 303 73.2" aria-hidden="true">
         <defs>
           <linearGradient id="brand-silver-under" x1="8%" y1="0%" x2="92%" y2="100%">
@@ -157,13 +155,29 @@
 
       <!-- Layer 4: 画师原画前景 + 3 重轮廓遮罩环境光影融合层 -->
       <div class="hero-plane-fg" id="hero-plane-fg">
-        <div class="hero-char-rig theme-scene1" id="hero-char-rig" style="--char-mask: url('assets/art-sailor-fg.png?v=4');">
+        <div class="hero-char-rig theme-scene1" id="hero-char-rig">
           <img
             src="assets/art-sailor-fg.png?v=4"
             alt="Wloeve"
             fetchpriority="high" class="hero-character-img"
             id="hero-fg-img"
           />
+          <script>
+            (function () {
+              var img = document.getElementById("hero-fg-img");
+              var rig = document.getElementById("hero-char-rig");
+              function applyMask() {
+                if (!img.naturalWidth || !rig) return;
+                var canvas = document.createElement("canvas");
+                canvas.width = img.naturalWidth;
+                canvas.height = img.naturalHeight;
+                canvas.getContext("2d").drawImage(img, 0, 0);
+                rig.style.setProperty("--char-mask", "url(" + canvas.toDataURL("image/png") + ")");
+              }
+              if (img.complete && img.naturalWidth) applyMask();
+              else img.addEventListener("load", applyMask);
+            })();
+          </script>
           <!-- 1) 环境色温与暗部投影融合（multiply） -->
           <div class="hero-char-ambient" aria-hidden="true"></div>
           <!-- 2) 方向性主光柔光包裹（soft-light） -->
@@ -209,7 +223,7 @@
         </div>
 
         <div class="hero-title-over hero-brand-lockup" aria-label="WLOEVE">
-          <img src="assets/logo-w.png" alt="W" class="hero-logo-w" />
+          <img src="assets/logo-w.png" alt="W" class="hero-logo-w" id="hero-logo-over" fetchpriority="high" />
           <svg class="hero-logo-rest" viewBox="4 17.2 303 73.2" aria-hidden="true">
             <defs>
               <linearGradient id="brand-silver-over" x1="8%" y1="0%" x2="92%" y2="100%">
@@ -233,7 +247,7 @@
     <div class="folio-inner">
       <div class="intro-text reveal">
         <div lang="en">
-          <div class="folio-label"><img src="assets/logo-w-160.webp" width="54" height="45" alt="" decoding="async"> Wloeve · Student &amp; Tinkerer</div>
+          <div class="folio-label"><img data-src="assets/logo-w-160.webp" width="54" height="45" alt="" decoding="async"> Wloeve · Student &amp; Tinkerer</div>
           <h2 id="intro-title">This Is <em>Wloeve<svg viewBox="0 0 240 22" aria-hidden="true"><path pathLength="1" d="M4 16Q111 -2 234 8Q183 9 139 18"/></svg></em></h2>
           <p>Tinkering with low-level code, embedded systems, and local AI.</p>
           <p>When not debugging, probably lost in City Pop, sci-fi, or a cup of flat white.</p>
@@ -252,8 +266,8 @@
         <figure class="postcard">
           <div class="post-image">
             <div class="post-scene dawn" data-title="Aurora" role="img" aria-label="Wloeve · Aurora">
-              <img src="assets/scene-dawn.jpg" alt="" loading="lazy" decoding="async">
-              <img class="post-oc" src="assets/art-sailor-fg.png?v=4" alt="" loading="lazy" decoding="async">
+              <img data-src="assets/scene-dawn.jpg" alt="" loading="lazy" decoding="async">
+              <img class="post-oc" data-src="assets/art-sailor-fg.png?v=4" alt="" loading="lazy" decoding="async">
             </div>
             <div class="post-scene twilight" data-title="Crepusculum" role="img" aria-hidden="true" aria-label="Wloeve · Crepusculum">
               <img data-src="assets/scene-twilight.jpg" alt="" loading="lazy" decoding="async">
@@ -430,7 +444,7 @@
         <div class="sleeve-stage">
           <div class="sleeve">
             <div class="record-sled" aria-hidden="true"><div class="grooves"></div></div>
-            <img id="sleeve-art" loading="lazy" decoding="async" alt="" src="assets/cover-bgm-1.jpg">
+            <img id="sleeve-art" loading="lazy" decoding="async" alt="" data-src="assets/cover-bgm-1.jpg">
           </div>
           <button type="button" class="song-switch" id="featured-track" data-song="0"></button>
         </div>
@@ -656,16 +670,16 @@
 
       <!-- 02: 左侧跨两行 — Nocturna（加载真实专辑封面封套 + 旋转红胶） -->
       <article class="bento-card bento-tall bento-vinyl-art tilt-card reveal" data-bento-action="audio">
-        <img src="assets/cover-bgm-1.jpg" alt="" class="bento-album-aura" id="bento-album-aura" aria-hidden="true" />
+        <img data-src="assets/cover-bgm-1.jpg" alt="" class="bento-album-aura" id="bento-album-aura" aria-hidden="true" />
         <div class="card-vinyl-stage" id="card-vinyl-stage" aria-hidden="true">
           <div class="card-album-sleeve">
-            <img src="assets/cover-bgm-1.jpg" alt="" id="bento-vinyl-sleeve" />
+            <img data-src="assets/cover-bgm-1.jpg" alt="" id="bento-vinyl-sleeve" />
           </div>
           <div class="card-vinyl-disc">
             <div class="card-vinyl-grooves"></div>
             <div class="card-vinyl-sheen"></div>
             <div class="card-vinyl-label">
-              <img src="assets/cover-bgm-1.jpg" alt="" id="bento-vinyl-label" />
+              <img data-src="assets/cover-bgm-1.jpg" alt="" id="bento-vinyl-label" />
               <span class="card-vinyl-pin"></span>
             </div>
           </div>
@@ -910,7 +924,7 @@
       <div class="colophon-grid">
         <div class="colophon-item">
           <span class="col-k">SITE HOST</span>
-          <strong class="col-v col-brand-row"><img src="assets/logo-w-160.webp" alt="" class="inline-logo-w" decoding="async" /><span>Wloeve</span></strong>
+          <strong class="col-v col-brand-row"><img data-src="assets/logo-w-160.webp" alt="" class="inline-logo-w" decoding="async" /><span>Wloeve</span></strong>
           <span class="col-sub">主页站长</span>
         </div>
         <div class="colophon-item">
@@ -957,7 +971,7 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <div class="footer-left">
-        <img src="assets/logo-w-160.webp" alt="Wloeve" class="footer-logo-w" decoding="async" />
+        <img data-src="assets/logo-w-160.webp" alt="Wloeve" class="footer-logo-w" decoding="async" />
         <span class="footer-handle">@Wloeve</span>
         <span class="footer-credit">OC Art · 大小姐</span>
       </div>
@@ -1000,7 +1014,7 @@
 
       <div class="fp-track-list" id="fp-track-list">
         <button type="button" class="fp-track-item active" data-fp-track="0">
-          <img src="assets/cover-bgm-1.jpg" alt="" class="fp-t-cover" />
+          <img data-src="assets/cover-bgm-1.jpg" alt="" class="fp-t-cover" />
           <span class="fp-t-main">
             <strong>Vespera</strong>
             <small>Tide at Twilight</small>
@@ -1103,7 +1117,7 @@
   <div class="overlay-modal fan-modal" id="fan-modal" aria-hidden="true" role="dialog" aria-modal="true">
     <div class="fan-backdrop" data-close-modal="fan-modal"></div>
     <div class="fan-bg-stage" aria-hidden="true">
-      <img src="assets/bg-scene-1.jpg" alt="" class="fan-preview-bg" id="fan-preview-bg" />
+      <img data-src="assets/bg-scene-1.jpg" alt="" class="fan-preview-bg" id="fan-preview-bg" />
       <div class="fan-bg-vignette"></div>
       <div class="fan-compass"></div>
     </div>
@@ -1252,14 +1266,14 @@
 
       <div class="turntable-stage" id="turntable-stage">
         <div class="deck-jacket">
-          <img src="assets/cover-bgm-1.jpg" alt="专辑封面" id="deck-jacket-img" />
+          <img data-src="assets/cover-bgm-1.jpg" alt="专辑封面" id="deck-jacket-img" />
         </div>
         <div class="vinyl-assembly" id="vinyl-assembly" title="点击唱盘播放 / 暂停">
           <div class="vinyl-disc">
             <div class="vinyl-grooves"></div>
             <div class="vinyl-sheen"></div>
             <div class="vinyl-label">
-              <img src="assets/cover-bgm-1.jpg" alt="唱片中心封面" id="track-cover" />
+              <img data-src="assets/cover-bgm-1.jpg" alt="唱片中心封面" id="track-cover" />
               <span class="vinyl-spindle"></span>
             </div>
           </div>
@@ -1293,7 +1307,7 @@
       </div>
 
       <div class="track-pills" id="track-pills">
-        <button type="button" class="t-pill active" data-track-idx="0"><img src="assets/cover-bgm-1.jpg" alt="" /><span>01 Vespera</span></button>
+        <button type="button" class="t-pill active" data-track-idx="0"><img data-src="assets/cover-bgm-1.jpg" alt="" /><span>01 Vespera</span></button>
         <button type="button" class="t-pill" data-track-idx="1"><img data-src="assets/cover-bgm-2.jpg" alt="" /><span>02 Nocturnum</span></button>
         <button type="button" class="t-pill" data-track-idx="2"><img data-src="assets/cover-bgm-3.jpg" alt="" /><span>03 Aestas</span></button>
         <button type="button" class="t-pill" data-track-idx="3"><img data-src="assets/cover-bgm-4.jpg" alt="" /><span>04 Sidus</span></button>
@@ -1537,8 +1551,8 @@
 
   <script src="vendor/motion-mini.js" defer></script>
   <script src="journal.js?v=6" defer></script>
-  <script src="atelier.js?v=9" defer></script>
+  <script src="atelier.js?v=10" defer></script>
   <script src="illustrations.js?v=3" defer></script>
-  <script src="app.js?v=26" defer></script>
+  <script src="app.js?v=27" defer></script>
 </body>
 </html>

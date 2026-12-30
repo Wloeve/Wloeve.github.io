@@ -59,6 +59,17 @@ function initAtelier({
     button.onpointerenter = button.onfocus = prepare;
     button.onclick = () => turnCard(step);
   }
+  if (postcard && "IntersectionObserver" in window) {
+    const postcardIo = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        loadCard(card);
+        postcardIo.disconnect();
+      }
+    }, { rootMargin: "80px 0px" });
+    postcardIo.observe(postcard);
+  } else {
+    loadCard(card);
+  }
   let pointerFrame = 0, pointerX = 0, pointerY = 0;
   function shiftLayers() {
     pointerFrame = 0;
@@ -123,8 +134,10 @@ function initAtelier({
   function feature(index, animate = true) {
     const track = letters[index].track - 1;
     rows.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
-    $("sleeve-art").src = tracks[track].cover;
-    $("sleeve-art").alt = tracks[track].short + "专辑封面";
+    const sleeve = $("sleeve-art");
+    if (sleeve.getAttribute("src")) sleeve.src = tracks[track].cover;
+    else sleeve.dataset.src = tracks[track].cover;
+    sleeve.alt = tracks[track].short + "专辑封面";
     $("featured-track").dataset.song = track;
     syncAudioUI();
     if (!animate) return;

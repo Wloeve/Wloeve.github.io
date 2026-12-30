@@ -97,12 +97,85 @@
       delete img.dataset.src;
     });
   };
-  const loadTrackCovers = () => loadDeferredImages();
+  const assignCover = (el, src) => {
+    if (!el) return;
+    if (!el.getAttribute("src")) {
+      el.dataset.src = src;
+      return;
+    }
+    el.src = src;
+  };
+  const loadTrackCovers = () => {
+    loadDeferredImages($("audio-modal"));
+    loadDeferredImages($("fp-drawer"));
+  };
   const hydrateFanArt = () => {
     document.querySelectorAll("#fan-svg image[data-href]").forEach((img) => {
       if (!img.getAttribute("href")) img.setAttribute("href", img.dataset.href);
     });
+    const previewBg = $("fan-preview-bg");
+    if (previewBg?.dataset.src && !previewBg.getAttribute("src")) {
+      previewBg.src = previewBg.dataset.src;
+      delete previewBg.dataset.src;
+    }
   };
+  const paintMaskFromImage = (img, rig) => {
+    if (!img?.naturalWidth || !rig) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    canvas.getContext("2d").drawImage(img, 0, 0);
+    rig.style.setProperty("--char-mask", "url(" + canvas.toDataURL("image/png") + ")");
+  };
+  const shareHeroLogo = () => {
+    const over = $("hero-logo-over");
+    const under = $("hero-logo-under");
+    if (!over || !under) return;
+    const apply = () => {
+      if (!over.naturalWidth) return;
+      const canvas = document.createElement("canvas");
+      canvas.width = over.naturalWidth;
+      canvas.height = over.naturalHeight;
+      canvas.getContext("2d").drawImage(over, 0, 0);
+      under.src = canvas.toDataURL("image/png");
+    };
+    if (over.complete && over.naturalWidth) apply();
+    else over.addEventListener("load", apply, { once: true });
+  };
+  shareHeroLogo();
+  const hydrateWhenNear = (selector) => {
+    const root = document.querySelector(selector);
+    if (!root) return;
+    const hydrate = () => loadDeferredImages(root);
+    if (!("IntersectionObserver" in window)) {
+      hydrate();
+      return;
+    }
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        hydrate();
+        io.disconnect();
+      }
+    }, { rootMargin: "0px 0px" });
+    io.observe(root);
+  };
+  ["#journal", "#explore", "#credits", ".site-footer"].forEach(hydrateWhenNear);
+  const aboutLogo = document.querySelector("#about .folio-label img[data-src]");
+  if (aboutLogo) {
+    const aboutRoot = $("about");
+    const hydrateLogo = () => loadDeferredImages(aboutLogo.parentElement);
+    if (aboutRoot && "IntersectionObserver" in window) {
+      const aboutIo = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting && entry.boundingClientRect.top < window.innerHeight - 8)) {
+          hydrateLogo();
+          aboutIo.disconnect();
+        }
+      }, { rootMargin: "0px 0px" });
+      aboutIo.observe(aboutRoot);
+    } else {
+      hydrateLogo();
+    }
+  }
   const immerseRig = $("immerse-char-rig");
   const applyImmerseMask = () => {
     if (immerseRig && !immerseRig.style.getPropertyValue("--char-mask")) {
@@ -640,7 +713,10 @@
     clearTimeout(fanBgSwapTimer);
     const previewBg = $("fan-preview-bg");
     if (previewBg) {
-      if (animateBg && !previewBg.src.endsWith(c.bg)) {
+      const fanOpen = $("fan-modal")?.classList.contains("open");
+      if (!fanOpen) {
+        previewBg.dataset.src = c.bg;
+      } else if (animateBg && previewBg.getAttribute("src") && !previewBg.src.endsWith(c.bg)) {
         previewBg.classList.add("fading");
         fanBgSwapTimer = setTimeout(() => {
           if (!$("fan-modal").classList.contains("open")) return;
@@ -675,16 +751,18 @@
       activeSceneTheme = c.theme;
       if (heroSection) heroSection.dataset.theme = c.theme;
       if (bgImg) {
-        bgImg.src = c.bg;
+        if (bgImg.getAttribute("src") !== c.bg) bgImg.src = c.bg;
         bgImg.style.opacity = "1";
       }
       if (rig) {
         rig.className = `hero-char-rig theme-${c.theme}`;
-        rig.style.setProperty("--char-mask", `url('${c.fg}')`);
       }
       if (fgImg) {
-        fgImg.src = c.fg;
+        if (fgImg.getAttribute("src") !== c.fg) fgImg.src = c.fg;
         fgImg.alt = c.title;
+        const paint = () => paintMaskFromImage(fgImg, rig);
+        if (fgImg.complete && fgImg.naturalWidth) paint();
+        else fgImg.addEventListener("load", paint, { once: true });
       }
     };
 
@@ -968,11 +1046,11 @@
     $("track-num").textContent = t.num;
     $("track-title").textContent = t.title;
     $("track-mood").textContent = t.mood;
-    $("track-cover").src = t.cover;
-    if ($("deck-jacket-img")) $("deck-jacket-img").src = t.cover;
-    if ($("bento-vinyl-sleeve")) $("bento-vinyl-sleeve").src = t.cover;
-    if ($("bento-vinyl-label")) $("bento-vinyl-label").src = t.cover;
-    if ($("bento-album-aura")) $("bento-album-aura").src = t.cover;
+    assignCover($("track-cover"), t.cover);
+    assignCover($("deck-jacket-img"), t.cover);
+    assignCover($("bento-vinyl-sleeve"), t.cover);
+    assignCover($("bento-vinyl-label"), t.cover);
+    assignCover($("bento-album-aura"), t.cover);
     $("fp-disc-art").src = t.cover;
     $("fp-title").textContent = t.short;
     $("fp-badge").textContent = t.type === "audio" ? `${pad(t.audioIdx + 1)} / 04 · ✦` : "SYNTH · LIVE";
