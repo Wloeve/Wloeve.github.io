@@ -14,7 +14,7 @@
   <link rel="canonical" href="https://wloeve.github.io/" />
   <link rel="icon" type="image/png" href="assets/logo-w.png" />
   <link rel="stylesheet" href="style.css?v=24" />
-  <link rel="stylesheet" href="atelier.css?v=9" />
+  <link rel="stylesheet" href="atelier.css?v=10" />
   <script>
     try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
     window.scrollTo(0, 0);
@@ -29,8 +29,18 @@
       if (document.body) document.body.classList.add("hero-ready");
     }, 800);
   </script>
+  <noscript><style>
+    .reveal,.hero-welcome-depth,.hero-sub-depth,.hero-ghost-depth,.hero-char-rig,.hero-top-left,.hero-top-right,.hero-bottom-left,.hero-title-over { opacity:1 !important; transform:none !important; }
+    .hero-bg-img { transform:scale(1.02); }
+    .hero-title-over .hero-logo-w { transform:none; }
+    .site-nav,.mobile-drawer,.floating-player,.hero-cta-row,.skip-link,.folio-links,.overlay-modal,#journal,#projects,#immerse,#archive,#explore,#pulse,#slot,.site-footer button,.colophon-section button,.postcard button,.work-try-btn { display:none !important; }
+    .no-script-note { background:#261822;color:#faf7f2;padding:14px clamp(18px,4vw,56px);font-size:14px;line-height:1.7; }
+    .no-script-note a { color:inherit;margin-right:16px;text-decoration:underline;text-underline-offset:4px; }
+    .no-script-note p { margin-bottom:5px; }
+  </style></noscript>
 </head>
 <body>
+  <noscript><nav class="no-script-note" aria-label="静态导航"><p>当前浏览器没有启用 JavaScript。仍可浏览封面、简介和精选项目；互动功能需要启用脚本。</p><a href="#about">关于 Wloeve</a><a href="#work">精选项目</a><a href="https://github.com/Wloeve">GitHub ↗</a></nav></noscript>
   <a class="skip-link" href="#/about">跳过封面，进入内容</a>
   <!-- Hairline Scroll Progress Bar -->
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
@@ -250,15 +260,15 @@
         <figure class="postcard">
           <div class="post-image">
             <div class="post-scene dawn" data-title="Aurora" role="img" aria-label="Wloeve · Aurora">
-              <img src="assets/scene-dawn.jpg" alt="" loading="lazy" decoding="async">
+              <picture class="post-backdrop"><source type="image/webp" srcset="assets/responsive/scene-dawn-800.webp 800w, assets/responsive/scene-dawn-1344.webp 1344w" sizes="(max-width: 720px) 85vw, (max-width: 860px) 45vw, 550px"><img src="assets/scene-dawn.jpg" alt="" loading="lazy" decoding="async"></picture>
               <img class="post-oc" src="assets/art-sailor-fg.png?v=4" alt="" loading="lazy" decoding="async">
             </div>
             <div class="post-scene twilight" data-title="Crepusculum" role="img" aria-hidden="true" aria-label="Wloeve · Crepusculum">
-              <img data-src="assets/scene-twilight.jpg" alt="" loading="lazy" decoding="async">
+              <picture class="post-backdrop"><source type="image/webp" data-srcset="assets/responsive/scene-twilight-800.webp 800w, assets/responsive/scene-twilight-1344.webp 1344w" sizes="(max-width: 720px) 85vw, (max-width: 860px) 45vw, 550px"><img data-src="assets/scene-twilight.jpg" alt="" loading="lazy" decoding="async"></picture>
               <img class="post-oc" data-src="assets/art-scarf-fg.png?v=6" alt="" loading="lazy" decoding="async">
             </div>
             <div class="post-scene midnight" data-title="Media Nox" role="img" aria-hidden="true" aria-label="Wloeve · Media Nox">
-              <img data-src="assets/scene-midnight.jpg" alt="" loading="lazy" decoding="async">
+              <picture class="post-backdrop"><source type="image/webp" data-srcset="assets/responsive/scene-midnight-800.webp 800w, assets/responsive/scene-midnight-1344.webp 1344w" sizes="(max-width: 720px) 85vw, (max-width: 860px) 45vw, 550px"><img data-src="assets/scene-midnight.jpg" alt="" loading="lazy" decoding="async"></picture>
               <img class="post-oc" data-src="assets/art-moon-fg.png?v=4" alt="" loading="lazy" decoding="async">
             </div>
             <svg class="postmark" viewBox="0 0 110 110" aria-hidden="true">
@@ -395,7 +405,7 @@
           <h3 id="atelier-case-title">Personal Atelier</h3>
           <p>你正在浏览的这间工作室，也是一个从零开始的前端实验。多层景深、纯静态页面、交互式实验与唱片电台，都在同一个无需构建的 GitHub Pages 项目中运行。</p>
           <ul class="case-tags" aria-label="技术特点"><li>静态站点</li><li>Hash 路由</li><li>Web Audio</li><li>Canvas / SVG</li></ul>
-          <div class="case-actions"><a class="ink-link" href="https://github.com/Wloeve/Wloeve.github.io" target="_blank" rel="noopener noreferrer">查看源码 ↗</a><a class="under-link" href="#/projects">走进实验室 ↓</a></div>
+          <div class="case-actions"><a class="ink-link" href="https://github.com/Wloeve/Wloeve.github.io" target="_blank" rel="noopener noreferrer">查看源码 ↗</a><a class="under-link" href="#/projects">走进实验室 ↓</a><a class="under-link" href="#/journal/first-paint">读建站手记 ↗</a></div>
         </div>
       </article>
 
@@ -435,9 +445,9 @@
         <div class="journal-head-right">
           <p>配一张唱片，慢慢读一封信。这里收藏海边随笔、工程笔记和建站手记。</p>
           <div class="journal-filters" role="group" aria-label="手记分类">
-            <button type="button" data-filter="all" aria-pressed="true">全部 · 06</button>
+            <button type="button" data-filter="all" aria-pressed="true">全部 · 07</button>
             <button type="button" data-filter="essay" aria-pressed="false">随笔 · 03</button>
-            <button type="button" data-filter="tech" aria-pressed="false">工程与建站 · 03</button>
+            <button type="button" data-filter="tech" aria-pressed="false">工程与建站 · 04</button>
           </div>
           <div class="journal-search">
             <label for="journal-query" class="visually-hidden">搜索手记</label>
@@ -482,13 +492,14 @@
 
       <div class="lab-bench reveal" id="lab-panel-spectrum" role="tabpanel" aria-labelledby="tab-spectrum">
         <div class="lab-image">
-          <img id="sample-image" loading="lazy" decoding="async" data-defer-src="assets/gallery-neon-drive.jpg" alt="Nox">
+          <img id="sample-image" tabindex="0" aria-describedby="sample-keys" loading="lazy" decoding="async" data-defer-src="assets/gallery-neon-drive.jpg" alt="Nox">
           <span id="pick-marker" aria-hidden="true"></span>
         </div>
         <div class="lab-copy">
           <div class="folio-label">01　/　CHROMATICA</div>
           <h3>Spectrum</h3>
           <p>点一点画面，采下晚霞、海浪或路灯的颜色。也可以从下面的色带选一枚。</p>
+          <p id="sample-keys" class="sample-keys">也支持键盘取色：聚焦画面后用方向键微调。</p>
           <div class="swatches" id="swatches" role="group" aria-label="推荐取色点"></div>
           <div class="lab-result">
             <span id="sample-chip"></span>
@@ -979,7 +990,7 @@
         <button type="button" id="letter-copy" class="reader-copy"><span aria-hidden="true">↗</span> 复制文章链接</button>
         <span id="letter-copy-status" role="status" aria-live="polite"></span>
       </div>
-      <img id="letter-art" alt="">
+      <picture class="reader-picture"><source id="letter-art-webp" type="image/webp" sizes="(max-width: 860px) 90vw, 780px"><img id="letter-art" alt="" decoding="async"></picture>
       <div id="letter-text"></div>
       <nav aria-label="手记翻页">
         <a id="prev-letter" class="under-link"></a>
@@ -1534,11 +1545,12 @@
       <button type="button" class="fan-close-btn lb-close" data-close-modal="lightbox" aria-label="关闭大图">✕</button>
       <button type="button" class="lb-nav lb-prev" id="lb-prev" aria-label="上一张">‹</button>
       <button type="button" class="lb-nav lb-next" id="lb-next" aria-label="下一张">›</button>
-      <img decoding="async" alt="" class="lb-img" id="lb-img" />
-      <div class="lb-caption">
+      <img decoding="async" alt="" class="lb-img" id="lb-img" draggable="false" />
+      <div class="lb-caption" aria-live="polite">
         <span class="lb-index" id="lb-index">01 / 04</span>
         <strong id="lb-title"></strong>
         <p id="lb-sub"></p>
+        <small class="lb-gesture"><span class="lb-keys">← / → 切换原画</span><span class="lb-touch">左右滑动切换原画</span></small>
       </div>
     </div>
   </div>
@@ -1571,9 +1583,9 @@
   <audio id="bgm-audio-4" preload="none"><source src="assets/bgm-starlight.mp4" type="audio/mp4" /></audio>
 
   <script src="vendor/motion-mini.js"></script>
-  <script src="journal.js?v=5"></script>
-  <script src="atelier.js?v=9"></script>
+  <script src="journal.js?v=6"></script>
+  <script src="atelier.js?v=10"></script>
   <script src="illustrations.js?v=2" defer></script>
-  <script src="app.js?v=26"></script>
+  <script src="app.js?v=27"></script>
 </body>
 </html>

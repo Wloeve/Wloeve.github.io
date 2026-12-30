@@ -17,6 +17,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--directory", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--mobile", action="store_true")
+    parser.add_argument("--width", type=int, help="Override viewport width")
+    parser.add_argument("--height", type=int, help="Override viewport height")
+    parser.add_argument("--reduced-motion", action="store_true")
+    parser.add_argument("--no-js", action="store_true", help="Check the static fallback without JavaScript")
     parser.add_argument("--browser", help="Use an existing Chromium executable")
     parser.add_argument("--single-process", action="store_true", help="For constrained Linux test environments")
     parser.add_argument("--baseline", action="store_true", help="Measure initial resources only, for older revisions")
@@ -31,7 +35,9 @@ def main():
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     Thread(target=server.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{server.server_port}/"
-    label = "mobile" if options.mobile else "desktop"
+    width = options.width or (390 if options.mobile else 1440)
+    height = options.height or (844 if options.mobile else 900)
+    label = f"{width}x{height}"
     try:
         with sync_playwright() as playwright:
             args = ["--disable-dev-shm-usage"]
@@ -39,9 +45,10 @@ def main():
                 args.extend(["--no-sandbox", "--single-process", "--no-zygote"])
             browser = playwright.chromium.launch(executable_path=options.browser, args=args)
             page = browser.new_page(
-                viewport={"width": 390, "height": 844} if options.mobile else {"width": 1440, "height": 900},
+                viewport={"width": width, "height": height},
                 device_scale_factor=1, is_mobile=options.mobile, has_touch=options.mobile,
-                accept_downloads=True,
+                accept_downloads=True, reduced_motion="reduce" if options.reduced_motion else "no-preference",
+                java_script_enabled=not options.no_js,
             )
             errors, warnings, failures = [], [], []
             page.on("pageerror", lambda e: errors.append(str(e)))
@@ -65,6 +72,16 @@ def main():
             page.goto(url, wait_until="networkidle")
             page.wait_for_timeout(1400)
             snapshot("hero")
+            if options.no_js:
+                assert page.locator(".no-script-note").is_visible()
+                assert page.locator(".hero-welcome-depth").evaluate("e => getComputedStyle(e).opacity") == "1"
+                assert page.locator(".hero-char-rig").evaluate("e => getComputedStyle(e).opacity") == "1"
+                assert page.locator('a[href="https://github.com/Wloeve/w-cli"]').is_visible()
+                assert not page.locator("#projects").is_visible()
+                assert not failures, failures
+                print(f"{label}: PASS (no JavaScript fallback)")
+                browser.close()
+                return
             resources = page.evaluate('''performance.getEntriesByType('resource')
                 .filter(item => item.name.startsWith(location.origin))
                 .map(item => ({name: item.name.replace(location.origin,''), size: item.transferSize}))''')
@@ -77,6 +94,15 @@ def main():
 
             for section in ("about", "work", "journal", "projects", "archive"):
                 route(section)
+
+            route("about")
+            page.wait_for_function('document.querySelector(".post-scene .post-backdrop img").naturalWidth > 0')
+            assert ".webp" in page.locator(".post-scene .post-backdrop img").first.evaluate("e => e.currentSrc")
+            page.locator("#post-next").click()
+            page.wait_for_function('document.querySelector("#post-name").textContent.includes("02 / 03")')
+            assert ".webp" in page.locator(".post-scene.twilight .post-backdrop img").evaluate("e => e.currentSrc")
+            page.locator("#post-prev").click()
+            page.wait_for_function('document.querySelector("#post-name").textContent.includes("01 / 03")')
 
             route("journal")
             total = page.locator("#journal-list li").count()
@@ -92,6 +118,9 @@ def main():
             assert page.locator("#journal-list li:visible").count() == total
             page.locator("#journal-list li a").first.click()
             assert page.locator("#reader").is_visible() and "tide" in page.url
+            page.wait_for_function('document.querySelector("#letter-art").naturalWidth > 0')
+            assert ".webp" in page.locator("#letter-art").evaluate("e => e.currentSrc")
+            assert page.locator("#letter-art").get_attribute("src").endswith("scene-twilight.jpg")
             page.locator("#letter-copy").click()
             page.wait_for_timeout(300)
             assert page.locator("#letter-copy-status").inner_text() == "链接已复制" or page.locator("#letter-copy-status input").count() == 1
@@ -104,6 +133,11 @@ def main():
 
             route("projects")
             page.wait_for_function('document.querySelector("#sample-image").naturalWidth > 0 && document.querySelectorAll("#swatches button").length === 5')
+            page.locator("#sample-image").focus()
+            marker_before = page.locator("#pick-marker").get_attribute("style")
+            page.keyboard.press("ArrowRight")
+            assert page.locator("#pick-marker").get_attribute("style") != marker_before
+            assert "当前色值" in page.locator("#copy-status").inner_text()
             assert ":1" in page.locator("#contrast-dark").inner_text()
             assert ":1" in page.locator("#contrast-light").inner_text()
             page.locator("#palette-pocket summary").click()
@@ -124,6 +158,7 @@ def main():
             page.keyboard.press("ArrowRight")
             assert page.locator("#lab-panel-unda").is_visible()
             assert page.locator("#tab-unda").get_attribute("aria-selected") == "true"
+            assert page.url.endswith("#/projects/unda")
             page.locator('[data-unda-preset="sinus"]').click()
             assert page.locator("#unda-thd").inner_text() == "0.0%"
             page.locator("#tab-unda").focus()
@@ -135,6 +170,10 @@ def main():
             page.locator(".mini-art-thumb").first.click()
             assert page.locator("#lightbox").get_attribute("aria-hidden") == "false"
             assert page.locator("#home").evaluate("e => e.inert")
+            page.locator("#lb-img").dispatch_event("pointerdown", {"pointerType": "touch", "pointerId": 1, "isPrimary": True, "clientX": 220, "clientY": 100})
+            page.locator("#lb-img").dispatch_event("pointerup", {"pointerType": "touch", "pointerId": 1, "isPrimary": True, "clientX": 80, "clientY": 102})
+            page.wait_for_function('document.querySelector("#lb-index").textContent.startsWith("02")')
+            assert "大小姐" in page.locator("#lb-sub").inner_text()
             page.keyboard.press("Escape")
             assert page.locator("#lightbox").get_attribute("aria-hidden") == "true"
             assert not page.locator("#home").evaluate("e => e.inert")
@@ -147,7 +186,13 @@ def main():
             assert page.evaluate('document.querySelector("#fan-modal").contains(document.activeElement)')
             page.keyboard.press("Escape")
             assert page.locator("#open-fan-btn").evaluate("e => document.activeElement === e")
-            if options.mobile:
+            for index, theme in [(1, "scene2"), (2, "scene3"), (3, "scene4"), (0, "scene1")]:
+                page.locator("#open-fan-btn").click()
+                page.locator(f'.fan-dot[data-fan-dot="{index}"]').click()
+                page.locator("#fan-apply-btn").click()
+                page.wait_for_function('theme => document.querySelector("#hero").dataset.theme === theme', arg=theme)
+                page.wait_for_function('document.querySelector("#hero-fg-img").complete && document.querySelector("#hero-fg-img").naturalWidth > 0')
+            if width <= 860:
                 page.locator("#mobile-menu-btn").click()
                 assert page.locator("#mobile-menu-btn").get_attribute("aria-expanded") == "true"
                 page.locator('#mobile-drawer a[href="#/journal"]').click()
@@ -160,6 +205,12 @@ def main():
                 page.keyboard.press("Escape")
                 assert page.locator("#index-modal").get_attribute("aria-hidden") == "true"
 
+            page.goto(url + "#/projects/unda", wait_until="networkidle")
+            assert page.locator("#lab-panel-unda").is_visible()
+            page.goto(url + "#/journal/first-paint", wait_until="networkidle")
+            assert "首屏" in page.title() and "GPT 编辑" in page.locator("#letter-meta").inner_text()
+            page.goto(url + "#/journal/missing", wait_until="networkidle")
+            assert "暂不可用" in page.locator("#journal-results").inner_text()
             assert not errors, errors
             assert not warnings, warnings
             assert not failures, failures

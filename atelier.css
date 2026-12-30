@@ -66,7 +66,8 @@
 .post-image { position: relative; aspect-ratio: 1.48; overflow: hidden; background: #e8dee1; }
 .post-scene { position: absolute; inset: 0; transition: opacity .48s ease; }
 .post-scene[aria-hidden="true"] { opacity: 0; }
-.post-scene > img:first-child { width: 100%; height: 100%; object-fit: cover; }
+.post-backdrop, .post-backdrop img { display:block; width:100%; height:100%; }
+.post-backdrop img { object-fit:cover; }
 .post-oc {
   position: absolute; width: auto; max-width: none;
   filter: drop-shadow(0 4px 8px #2e243538);
@@ -592,7 +593,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .intro-text.in-view h2 path { stroke-dasharray: 1; animation: sign-name .85s .4s both; }
   @keyframes sign-name { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-  .post-scene > img:first-child { scale: 1.05; translate: var(--coast-x, 0) var(--coast-y, 0); transition: translate .55s var(--ease); }
+  .post-backdrop img { scale: 1.05; translate: var(--coast-x, 0) var(--coast-y, 0); transition: translate .55s var(--ease); }
   .post-oc { translate: var(--oc-x, 0) var(--oc-y, 0); transition: translate .36s var(--ease), transform .65s var(--ease); }
   .postcard::after {
     content: ""; position: absolute; inset: 0; pointer-events: none;
@@ -695,3 +696,15 @@
 .lab-bench > .palette-pocket[open] { padding-bottom:22px; }
 #copy-status { position:static; display:block; min-height:1.2em; margin-top:8px; }
 @media(min-width:721px) { .palette-pocket #pocket-list { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+
+.reader-picture { display:block; }
+
+.folio .sample-keys { margin-top:6px; font-size:12px; line-height:1.5; color:#e5c8da; }
+#sample-image:focus-visible { outline:3px solid var(--rose-soft); outline-offset:-5px; }
+
+/* Touch navigation for the existing full-resolution art viewer. */
+.lb-img { touch-action:pan-y pinch-zoom; }
+.lb-gesture { font:500 11px/1.5 var(--font-mono); color:#e6d6e5; }
+.lb-touch { display:none; }
+@media(pointer:coarse) { .lb-keys { display:none; } .lb-touch { display:inline; } }
+@media(max-height:640px) { .lb-img { max-height:66vh; } .lb-dialog { gap:8px; } }

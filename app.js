@@ -817,10 +817,10 @@
      5. Original Artwork Lightbox (Clean Minimal Labels, Smooth Crossfade)
      ======================================================================== */
   const galleryWorks = [
-    { src: "assets/art-sailor.jpg", title: "Wloeve · 原画 01", sub: "Wloeve · 自设原画 01 / 04" },
-    { src: "assets/art-scarf.jpg", title: "Wloeve · 原画 02", sub: "Wloeve · 自设原画 02 / 04" },
-    { src: "assets/art-maid.jpg", title: "Wloeve · 原画 03", sub: "Wloeve · 自设原画 03 / 04" },
-    { src: "assets/avatar.png", title: "Wloeve · 原画 04", sub: "Wloeve · 自设原画 04 / 04" }
+    { src: "assets/art-sailor.jpg", title: "Wloeve · 原画 01", sub: "水手服 · 自设原画 / 画师：大小姐" },
+    { src: "assets/art-scarf.jpg", title: "Wloeve · 原画 02", sub: "围巾 · 自设原画 / 画师：大小姐" },
+    { src: "assets/art-maid.jpg", title: "Wloeve · 原画 03", sub: "女仆装 · 自设原画 / 画师：大小姐" },
+    { src: "assets/avatar.png", title: "Wloeve · 原画 04", sub: "肖像 · 自设原画 / 画师：大小姐" }
   ];
 
   let lbIdx = 0;
@@ -851,6 +851,20 @@
   };
   $("lb-prev").addEventListener("click", () => { lbIdx = (lbIdx - 1 + galleryWorks.length) % galleryWorks.length; renderLightbox(true); });
   $("lb-next").addEventListener("click", () => { lbIdx = (lbIdx + 1) % galleryWorks.length; renderLightbox(true); });
+  // Horizontal touch gesture; vertical movement/pinch zoom remains native.
+  const lbImage = $("lb-img");
+  let swipeStart = null;
+  lbImage.addEventListener("pointerdown", event => {
+    if (event.pointerType !== "touch" || !event.isPrimary) { swipeStart = null; return; }
+    swipeStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
+  });
+  lbImage.addEventListener("pointerup", event => {
+    if (!swipeStart || event.pointerId !== swipeStart.id) return;
+    const dx = event.clientX - swipeStart.x, dy = event.clientY - swipeStart.y;
+    swipeStart = null;
+    if (Math.abs(dx) >= 42 && Math.abs(dx) > Math.abs(dy) * 1.5) $(dx < 0 ? "lb-next" : "lb-prev").click();
+  });
+  lbImage.addEventListener("pointercancel", () => { swipeStart = null; });
 
   $("open-persona-archive").addEventListener("click", () => openGalleryAt(0));
   $("taped-card").addEventListener("click", () => openGalleryAt(1));
@@ -1690,8 +1704,8 @@
       return;
     }
     if (currentOverlay()?.id === "lightbox") {
-      if (e.key === "ArrowLeft") $("lb-prev").click();
-      if (e.key === "ArrowRight") $("lb-next").click();
+      if (e.key === "ArrowLeft") { e.preventDefault(); $("lb-prev").click(); }
+      if (e.key === "ArrowRight") { e.preventDefault(); $("lb-next").click(); }
       return;
     }
     if (currentOverlay()?.id === "piano-modal") {

@@ -18,7 +18,7 @@
 
 - `#/about` 展示个人简介与海岸明信片（Aurora / Crepusculum / Media Nox）。编辑 `index.html` 中的 `.post-scene` 可调整每张卡片的场景、OC 前景和标题。
 - `#/work` 展示三个精选项目、技术问答及 `Nunc` 此刻状态条。仓库链接、简介和封面插图都在 `index.html` 的 `.work-grid` 中，页面加载时无需请求 GitHub API。
-- `#/journal` 收录 `Epistulae`（6 篇海边随笔与工程笔记，支持分类筛选与阅读时长统计）。编辑 `journal.js` 中的 `letters` 即可增改文章。每篇使用唯一且稳定的英文 `slug`，例如 `tide` 对应 `#/journal/tide`。用 `track` 指定第 1 至 4 首配乐，`image` 对应 `assets/` 下的图片，正文按段落写入 `paragraphs`。修改后记得同步首页篇数和脚本版本号。
+- `#/journal` 收录 `Epistulae`（7 篇海边随笔与工程笔记，支持分类筛选与阅读时长统计）。编辑 `journal.js` 中的 `letters` 即可增改文章。每篇使用唯一且稳定的英文 `slug`，例如 `tide` 对应 `#/journal/tide`。用 `track` 指定第 1 至 4 首配乐，`image` 对应 `assets/` 下的图片，正文按段落写入 `paragraphs`。目录和搜索结果数自动更新；修改后同步脚本版本号。可选 `imageVariants` 指定尺寸不同的 WebP 版本，原 `image` 仍是 JPEG 回退。
 - `#/projects` 提供 `Laboratorium`：`Spectrum` 取色器（HEX / RGB 与 CSS 色板导出）、`Unda` 谐波示波器（实时 `Vpp / Vrms / THD / CF` 计算、Web Audio 试听与 ArbExpress CSV 导出），以及 `Flabellum`（折扇画屏）和 `Claviatura`（迷你电钢）。
 - 全局快捷键 `⌘K` / `Ctrl+K` / `/` 可唤起 `Index` 命令面板，快速跳转版块、切歌、换封面或触发终端彩蛋（`whoami` / `neofetch` / `520`）。
 
@@ -48,3 +48,12 @@ echo 'export {default} from "lottie-web/build/player/lottie_light.js";' | npx es
 - 折扇的 SVG 纹理、展廊素材与实验室图像在需要时加载；隐藏页面时暂停时钟更新。首屏关键画面不延迟加载。
 
 可选回归测试（不会给站点引入构建依赖）：安装 Python Playwright 和 Chromium 后运行 `python3 _tools/smoke.py` 与 `python3 _tools/smoke.py --mobile`。脚本启动临时本地 HTTP 服务，验证交互、检查浏览器错误与横向溢出，并输出初次加载的本地资源字节数。可用 `--screenshots ./screenshots` 查看布局。
+
+### 第二轮优化
+
+- 明信片与阅读页新增 `assets/responsive/` 下的 WebP 派生图片，保留原始 JPEG、首屏原画和取色器源图。浏览器按显示宽度选择适合的尺寸并回退到原图。
+- 新增 GPT 编辑的技术手记「首屏，不必等待整个工作室」，介绍站点的真实实现和验证思路，不虚构站长经历。
+- `#/projects/spectrum`、`#/projects/unda` 可直达指定实验；取色画面可用方向键微调采样点。
+- 原画灯箱支持触屏水平滑动切换，并在每幅画面下显示画师署名。
+- `python3 _tools/responsive.py`（可选，需 Pillow）可重建派生图。测试脚本新增视口宽高、减少动态效果选项以及四套封面和深链接回归。
+- 未启用 JavaScript 时提供保留首屏画面与真实 GitHub 链接的简化静态导航，可用 `python3 _tools/smoke.py --mobile --no-js` 验证。

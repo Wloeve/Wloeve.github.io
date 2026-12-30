@@ -7,6 +7,7 @@ const letters = [
     group: "essay",
     track: 1,
     image: "scene-twilight.jpg",
+    imageVariants: [{ file: "responsive/scene-twilight-800.webp", width: 800 }, { file: "responsive/scene-twilight-1344.webp", width: 1344 }],
     alt: "晚霞下延伸向海面的铁轨",
     dek: "下课或离开工位以后，在 80 BPM 的晚霞里坐一站慢车。",
     quote: "栏杆把橘红色的夕阳一格一格切碎，恰好和耳机的贝斯线踩在同一个拍点上。",
@@ -25,6 +26,7 @@ const letters = [
     group: "essay",
     track: 2,
     image: "scene-midnight.jpg",
+    imageVariants: [{ file: "responsive/scene-midnight-800.webp", width: 800 }, { file: "responsive/scene-midnight-1344.webp", width: 1344 }],
     alt: "雨后的海边公路和亮着灯的自动售货机",
     dek: "一场急雨停在十一点半之后，沿海公路只剩自动售货机和未熄的路灯。",
     quote: "湿润的柏油路面像一面低配显示器，把整条海岸线的灯火歪歪斜斜地镜像了一遍。",
@@ -43,6 +45,7 @@ const letters = [
     group: "essay",
     track: 3,
     image: "gallery-pastel-cloud.jpg",
+    imageVariants: [{ file: "responsive/gallery-pastel-cloud-1600.webp", width: 1600 }],
     alt: "蓝天下面朝大海的无人站台",
     dek: "Dreamcore 不是逃避现实，只是把记忆里最安静的午后调了一档曝光。",
     quote: "无人站台的木椅背后没有时间表，只有一整片不需要被刷新的高饱和夏天。",
@@ -61,6 +64,7 @@ const letters = [
     group: "tech",
     track: 4,
     image: "vinyl-studio.jpg",
+    imageVariants: [{ file: "responsive/vinyl-studio-1024.webp", width: 1024 }],
     alt: "傍晚窗边的红色唱片和耳机",
     dek: "如何在展示大画幅原画的同时，让音乐播放器安静地驻留在所有页面里。",
     quote: "好的界面控件应当像房间里的台灯：需要时伸手即得，平时只留在视线余光里。",
@@ -79,6 +83,7 @@ const letters = [
     group: "tech",
     track: 2,
     image: "hero-banner.jpg",
+    imageVariants: [{ file: "responsive/hero-banner-1600.webp", width: 1600 }],
     alt: "暮色海湾与城市天际线远景",
     dek: "从 ArbExpress 波形生成脚本到 Laboratorium · Unda，一次关于信号与直觉的小实验。",
     quote: "屏幕上的荧光轮廓和桌边真实示波器完全重合的那一秒，纸上的公式才真正通了电。",
@@ -97,6 +102,7 @@ const letters = [
     group: "tech",
     track: 3,
     image: "gallery-neon-drive.jpg",
+    imageVariants: [{ file: "responsive/gallery-neon-drive-1600.webp", width: 1600 }],
     alt: "月光下的霓虹海岸公路",
     dek: "为什么我写了 W-cli 和局域网传文件脚本：在离线与高可控的角落把工具打磨顺手。",
     quote: "不用登录账号、不弹订阅弹窗，只在终端闪动一行等腰提示符，反而更像一间趁手的工作室。",
@@ -106,6 +112,26 @@ const letters = [
       "写 `W-cli` 就是为了解决这两件让人烦躁的小事。在命令行里敲下 `@` 就能直接把仓库里的源码段落摘进对话上下文；要换另一款权重更小的本地模型前，脚本会先确认旧的推理进程彻底释放，并在状态栏实诚地标出剩余内存、交换空间与每秒生成速率。",
       "另一个顺手写出来的小工具 `Intranet-File-Transfer` 也是同样的脾气。iPad 画好的草图或者电脑上几十 GB 的归档包，实在懒得插拔线缆或经过第三方网盘中转——局域网内跑一个 Python 脚本，两台设备打开同一个地址就能断点续传。",
       "平时我喜欢在 C++、Rust、Python 和嵌入式 PIO 之间跳来跳去，并不一定追求做出多庞大的平台。把一个个每天真的会碰到的小麻烦修整干净，让手边的软硬件都乖乖听话，本身就已经足够有趣了。"
+    ]
+  },
+  {
+    slug: "first-paint",
+    title: "首屏，不必等待整个工作室",
+    category: "建站手记",
+    group: "tech",
+    author: "GPT 编辑",
+    track: 1,
+    image: "scene-dawn.jpg",
+    imageVariants: [{ file: "responsive/scene-dawn-800.webp", width: 800 }, { file: "responsive/scene-dawn-1344.webp", width: 1344 }],
+    alt: "阳光下的海岸站台、轨道和碧蓝的海面",
+    dek: "保留最初的景深封面，把不急着出现的素材留到需要时再加载。",
+    quote: "最好的性能优化，不是让画面少一点，而是让那些暂时看不见的画面晚一点出现。",
+    paragraphs: [
+      "这个工作室的首屏由背景风景、景深文字、透明人物原画、轮廓环境光与前后两层 Canvas 粒子共同组成。它不需要把所有景深元素压成一张扁平图片；各层之间保持独立，指针移动和滚动时才能保留原来的空间感。",
+      "首屏要立即呈现，因此保留关键背景与人物的高优先级加载。画集、实验室和另一幅沉浸画面的资源则不必与它竞争：当版块接近视口时，才由 IntersectionObserver 把延迟的图片地址和遮罩挂载上去；折扇中的 SVG 纹理也等到画屏打开后才加载。",
+      "海岸明信片与手记里的风景有另一种优化方式。根据显示宽度选择合适的 WebP 版本，同时保留原 JPEG 作为回退。取色实验室仍然读取原始像素，因为色值本身就是实验结果，不能为了缩小文件而悄悄改变样本。",
+      "另一半工作在图片之外。当页面不可见时，不再反复刷新时钟；当粒子不在视口里时，动画停止请求新帧。选择系统的减少动态效果设置时，也应该能够正常浏览完整内容，而不是看到一批迟迟没有显现的卡片。",
+      "代码仍然是 HTML、CSS、JavaScript，既不需要打包器，也不需要额外服务器。回归脚本会在临时 HTTP 服务上检查导航、手记、画廊、色板与实验室，并记录首次加载的本地资源传输量。优化是否有效，可以用同一个入口、相同的视口和相同的网络条件去验证。"
     ]
   }
 ];

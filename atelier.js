@@ -26,6 +26,10 @@ function initAtelier({
   }
   let card = 0, requested = 0, turnId = 0;
   function loadCard(index) {
+    cards[index].querySelectorAll("source[data-srcset]").forEach(source => {
+      source.srcset = source.dataset.srcset;
+      delete source.dataset.srcset;
+    });
     const layers = Array.from(cards[index].querySelectorAll("img"));
     for (const img of layers) {
       if (img.dataset.src && (!img.src || (img.complete && !img.naturalWidth))) img.src = img.dataset.src;
@@ -90,7 +94,7 @@ function initAtelier({
     const chars = (note.paragraphs.join("") + (note.quote || "")).replace(/\s+/g, "").length;
     return { chars, mins: Math.max(1, Math.ceil(chars / 320)) };
   };
-  const searchable = letters.map(note => [note.title, note.dek, note.category, note.slug, note.quote, ...note.paragraphs, tracks[note.track - 1].short].join(" ").toLocaleLowerCase());
+  const searchable = letters.map(note => [note.title, note.dek, note.category, note.slug, note.author, note.quote, ...note.paragraphs, tracks[note.track - 1].short].join(" ").toLocaleLowerCase());
   letters.forEach((note, index) => {
     const row = document.createElement("li");
     row.dataset.group = note.group || "essay";
@@ -104,7 +108,7 @@ function initAtelier({
     const title = document.createElement("strong");
     title.textContent = note.title;
     const sub = document.createElement("small");
-    sub.textContent = note.category + " · " + readingStats(note).mins + " 分钟 · ♫ " + tracks[note.track - 1].short;
+    sub.textContent = [note.category, `${readingStats(note).mins} 分钟`, `♫ ${tracks[note.track - 1].short}`, note.author].filter(Boolean).join(" · ");
     const dek = document.createElement("span");
     dek.className = "journal-dek";
     dek.textContent = note.dek || "";
@@ -216,12 +220,16 @@ function initAtelier({
       $("letter-dek").hidden = !note.dek;
     }
     const { chars, mins } = readingStats(note);
-    if ($("letter-meta")) $("letter-meta").textContent = chars + " 字 · 约 " + mins + " 分钟阅读 · ♫ " + tracks[note.track - 1].short;
+    if ($("letter-meta")) $("letter-meta").textContent = [`${chars} 字`, `约 ${mins} 分钟阅读`, `♫ ${tracks[note.track - 1].short}`, note.author].filter(Boolean).join(" · ");
     $("letter-track").dataset.song = note.track - 1;
     syncAudioUI();
     const art = $("letter-art");
     art.style.opacity = "0";
     art.onload = () => { art.style.opacity = "1"; };
+    const source = $("letter-art-webp");
+    if (note.imageVariants?.length) {
+      source.srcset = note.imageVariants.map(variant => `assets/${variant.file} ${variant.width}w`).join(", ");
+    } else source.removeAttribute("srcset");
     art.src = "assets/" + note.image;
     if (art.complete) art.style.opacity = "1";
     art.alt = note.alt;
@@ -268,7 +276,11 @@ function initAtelier({
     } else {
       document.title = siteTitle;
       if (wasReading) fitBrandWordmark();
-      const target = [...$("home").children].find(section => section.id === path) || $("hero");
+      const labPath = /^projects\/(spectrum|unda)$/.exec(path);
+      if (labPath) switchLabTab(labPath[1], false, false);
+      const sectionId = labPath ? "projects" : path.startsWith("journal/") ? "journal" : path;
+      if (path.startsWith("journal/")) $("journal-results").textContent = "这篇手记暂不可用，请从目录选择其他文章。";
+      const target = [...$("home").children].find(section => section.id === sectionId) || $("hero");
       if (restore !== null) window.scrollTo(0, restore);
       else if (smooth && !wasReading && !reduced.matches) {
         try { target.scrollIntoView({ behavior: "smooth" }); } catch { target.scrollIntoView(); }
@@ -304,7 +316,6 @@ function initAtelier({
     closeOverlays();
     route({ restore: event.state?.y ?? null });
   });
-  route();
   initSampler();
   const undaCtrl = initUnda({ stopAudio });
 
@@ -312,20 +323,27 @@ function initAtelier({
   const tabUnda = $("tab-unda");
   const panelSpectrum = $("lab-panel-spectrum");
   const panelUnda = $("lab-panel-unda");
-  function switchLabTab(tab, scroll = false) {
+  function switchLabTab(tab, scroll = false, updateUrl = true) {
     const isUnda = tab === "unda";
+    const hash = "#/projects/" + (isUnda ? "unda" : "spectrum");
+    if (scroll) {
+      closeOverlays();
+      if (location.hash !== hash) {
+        try {
+          history.replaceState({ y: scrollY }, "", location.href);
+          history.pushState(null, "", hash);
+        } catch { location.hash = hash; }
+      }
+      route({ smooth: true });
+      return;
+    }
     if (tabSpectrum) { tabSpectrum.setAttribute("aria-selected", String(!isUnda)); tabSpectrum.tabIndex = isUnda ? -1 : 0; }
     if (tabUnda) { tabUnda.setAttribute("aria-selected", String(isUnda)); tabUnda.tabIndex = isUnda ? 0 : -1; }
     if (panelSpectrum) panelSpectrum.hidden = isUnda;
     if (panelUnda) panelUnda.hidden = !isUnda;
     undaCtrl.setActive(isUnda);
-    if (scroll && $("projects")) {
-      if ($("reader") && !$("reader").hidden) {
-        location.hash = "#/projects";
-        route({ smooth: true });
-      } else {
-        try { $("projects").scrollIntoView({ behavior: "smooth" }); } catch { $("projects").scrollIntoView(); }
-      }
+    if (updateUrl && location.hash !== hash) {
+      try { history.replaceState(history.state, "", hash); } catch { location.hash = hash; }
     }
   }
   if (tabSpectrum) tabSpectrum.onclick = () => switchLabTab("spectrum");
@@ -338,6 +356,8 @@ function initAtelier({
     target.focus();
   }));
   if ($("open-unda-from-work")) $("open-unda-from-work").onclick = () => switchLabTab("unda", true);
+  // Initialize after both experiment controllers so a direct URL selects the correct tab.
+  route();
 
   initCommandPalette({
     tracks,
@@ -485,7 +505,7 @@ function initSampler() {
     const hex = "#" + [d[0], d[1], d[2]].map(c => c.toString(16).padStart(2, "0")).join("").toUpperCase();
     return { hex, rgb: `rgb(${d[0]}, ${d[1]}, ${d[2]})` };
   }
-  function pick(x, y) {
+  function pick(x, y, clearStatus = true) {
     if (!ready) return;
     selected = [x, y];
     const picked = colorAt(x, y);
@@ -497,7 +517,7 @@ function initSampler() {
     marker.hidden = false;
     showContrast(picked.hex);
     syncPocketSave();
-    status.textContent = "";
+    if (clearStatus) status.textContent = "";
   }
   function sample() {
     if (!image.naturalWidth) return;
@@ -523,7 +543,8 @@ function initSampler() {
       paletteColors = cols;
       document.getElementById("swatches").replaceChildren(...buttons);
       ready = true;
-      pick(...selected);
+      // Layout changes may re-sample the crop; don't erase feedback from the user's last action.
+      pick(...selected, false);
     } catch (error) {
       if (error.name !== "SecurityError") throw error;
       status.textContent = "请通过本地服务器或 GitHub Pages 打开取色器。";
@@ -533,12 +554,24 @@ function initSampler() {
     const rect = image.getBoundingClientRect();
     pick((event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height);
   };
+  image.addEventListener("keydown", event => {
+    if (!ready || !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+    event.preventDefault();
+    const step = event.shiftKey ? .08 : .02;
+    const clamp = n => Math.max(0, Math.min(1, n));
+    let [x, y] = selected;
+    x += event.key === "ArrowLeft" ? -step : event.key === "ArrowRight" ? step : 0;
+    y += event.key === "ArrowUp" ? -step : event.key === "ArrowDown" ? step : 0;
+    pick(clamp(x), clamp(y));
+    status.textContent = "当前色值 " + value.value;
+  });
   choices.forEach((choice, i) => {
     choice.onclick = () => {
       choices.forEach((button, j) => button.setAttribute("aria-pressed", String(i === j)));
       marker.hidden = true;
       selected = points[2];
       ready = false;
+      status.textContent = "";
       syncPocketSave();
       delete image.dataset.deferSrc;
       image.src = "assets/" + scenes[i][0];
@@ -899,7 +932,7 @@ function initCommandPalette(api) {
     { group: "NAVIGATION", title: "Hero · 主页封面", sub: "回到景深首屏顶部", tag: "#hero", keys: "home hero 首页 顶部", run: () => api.navigateSection("hero") },
     { group: "NAVIGATION", title: "About · This Is Wloeve", sub: "个人简介与海岸明信片", tag: "#about", keys: "about 关于 简介 明信片", run: () => api.navigateSection("about") },
     { group: "NAVIGATION", title: "Selected Work & Nunc", sub: "W-cli / 局域网互传 / 谐波工具 & 此刻近况", tag: "#work", keys: "work nunc projects 作品 项目", run: () => api.navigateSection("work") },
-    { group: "NAVIGATION", title: "Epistulae", sub: "六篇海边随笔与工程笔记", tag: "#journal", keys: "epistulae journal 手记 文章", run: () => api.navigateSection("journal") },
+    { group: "NAVIGATION", title: "Epistulae", sub: `${letters.length} 篇海边随笔与工程笔记`, tag: "#journal", keys: "epistulae journal 手记 文章", run: () => api.navigateSection("journal") },
     { group: "NAVIGATION", title: "Laboratorium", sub: "Spectrum 取色器 & Unda 谐波示波器", tag: "#projects", keys: "laboratorium lab spectrum unda 实验室", run: () => api.navigateSection("projects") },
     { group: "NAVIGATION", title: "Liber Imaginum", sub: "Wloeve 自设画集（画师：大小姐）", tag: "#archive", keys: "liber imaginum archive 画集 原画", run: () => api.navigateSection("archive") },
     { group: "NAVIGATION", title: "Pinacotheca · Bento", sub: "展廊 / Nocturna / Flabellum / Claviatura / Horologium", tag: "#explore", keys: "pinacotheca explore 探索 工坊", run: () => api.navigateSection("explore") },
