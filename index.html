@@ -6,8 +6,8 @@
   <title>WLOEVE // Personal Atelier</title>
   <meta name="description" content="Wloeve's Personal Atelier — Epistulae, Laboratorium, Pinacotheca（画师：大小姐）与 Nocturna 电台。" />
   <link rel="icon" type="image/svg+xml" href="assets/logo/favicon.svg" />
-  <link rel="stylesheet" href="style.css?v=26" />
-  <link rel="stylesheet" href="atelier.css?v=10" />
+  <link rel="stylesheet" href="style.css?v=27" />
+  <link rel="stylesheet" href="atelier.css?v=11" />
   <script>
     try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
     window.scrollTo(0, 0);
@@ -247,19 +247,19 @@
     <div class="folio-inner">
       <div class="intro-text reveal">
         <div lang="en">
-          <div class="folio-label"><img data-src="assets/logo-w-160.webp" width="54" height="45" alt="" decoding="async"> Wloeve · Student &amp; Tinkerer</div>
+          <div class="folio-label"><img src="assets/logo-w-160.webp" width="54" height="45" alt="" decoding="async" loading="lazy"> 关于 · Wloeve</div>
           <h2 id="intro-title">This Is <em>Wloeve<svg viewBox="0 0 240 22" aria-hidden="true"><path pathLength="1" d="M4 16Q111 -2 234 8Q183 9 139 18"/></svg></em></h2>
-          <p>Tinkering with low-level code, embedded systems, and local AI.</p>
-          <p>When not debugging, probably lost in City Pop, sci-fi, or a cup of flat white.</p>
+          <p class="intro-lead">写底层代码、嵌入式实验和本地 AI。不调试的时候，多半在听 City Pop、看科幻，或冲一杯 Flat White。</p>
+          <p lang="en">Tinkering with low-level code, embedded systems, and local AI. When not debugging, probably lost in City Pop, sci-fi, or a cup of flat white.</p>
           <dl class="intro-interests">
-            <dt>Code</dt><dd>C++, Rust, Python, PIO</dd>
-            <dt>Playground</dt><dd>Local LLMs, ComfyUI, Homelab</dd>
-            <dt>Vibe</dt><dd>City Pop, Dreamcore, Anime</dd>
+            <dt>代码</dt><dd>C++, Rust, Python, PIO</dd>
+            <dt>实验</dt><dd>Local LLMs, ComfyUI, Homelab</dd>
+            <dt>日常</dt><dd>City Pop, Dreamcore, Anime</dd>
           </dl>
         </div>
         <div class="folio-links">
-          <a class="ink-link" href="#/work">看我的作品 <span>↓</span></a>
-          <a class="under-link" href="#/journal">读 Epistulae ↓</a>
+          <a class="ink-link" href="#/work">看精选项目 <span>↓</span></a>
+          <a class="under-link" href="#/journal">读手记 ↓</a>
         </div>
       </div>
       <div class="post-stack reveal">
@@ -302,11 +302,13 @@
         <div>
           <div class="folio-label">SELECTED WORK　/　WLOEVE</div>
           <h2 id="work-title">精选项目</h2>
+          <p class="section-lead">三个自己在用的小工具：本地终端对话、局域网传文件，以及谐波波形导出。</p>
         </div>
         <a class="under-link" href="https://github.com/Wloeve?tab=repositories" target="_blank" rel="noopener noreferrer">全部 GitHub 仓库 ↗</a>
       </div>
       <div class="work-grid">
         <article class="reveal">
+          <span class="work-index">01</span>
           <a href="https://github.com/Wloeve/w-cli" target="_blank" rel="noopener noreferrer">
             <div class="work-art work-cli" aria-hidden="true">
               <svg viewBox="0 0 340 210" fill="none">
@@ -335,6 +337,7 @@
           </details>
         </article>
         <article class="reveal">
+          <span class="work-index">02</span>
           <a href="https://github.com/Wloeve/Intranet-File-Transfer" target="_blank" rel="noopener noreferrer">
             <div class="work-art work-files" aria-hidden="true">
               <svg viewBox="0 0 340 210" fill="none" stroke-linejoin="round" stroke-linecap="round">
@@ -365,6 +368,7 @@
           </details>
         </article>
         <article class="reveal">
+          <span class="work-index">03</span>
           <a href="https://github.com/Wloeve/ArbExpress-Harmonic-Generator" target="_blank" rel="noopener noreferrer">
             <div class="work-art work-wave" aria-hidden="true">
               <svg viewBox="0 0 340 210" fill="none">
@@ -428,15 +432,19 @@
     <div class="folio-inner">
       <div class="folio-heading reveal">
         <div>
-          <div class="folio-label">EPISTULAE　/　FM 88.6</div>
-          <h2 id="journal-title">Epistulae</h2>
+          <div class="folio-label">EPISTULAE　/　手记</div>
+          <h2 id="journal-title">海边手记</h2>
+          <p class="section-lead">六篇随笔与工程笔记，各配一首 Nocturna 曲目。点编号可选中唱片，点标题进入阅读。</p>
         </div>
         <div class="journal-head-right">
-          <p>四首配乐，六篇海边随笔与工程笔记。点选左侧唱片可试听对应曲目。</p>
+          <label class="journal-search">
+            <span>搜索</span>
+            <input id="journal-search" type="search" placeholder="标题、分类或摘要" autocomplete="off">
+          </label>
           <div class="journal-filters" role="group" aria-label="手记分类">
             <button type="button" data-filter="all" aria-pressed="true">全部 · 06</button>
             <button type="button" data-filter="essay" aria-pressed="false">随笔 · 03</button>
-            <button type="button" data-filter="tech" aria-pressed="false">工程与建站 · 03</button>
+            <button type="button" data-filter="tech" aria-pressed="false">工程 · 03</button>
           </div>
         </div>
       </div>
@@ -449,7 +457,7 @@
           <button type="button" class="song-switch" id="featured-track" data-song="0"></button>
         </div>
         <ol id="journal-list"></ol>
-        <p class="journal-empty" id="journal-empty" hidden>这一分类下暂时没有手记。</p>
+        <p class="journal-empty" id="journal-empty" hidden>没有符合当前分类或搜索的手记。</p>
         <noscript><p class="journal-empty">手记目录需要启用 JavaScript。也可直接打开 <a href="#/journal/tide">《跨海桥、晚霞与八十拍》</a>。</p></noscript>
       </div>
     </div>
@@ -459,13 +467,14 @@
     <div class="folio-inner">
       <div class="folio-heading reveal">
         <div>
-          <div class="folio-label">LABORATORIUM　/　WEB EXPERIMENTS</div>
-          <h2 id="lab-title">Laboratorium</h2>
+          <div class="folio-label">LABORATORIUM　/　实验室</div>
+          <h2 id="lab-title">实验室</h2>
+          <p class="section-lead">在页面里取色、叠加谐波，或打开折扇与迷你电钢。左右方向键可切换 Spectrum 与 Unda。</p>
         </div>
         <div class="lab-head-right">
           <div class="lab-tabs" role="tablist" aria-label="实验切换">
-            <button type="button" role="tab" id="tab-spectrum" data-lab-tab="spectrum" aria-selected="true" aria-controls="lab-panel-spectrum">01 · Spectrum</button>
-            <button type="button" role="tab" id="tab-unda" data-lab-tab="unda" aria-selected="false" aria-controls="lab-panel-unda">02 · Unda</button>
+            <button type="button" role="tab" id="tab-spectrum" data-lab-tab="spectrum" aria-selected="true" aria-controls="lab-panel-spectrum">01 · 取色</button>
+            <button type="button" role="tab" id="tab-unda" data-lab-tab="unda" aria-selected="false" aria-controls="lab-panel-unda">02 · 谐波</button>
           </div>
           <a class="under-link" href="https://github.com/Wloeve/Wloeve.github.io" target="_blank" rel="noopener noreferrer">查看本站源码 ↗</a>
         </div>
@@ -478,8 +487,8 @@
         </div>
         <div class="lab-copy">
           <div class="folio-label">01　/　CHROMATICA</div>
-          <h3>Spectrum</h3>
-          <p>点一点画面，采下晚霞、海浪或路灯的颜色。也可以从下面的色带选一枚。</p>
+          <h3>Spectrum · 取色</h3>
+          <p>点击画面任意位置，读取该点颜色。也可以从下方色带选一枚，再复制 HEX 或色板 CSS。</p>
           <div class="swatches" id="swatches" role="group" aria-label="推荐取色点"></div>
           <div class="lab-result">
             <span id="sample-chip"></span>
@@ -515,8 +524,8 @@
         </div>
         <div class="lab-copy unda-copy">
           <div class="folio-label">02　/　HARMONICA</div>
-          <h3>Unda</h3>
-          <p>叠加各次谐波，实时观测波形与电学参数，试听音色或导出 ArbExpress CSV。</p>
+          <h3>Unda · 谐波</h3>
+          <p>调节基波与各次谐波，查看波形和 Vpp / Vrms / THD，试听后可导出 ArbExpress CSV。</p>
           <div class="unda-presets" role="group" aria-label="波形预设">
             <button type="button" data-unda-preset="sinus">Sinus</button>
             <button type="button" data-unda-preset="quadratum">Quadratum</button>
@@ -593,10 +602,10 @@
   <section class="archive-section" id="archive">
     <div class="archive-inner">
       <div class="archive-copy reveal">
-        <span class="eyebrow-rose">ARCHIVUM · WLOEVE</span>
-        <h2 class="archive-heading">Imago <em>Wloeve</em></h2>
+        <span class="eyebrow-rose">画集 · WLOEVE</span>
+        <h2 class="archive-heading">四幅 <em>原画</em></h2>
         <p class="archive-lead">
-          <strong>Wloeve</strong> 的四幅自设原画收录，由画师<strong>「大小姐」</strong>绘制。
+          这里收录 <strong>Wloeve</strong> 的四幅自设原画，由画师<strong>「大小姐」</strong>绘制。点缩略图或右侧画册即可全屏浏览。
         </p>
 
         <div class="archive-mini-strip" aria-label="原画速览">
@@ -647,6 +656,11 @@
 
   <!-- ==================== SECTION 4: PASTEL BENTO GRID (无「片段」字样，极简留白) ==================== -->
   <section class="bento-section" id="explore">
+    <div class="explore-heading">
+      <div class="folio-label">EXPLORE　/　探索</div>
+      <h2 id="explore-title">工坊与展廊</h2>
+      <p class="section-lead">原画灯箱、电台、折扇封面、迷你电钢、心愿和专注计时，都从这里打开。</p>
+    </div>
     <div class="bento-container">
       <!-- 01: 全宽 4 格原画展廊 -->
       <article class="bento-card bento-wide tilt-card reveal" data-bento-action="gallery">
@@ -943,8 +957,10 @@
 
   </main>
   <main id="reader" class="folio" hidden>
+    <div class="reader-progress" id="reader-progress" aria-hidden="true"></div>
     <article>
       <a class="under-link" href="#/journal">← 全部手记</a>
+      <p class="reader-hint">左右方向键可翻到上一篇或下一篇</p>
       <div id="letter-missing" class="letter-missing" hidden>
         <div class="folio-label">EPISTULAE</div>
         <h1 id="letter-missing-title" tabindex="-1">没有找到这篇手记</h1>
@@ -1551,7 +1567,7 @@
 
   <script src="vendor/motion-mini.js" defer></script>
   <script src="journal.js?v=6" defer></script>
-  <script src="atelier.js?v=10" defer></script>
+  <script src="atelier.js?v=11" defer></script>
   <script src="illustrations.js?v=3" defer></script>
   <script src="app.js?v=27" defer></script>
 </body>

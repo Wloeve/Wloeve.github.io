@@ -110,8 +110,14 @@ function initAtelier({
     const title = document.createElement("strong");
     title.textContent = note.title;
     const sub = document.createElement("small");
-    sub.textContent = note.category + "　/　♫ " + tracks[note.track - 1].short;
-    link.append(title, sub);
+    const chars = (note.paragraphs.join("") + (note.quote || "")).replace(/\s+/g, "").length;
+    const mins = Math.max(1, Math.ceil(chars / 320));
+    sub.textContent = note.category + "　/　♫ " + tracks[note.track - 1].short + "　/　约 " + mins + " 分钟";
+    const dek = document.createElement("span");
+    dek.className = "journal-dek";
+    dek.textContent = note.dek || "";
+    link.append(title, sub, dek);
+    row.dataset.search = (note.title + " " + note.category + " " + (note.dek || "") + " " + note.slug).toLowerCase();
     row.append(select, link);
     $("journal-list").append(row);
     rows.push(select);
@@ -119,17 +125,26 @@ function initAtelier({
   });
 
   const filterButtons = document.querySelectorAll(".journal-filters button[data-filter]");
+  const searchInput = $("journal-search");
+  let activeFilter = "all";
+  const applyJournalFilter = () => {
+    const query = (searchInput?.value || "").trim().toLowerCase();
+    rowItems.forEach(row => {
+      const groupOk = activeFilter === "all" || row.dataset.group === activeFilter;
+      const textOk = !query || (row.dataset.search || "").includes(query);
+      row.hidden = !(groupOk && textOk);
+    });
+    const empty = $("journal-empty");
+    if (empty) empty.hidden = rowItems.some(row => !row.hidden);
+  };
   filterButtons.forEach(btn => {
     btn.addEventListener("click", () => {
-      const group = btn.dataset.filter;
+      activeFilter = btn.dataset.filter;
       filterButtons.forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
-      rowItems.forEach(row => {
-        row.hidden = group !== "all" && row.dataset.group !== group;
-      });
-      const empty = $("journal-empty");
-      if (empty) empty.hidden = rowItems.some(row => !row.hidden);
+      applyJournalFilter();
     });
   });
+  searchInput?.addEventListener("input", applyJournalFilter);
 
   function feature(index, animate = true) {
     const track = letters[index].track - 1;
@@ -166,6 +181,31 @@ function initAtelier({
   });
 
   const siteTitle = document.title;
+  function updateReaderProgress() {
+    const bar = $("reader-progress");
+    if (!bar || $("reader").hidden) return;
+    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    bar.style.transform = "scaleX(" + Math.max(0, Math.min(1, window.scrollY / max)).toFixed(4) + ")";
+  }
+  window.addEventListener("scroll", updateReaderProgress, { passive: true });
+  window.addEventListener("keydown", (event) => {
+    if ($("reader").hidden || document.querySelector(".overlay-modal.open")) return;
+    if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "")) return;
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    const path = location.hash.replace(/^#\/?/, "");
+    const index = letters.findIndex(item => "journal/" + item.slug === path);
+    if (index < 0) return;
+    event.preventDefault();
+    const next = letters[(index + (event.key === "ArrowRight" ? 1 : -1) + letters.length) % letters.length];
+    const hash = linkTo(next);
+    try {
+      history.replaceState({ y: scrollY }, "", location.href);
+      history.pushState(null, "", hash);
+    } catch {
+      location.hash = hash;
+    }
+    route({ smooth: false });
+  });
   function showMissingLetter() {
     document.title = "未找到手记 · Wloeve";
     const missing = $("letter-missing");
@@ -213,6 +253,7 @@ function initAtelier({
       }
     });
     $("letter-text").replaceChildren(...bodyNodes);
+    updateReaderProgress();
     const prev = letters[(index - 1 + letters.length) % letters.length];
     if ($("prev-letter")) {
       $("prev-letter").href = linkTo(prev);
