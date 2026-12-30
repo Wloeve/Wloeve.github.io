@@ -146,6 +146,12 @@ def main():
             assert page.locator("#pocket-list li").count() == 1
             assert color in page.locator("#pocket-list li").inner_text()
             assert page.locator("#pocket-save").is_disabled()
+            # A denied clipboard still exposes the exact CSS instead of plain hex labels.
+            page.evaluate("Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {writeText: () => Promise.reject(new Error('denied'))}})")
+            page.locator("#pocket-copy").click()
+            fallback = page.locator("#pocket-status textarea")
+            assert fallback.input_value() == ":root {\n  --pocket-1: " + color + ";\n}"
+            assert fallback.evaluate("e => e === document.activeElement && e.selectionStart === 0 && e.selectionEnd === e.value.length")
             snapshot("palette")
             page.reload(wait_until="networkidle")
             page.wait_for_timeout(900)
@@ -211,6 +217,8 @@ def main():
             assert "首屏" in page.title() and "GPT 编辑" in page.locator("#letter-meta").inner_text()
             page.goto(url + "#/journal/missing", wait_until="networkidle")
             assert "暂不可用" in page.locator("#journal-results").inner_text()
+            route("journal")
+            assert page.locator("#journal-results").inner_text() == f"{total} / {total} 篇手记"
             assert not errors, errors
             assert not warnings, warnings
             assert not failures, failures

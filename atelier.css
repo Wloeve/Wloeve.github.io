@@ -683,6 +683,7 @@
 .folio .pocket-remove { flex:0 0 28px; height:35px; border-radius:6px; color:var(--rose-soft); border:1px solid #fff4; }
 #pocket-empty[hidden] { display:none; }
 #pocket-status { display:block; min-height:1em; margin-top:8px; font-size:11px; line-height:1.5; color:var(--rose-soft); overflow-wrap:anywhere; }
+#pocket-status textarea { display:block; width:100%; max-width:100%; margin-top:6px; padding:8px; border:1px solid #fff4; border-radius:6px; resize:vertical; background:#fff1; color:var(--cream); font:12px/1.5 var(--font-mono); }
 @media(max-width:720px) {
   .journal-layout { gap:28px; }
   .journal .sleeve-stage { grid-template-columns:minmax(92px,135px) 1fr; align-items:center; justify-items:center; gap:22px; padding:14px 12px; border:var(--rule); background:#fff5; border-radius:14px; }

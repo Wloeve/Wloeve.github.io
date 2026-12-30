@@ -280,6 +280,7 @@ function initAtelier({
       if (labPath) switchLabTab(labPath[1], false, false);
       const sectionId = labPath ? "projects" : path.startsWith("journal/") ? "journal" : path;
       if (path.startsWith("journal/")) $("journal-results").textContent = "这篇手记暂不可用，请从目录选择其他文章。";
+      else if (sectionId === "journal") filterJournal();
       const target = [...$("home").children].find(section => section.id === sectionId) || $("hero");
       if (restore !== null) window.scrollTo(0, restore);
       else if (smooth && !wasReading && !reduced.matches) {
@@ -492,7 +493,17 @@ function initSampler() {
   pocketCopy.onclick = async () => {
     const css = ":root {\n" + pocket.map((hex, i) => `  --pocket-${i + 1}: ${hex};`).join("\n") + "\n}";
     try { await navigator.clipboard.writeText(css); pocketStatus.textContent = "已复制收藏 CSS"; }
-    catch { pocketStatus.textContent = pocket.join(" · "); }
+    catch {
+      // Clipboard may be blocked by browser settings; preserve the actual CSS for manual copying.
+      const field = document.createElement("textarea");
+      field.readOnly = true;
+      field.rows = Math.min(pocket.length + 2, 10);
+      field.value = css;
+      field.setAttribute("aria-label", "收藏 CSS，供手动复制");
+      pocketStatus.replaceChildren(document.createTextNode("请手动复制以下 CSS："), field);
+      field.focus();
+      field.select();
+    }
   };
   renderPocket();
 
