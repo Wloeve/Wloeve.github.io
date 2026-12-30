@@ -91,20 +91,50 @@
   storageSet("wloeve_visits_v13", String(visits));
   if ($("pulse-visits")) $("pulse-visits").textContent = `#${String(visits).padStart(3, "0")}`;
 
-  const loadTrackCovers = () => {
-    document.querySelectorAll(".fp-t-cover[data-src], .t-pill img[data-src]").forEach(img => {
+  const loadDeferredImages = (root = document) => {
+    root.querySelectorAll("img[data-src]").forEach(img => {
       img.src = img.dataset.src;
       delete img.dataset.src;
     });
   };
+  const loadTrackCovers = () => loadDeferredImages();
+  const hydrateFanArt = () => {
+    document.querySelectorAll("#fan-svg image[data-href]").forEach((img) => {
+      if (!img.getAttribute("href")) img.setAttribute("href", img.dataset.href);
+    });
+  };
+  const immerseRig = $("immerse-char-rig");
+  const applyImmerseMask = () => {
+    if (immerseRig && !immerseRig.style.getPropertyValue("--char-mask")) {
+      immerseRig.style.setProperty("--char-mask", "url('assets/art-maid-fg.png?v=6')");
+    }
+  };
+  if (immerseRig && "IntersectionObserver" in window) {
+    const immerseIo = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        applyImmerseMask();
+        immerseIo.disconnect();
+      }
+    }, { rootMargin: "480px 0px" });
+    immerseIo.observe(immerseRig);
+  } else {
+    applyImmerseMask();
+  }
   const openModal = (id) => {
     const el = $(id);
     if (!el) return;
     if (id === "audio-modal") loadTrackCovers();
+    if (id === "fan-modal") hydrateFanArt();
+    if (id === "gemini-modal") loadDeferredImages(el);
+    el._returnFocus = document.activeElement;
     el.classList.add("open");
     el.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
     syncAnimationLoops();
+    const firstFocus = el.querySelector("button, [href], input, [tabindex]:not([tabindex='-1'])");
+    if (firstFocus) {
+      try { firstFocus.focus({ preventScroll: true }); } catch { firstFocus.focus(); }
+    }
     if (id === "fan-modal") {
       el.classList.remove("fan-interactive");
       setTimeout(() => {
@@ -121,6 +151,10 @@
     if (!document.querySelector(".overlay-modal.open")) {
       document.body.style.overflow = "";
     }
+    const back = el._returnFocus;
+    if (back && typeof back.focus === "function") {
+      try { back.focus({ preventScroll: true }); } catch { back.focus(); }
+    }
     syncAnimationLoops();
   };
 
@@ -132,6 +166,7 @@
   const toggleDrawer = (open) => {
     mobileDrawer.classList.toggle("open", open);
     mobileDrawer.setAttribute("aria-hidden", String(!open));
+    $("mobile-menu-btn")?.setAttribute("aria-expanded", String(open));
     syncAnimationLoops();
   };
   $("mobile-menu-btn").addEventListener("click", () => toggleDrawer(true));
@@ -720,7 +755,7 @@
     { src: "assets/art-sailor.jpg", title: "Wloeve · 原画 01", sub: "Wloeve · 自设原画 01 / 04" },
     { src: "assets/art-scarf.jpg", title: "Wloeve · 原画 02", sub: "Wloeve · 自设原画 02 / 04" },
     { src: "assets/art-maid.jpg", title: "Wloeve · 原画 03", sub: "Wloeve · 自设原画 03 / 04" },
-    { src: "assets/avatar.png", title: "Wloeve · 原画 04", sub: "Wloeve · 自设原画 04 / 04" }
+    { src: "assets/avatar-1600.webp", title: "Wloeve · 原画 04", sub: "Wloeve · 自设原画 04 / 04" }
   ];
 
   let lbIdx = 0;
@@ -1238,7 +1273,10 @@
   $("rain-toggle-btn").addEventListener("click", toggleRain);
 
   const setFpExpanded = (open) => {
-    if (open) loadTrackCovers();
+    if (open) {
+      loadTrackCovers();
+      loadDeferredImages(floatingPlayer);
+    }
     floatingPlayer.classList.toggle("expanded", open);
     $("fp-drawer").setAttribute("aria-hidden", String(!open));
     if (open) {
@@ -1597,6 +1635,22 @@
       if (e.repeat || e.target.tagName === "INPUT") return;
       const el = keyMap.get(e.key.toLowerCase());
       if (el) triggerKey(el);
+    }
+    if (e.key === "Tab") {
+      const modal = document.querySelector(".overlay-modal.open");
+      if (!modal) return;
+      const nodes = [...modal.querySelectorAll("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])")]
+        .filter((node) => !node.hasAttribute("disabled") && node.getClientRects().length);
+      if (!nodes.length) return;
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     }
   });
 

@@ -115,6 +115,8 @@ function initAtelier({
       rowItems.forEach(row => {
         row.hidden = group !== "all" && row.dataset.group !== group;
       });
+      const empty = $("journal-empty");
+      if (empty) empty.hidden = rowItems.some(row => !row.hidden);
     });
   });
 
@@ -151,10 +153,23 @@ function initAtelier({
   });
 
   const siteTitle = document.title;
+  function showMissingLetter() {
+    document.title = "未找到手记 · Wloeve";
+    const missing = $("letter-missing");
+    const body = $("letter-body");
+    if (missing) missing.hidden = false;
+    if (body) body.hidden = true;
+    try { $("letter-missing-title")?.focus({ preventScroll: true }); } catch { $("letter-missing-title")?.focus(); }
+  }
+
   function read(note) {
     const index = letters.indexOf(note);
     feature(index, false);
     document.title = note.title + " · Wloeve";
+    const missing = $("letter-missing");
+    const body = $("letter-body");
+    if (missing) missing.hidden = true;
+    if (body) body.hidden = false;
     $("letter-number").textContent = "VOL. " + number(index + 1) + "　/　" + note.category;
     $("letter-title").textContent = note.title;
     if ($("letter-dek")) {
@@ -201,15 +216,20 @@ function initAtelier({
   function route({ smooth = false, restore = null } = {}) {
     const path = location.hash.replace(/^#\/?/, "");
     const note = letters.find(item => "journal/" + item.slug === path);
+    const missingLetter = path.startsWith("journal/") && path !== "journal" && !note;
     const wasReading = !$("reader").hidden;
     // Finish pending transitions before their targets leave the rendered tree.
-    if (Boolean(note) !== wasReading) {
+    if (Boolean(note || missingLetter) !== wasReading) {
       finishMotion(wasReading ? [reader] : homeMotion);
     }
-    $("home").hidden = !!note;
-    $("reader").hidden = !note;
+    $("home").hidden = !!(note || missingLetter);
+    $("reader").hidden = !(note || missingLetter);
     if (note) {
       read(note);
+      dockFloatingPlayerNow();
+      window.scrollTo(0, restore ?? 0);
+    } else if (missingLetter) {
+      showMissingLetter();
       dockFloatingPlayerNow();
       window.scrollTo(0, restore ?? 0);
     } else {
@@ -277,6 +297,13 @@ function initAtelier({
   }
   if (tabSpectrum) tabSpectrum.onclick = () => switchLabTab("spectrum");
   if (tabUnda) tabUnda.onclick = () => switchLabTab("unda");
+  document.querySelector(".lab-tabs")?.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight" && event.key !== "Home" && event.key !== "End") return;
+    event.preventDefault();
+    const next = event.key === "ArrowLeft" || event.key === "Home" ? "spectrum" : "unda";
+    switchLabTab(next);
+    $(next === "unda" ? "tab-unda" : "tab-spectrum")?.focus();
+  });
   if ($("open-unda-from-work")) $("open-unda-from-work").onclick = () => switchLabTab("unda", true);
 
   initCommandPalette({

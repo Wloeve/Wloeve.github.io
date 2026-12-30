@@ -6,7 +6,7 @@
 :root {
   --ink: #1e161d;
   --ink-2: #52424d;
-  --ink-3: #8c7684;
+  --ink-3: #6f5b68;
   --ink-dark: #261822;
 
   --cream: #faf7f2;
@@ -45,6 +45,30 @@
 
 html {
   scroll-behavior: smooth;
+}
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -48px;
+  z-index: 200;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--ink-dark);
+  color: var(--cream);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip-link:focus {
+  top: 12px;
+  outline: 3px solid var(--butter);
+  outline-offset: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--rose);
+  outline-offset: 3px;
 }
 
 body {
@@ -3153,4 +3177,6 @@ body.hero-ready .hero-title-over .hero-logo-w {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; }
 }

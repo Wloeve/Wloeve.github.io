@@ -205,6 +205,18 @@
   border-color: var(--ink-dark);
 }
 #journal-list li[hidden] { display: none; }
+.journal-empty {
+  margin-top: 18px;
+  padding: 18px 0 4px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+.journal-empty[hidden] { display: none; }
+.letter-missing { padding: 28px 0 12px; }
+.letter-missing h1 { font-size: clamp(32px,5vw,52px); line-height: 1.25; letter-spacing: -.04em; margin: 16px 0 14px; }
+.letter-missing p { margin-bottom: 28px; }
+.letter-missing .ink-link { margin-top: 8px; }
+#letter-body[hidden], #letter-missing[hidden] { display: none; }
 
 @media (max-width: 860px) {
   .work-grid { grid-template-columns: 1fr; gap: 32px; }
@@ -561,6 +573,8 @@
 }
 @media (max-width: 720px) {
   .intro .folio-inner, .journal-layout { grid-template-columns: 1fr; gap: 46px; }
+  .intro { padding-bottom: 118px; }
+  .folio-links { flex-wrap: wrap; gap: 16px 22px; }
   .folio-inner { max-width: 520px; }
   .folio p { font-size: 15px; }
   .intro h2 { margin: 20px 0; }
