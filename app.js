@@ -91,20 +91,123 @@
   storageSet("wloeve_visits_v13", String(visits));
   if ($("pulse-visits")) $("pulse-visits").textContent = `#${String(visits).padStart(3, "0")}`;
 
-  const loadTrackCovers = () => {
-    document.querySelectorAll(".fp-t-cover[data-src], .t-pill img[data-src]").forEach(img => {
+  const loadDeferredImages = (root = document) => {
+    root.querySelectorAll("img[data-src]").forEach(img => {
       img.src = img.dataset.src;
       delete img.dataset.src;
     });
   };
+  const assignCover = (el, src) => {
+    if (!el) return;
+    if (!el.getAttribute("src")) {
+      el.dataset.src = src;
+      return;
+    }
+    el.src = src;
+  };
+  const loadTrackCovers = () => {
+    loadDeferredImages($("audio-modal"));
+    loadDeferredImages($("fp-drawer"));
+  };
+  const hydrateFanArt = () => {
+    document.querySelectorAll("#fan-svg image[data-href]").forEach((img) => {
+      if (!img.getAttribute("href")) img.setAttribute("href", img.dataset.href);
+    });
+    const previewBg = $("fan-preview-bg");
+    if (previewBg?.dataset.src && !previewBg.getAttribute("src")) {
+      previewBg.src = previewBg.dataset.src;
+      delete previewBg.dataset.src;
+    }
+  };
+  const paintMaskFromImage = (img, rig) => {
+    if (!img?.naturalWidth || !rig) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    canvas.getContext("2d").drawImage(img, 0, 0);
+    rig.style.setProperty("--char-mask", "url(" + canvas.toDataURL("image/png") + ")");
+  };
+  const shareHeroLogo = () => {
+    const over = $("hero-logo-over");
+    const under = $("hero-logo-under");
+    if (!over || !under) return;
+    const apply = () => {
+      if (!over.naturalWidth) return;
+      const canvas = document.createElement("canvas");
+      canvas.width = over.naturalWidth;
+      canvas.height = over.naturalHeight;
+      canvas.getContext("2d").drawImage(over, 0, 0);
+      under.src = canvas.toDataURL("image/png");
+    };
+    if (over.complete && over.naturalWidth) apply();
+    else over.addEventListener("load", apply, { once: true });
+  };
+  shareHeroLogo();
+  const hydrateWhenNear = (selector) => {
+    const root = document.querySelector(selector);
+    if (!root) return;
+    const hydrate = () => loadDeferredImages(root);
+    if (!("IntersectionObserver" in window)) {
+      hydrate();
+      return;
+    }
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        hydrate();
+        io.disconnect();
+      }
+    }, { rootMargin: "0px 0px" });
+    io.observe(root);
+  };
+  ["#journal", "#explore", "#credits", ".site-footer"].forEach(hydrateWhenNear);
+  const aboutLogo = document.querySelector("#about .folio-label img[data-src]");
+  if (aboutLogo) {
+    const aboutRoot = $("about");
+    const hydrateLogo = () => loadDeferredImages(aboutLogo.parentElement);
+    if (aboutRoot && "IntersectionObserver" in window) {
+      const aboutIo = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting && entry.boundingClientRect.top < window.innerHeight - 8)) {
+          hydrateLogo();
+          aboutIo.disconnect();
+        }
+      }, { rootMargin: "0px 0px" });
+      aboutIo.observe(aboutRoot);
+    } else {
+      hydrateLogo();
+    }
+  }
+  const immerseRig = $("immerse-char-rig");
+  const applyImmerseMask = () => {
+    if (immerseRig && !immerseRig.style.getPropertyValue("--char-mask")) {
+      immerseRig.style.setProperty("--char-mask", "url('assets/art-maid-fg.png?v=6')");
+    }
+  };
+  if (immerseRig && "IntersectionObserver" in window) {
+    const immerseIo = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        applyImmerseMask();
+        immerseIo.disconnect();
+      }
+    }, { rootMargin: "480px 0px" });
+    immerseIo.observe(immerseRig);
+  } else {
+    applyImmerseMask();
+  }
   const openModal = (id) => {
     const el = $(id);
     if (!el) return;
     if (id === "audio-modal") loadTrackCovers();
+    if (id === "fan-modal") hydrateFanArt();
+    if (id === "gemini-modal") loadDeferredImages(el);
+    el._returnFocus = document.activeElement;
     el.classList.add("open");
     el.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
     syncAnimationLoops();
+    const firstFocus = el.querySelector("button, [href], input, [tabindex]:not([tabindex='-1'])");
+    if (firstFocus) {
+      try { firstFocus.focus({ preventScroll: true }); } catch { firstFocus.focus(); }
+    }
     if (id === "fan-modal") {
       el.classList.remove("fan-interactive");
       setTimeout(() => {
@@ -121,6 +224,10 @@
     if (!document.querySelector(".overlay-modal.open")) {
       document.body.style.overflow = "";
     }
+    const back = el._returnFocus;
+    if (back && typeof back.focus === "function") {
+      try { back.focus({ preventScroll: true }); } catch { back.focus(); }
+    }
     syncAnimationLoops();
   };
 
@@ -132,6 +239,7 @@
   const toggleDrawer = (open) => {
     mobileDrawer.classList.toggle("open", open);
     mobileDrawer.setAttribute("aria-hidden", String(!open));
+    $("mobile-menu-btn")?.setAttribute("aria-expanded", String(open));
     syncAnimationLoops();
   };
   $("mobile-menu-btn").addEventListener("click", () => toggleDrawer(true));
@@ -605,7 +713,10 @@
     clearTimeout(fanBgSwapTimer);
     const previewBg = $("fan-preview-bg");
     if (previewBg) {
-      if (animateBg && !previewBg.src.endsWith(c.bg)) {
+      const fanOpen = $("fan-modal")?.classList.contains("open");
+      if (!fanOpen) {
+        previewBg.dataset.src = c.bg;
+      } else if (animateBg && previewBg.getAttribute("src") && !previewBg.src.endsWith(c.bg)) {
         previewBg.classList.add("fading");
         fanBgSwapTimer = setTimeout(() => {
           if (!$("fan-modal").classList.contains("open")) return;
@@ -640,16 +751,18 @@
       activeSceneTheme = c.theme;
       if (heroSection) heroSection.dataset.theme = c.theme;
       if (bgImg) {
-        bgImg.src = c.bg;
+        if (bgImg.getAttribute("src") !== c.bg) bgImg.src = c.bg;
         bgImg.style.opacity = "1";
       }
       if (rig) {
         rig.className = `hero-char-rig theme-${c.theme}`;
-        rig.style.setProperty("--char-mask", `url('${c.fg}')`);
       }
       if (fgImg) {
-        fgImg.src = c.fg;
+        if (fgImg.getAttribute("src") !== c.fg) fgImg.src = c.fg;
         fgImg.alt = c.title;
+        const paint = () => paintMaskFromImage(fgImg, rig);
+        if (fgImg.complete && fgImg.naturalWidth) paint();
+        else fgImg.addEventListener("load", paint, { once: true });
       }
     };
 
@@ -720,7 +833,7 @@
     { src: "assets/art-sailor.jpg", title: "Wloeve · 原画 01", sub: "Wloeve · 自设原画 01 / 04" },
     { src: "assets/art-scarf.jpg", title: "Wloeve · 原画 02", sub: "Wloeve · 自设原画 02 / 04" },
     { src: "assets/art-maid.jpg", title: "Wloeve · 原画 03", sub: "Wloeve · 自设原画 03 / 04" },
-    { src: "assets/avatar.png", title: "Wloeve · 原画 04", sub: "Wloeve · 自设原画 04 / 04" }
+    { src: "assets/avatar-1600.webp", title: "Wloeve · 原画 04", sub: "Wloeve · 自设原画 04 / 04" }
   ];
 
   let lbIdx = 0;
@@ -933,11 +1046,11 @@
     $("track-num").textContent = t.num;
     $("track-title").textContent = t.title;
     $("track-mood").textContent = t.mood;
-    $("track-cover").src = t.cover;
-    if ($("deck-jacket-img")) $("deck-jacket-img").src = t.cover;
-    if ($("bento-vinyl-sleeve")) $("bento-vinyl-sleeve").src = t.cover;
-    if ($("bento-vinyl-label")) $("bento-vinyl-label").src = t.cover;
-    if ($("bento-album-aura")) $("bento-album-aura").src = t.cover;
+    assignCover($("track-cover"), t.cover);
+    assignCover($("deck-jacket-img"), t.cover);
+    assignCover($("bento-vinyl-sleeve"), t.cover);
+    assignCover($("bento-vinyl-label"), t.cover);
+    assignCover($("bento-album-aura"), t.cover);
     $("fp-disc-art").src = t.cover;
     $("fp-title").textContent = t.short;
     $("fp-badge").textContent = t.type === "audio" ? `${pad(t.audioIdx + 1)} / 04 · ✦` : "SYNTH · LIVE";
@@ -1238,7 +1351,10 @@
   $("rain-toggle-btn").addEventListener("click", toggleRain);
 
   const setFpExpanded = (open) => {
-    if (open) loadTrackCovers();
+    if (open) {
+      loadTrackCovers();
+      loadDeferredImages(floatingPlayer);
+    }
     floatingPlayer.classList.toggle("expanded", open);
     $("fp-drawer").setAttribute("aria-hidden", String(!open));
     if (open) {
@@ -1597,6 +1713,22 @@
       if (e.repeat || e.target.tagName === "INPUT") return;
       const el = keyMap.get(e.key.toLowerCase());
       if (el) triggerKey(el);
+    }
+    if (e.key === "Tab") {
+      const modal = document.querySelector(".overlay-modal.open");
+      if (!modal) return;
+      const nodes = [...modal.querySelectorAll("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])")]
+        .filter((node) => !node.hasAttribute("disabled") && node.getClientRects().length);
+      if (!nodes.length) return;
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     }
   });
 

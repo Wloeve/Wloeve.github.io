@@ -59,6 +59,17 @@ function initAtelier({
     button.onpointerenter = button.onfocus = prepare;
     button.onclick = () => turnCard(step);
   }
+  if (postcard && "IntersectionObserver" in window) {
+    const postcardIo = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        loadCard(card);
+        postcardIo.disconnect();
+      }
+    }, { rootMargin: "80px 0px" });
+    postcardIo.observe(postcard);
+  } else {
+    loadCard(card);
+  }
   let pointerFrame = 0, pointerX = 0, pointerY = 0;
   function shiftLayers() {
     pointerFrame = 0;
@@ -99,8 +110,14 @@ function initAtelier({
     const title = document.createElement("strong");
     title.textContent = note.title;
     const sub = document.createElement("small");
-    sub.textContent = note.category + "　/　♫ " + tracks[note.track - 1].short;
-    link.append(title, sub);
+    const chars = (note.paragraphs.join("") + (note.quote || "")).replace(/\s+/g, "").length;
+    const mins = Math.max(1, Math.ceil(chars / 320));
+    sub.textContent = note.category + "　/　♫ " + tracks[note.track - 1].short + "　/　约 " + mins + " 分钟";
+    const dek = document.createElement("span");
+    dek.className = "journal-dek";
+    dek.textContent = note.dek || "";
+    link.append(title, sub, dek);
+    row.dataset.search = (note.title + " " + note.category + " " + (note.dek || "") + " " + note.slug).toLowerCase();
     row.append(select, link);
     $("journal-list").append(row);
     rows.push(select);
@@ -108,21 +125,34 @@ function initAtelier({
   });
 
   const filterButtons = document.querySelectorAll(".journal-filters button[data-filter]");
+  const searchInput = $("journal-search");
+  let activeFilter = "all";
+  const applyJournalFilter = () => {
+    const query = (searchInput?.value || "").trim().toLowerCase();
+    rowItems.forEach(row => {
+      const groupOk = activeFilter === "all" || row.dataset.group === activeFilter;
+      const textOk = !query || (row.dataset.search || "").includes(query);
+      row.hidden = !(groupOk && textOk);
+    });
+    const empty = $("journal-empty");
+    if (empty) empty.hidden = rowItems.some(row => !row.hidden);
+  };
   filterButtons.forEach(btn => {
     btn.addEventListener("click", () => {
-      const group = btn.dataset.filter;
+      activeFilter = btn.dataset.filter;
       filterButtons.forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
-      rowItems.forEach(row => {
-        row.hidden = group !== "all" && row.dataset.group !== group;
-      });
+      applyJournalFilter();
     });
   });
+  searchInput?.addEventListener("input", applyJournalFilter);
 
   function feature(index, animate = true) {
     const track = letters[index].track - 1;
     rows.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
-    $("sleeve-art").src = tracks[track].cover;
-    $("sleeve-art").alt = tracks[track].short + "专辑封面";
+    const sleeve = $("sleeve-art");
+    if (sleeve.getAttribute("src")) sleeve.src = tracks[track].cover;
+    else sleeve.dataset.src = tracks[track].cover;
+    sleeve.alt = tracks[track].short + "专辑封面";
     $("featured-track").dataset.song = track;
     syncAudioUI();
     if (!animate) return;
@@ -151,10 +181,48 @@ function initAtelier({
   });
 
   const siteTitle = document.title;
+  function updateReaderProgress() {
+    const bar = $("reader-progress");
+    if (!bar || $("reader").hidden) return;
+    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    bar.style.transform = "scaleX(" + Math.max(0, Math.min(1, window.scrollY / max)).toFixed(4) + ")";
+  }
+  window.addEventListener("scroll", updateReaderProgress, { passive: true });
+  window.addEventListener("keydown", (event) => {
+    if ($("reader").hidden || document.querySelector(".overlay-modal.open")) return;
+    if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "")) return;
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    const path = location.hash.replace(/^#\/?/, "");
+    const index = letters.findIndex(item => "journal/" + item.slug === path);
+    if (index < 0) return;
+    event.preventDefault();
+    const next = letters[(index + (event.key === "ArrowRight" ? 1 : -1) + letters.length) % letters.length];
+    const hash = linkTo(next);
+    try {
+      history.replaceState({ y: scrollY }, "", location.href);
+      history.pushState(null, "", hash);
+    } catch {
+      location.hash = hash;
+    }
+    route({ smooth: false });
+  });
+  function showMissingLetter() {
+    document.title = "未找到手记 · Wloeve";
+    const missing = $("letter-missing");
+    const body = $("letter-body");
+    if (missing) missing.hidden = false;
+    if (body) body.hidden = true;
+    try { $("letter-missing-title")?.focus({ preventScroll: true }); } catch { $("letter-missing-title")?.focus(); }
+  }
+
   function read(note) {
     const index = letters.indexOf(note);
     feature(index, false);
     document.title = note.title + " · Wloeve";
+    const missing = $("letter-missing");
+    const body = $("letter-body");
+    if (missing) missing.hidden = true;
+    if (body) body.hidden = false;
     $("letter-number").textContent = "VOL. " + number(index + 1) + "　/　" + note.category;
     $("letter-title").textContent = note.title;
     if ($("letter-dek")) {
@@ -185,6 +253,7 @@ function initAtelier({
       }
     });
     $("letter-text").replaceChildren(...bodyNodes);
+    updateReaderProgress();
     const prev = letters[(index - 1 + letters.length) % letters.length];
     if ($("prev-letter")) {
       $("prev-letter").href = linkTo(prev);
@@ -201,15 +270,20 @@ function initAtelier({
   function route({ smooth = false, restore = null } = {}) {
     const path = location.hash.replace(/^#\/?/, "");
     const note = letters.find(item => "journal/" + item.slug === path);
+    const missingLetter = path.startsWith("journal/") && path !== "journal" && !note;
     const wasReading = !$("reader").hidden;
     // Finish pending transitions before their targets leave the rendered tree.
-    if (Boolean(note) !== wasReading) {
+    if (Boolean(note || missingLetter) !== wasReading) {
       finishMotion(wasReading ? [reader] : homeMotion);
     }
-    $("home").hidden = !!note;
-    $("reader").hidden = !note;
+    $("home").hidden = !!(note || missingLetter);
+    $("reader").hidden = !(note || missingLetter);
     if (note) {
       read(note);
+      dockFloatingPlayerNow();
+      window.scrollTo(0, restore ?? 0);
+    } else if (missingLetter) {
+      showMissingLetter();
       dockFloatingPlayerNow();
       window.scrollTo(0, restore ?? 0);
     } else {
@@ -277,6 +351,13 @@ function initAtelier({
   }
   if (tabSpectrum) tabSpectrum.onclick = () => switchLabTab("spectrum");
   if (tabUnda) tabUnda.onclick = () => switchLabTab("unda");
+  document.querySelector(".lab-tabs")?.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight" && event.key !== "Home" && event.key !== "End") return;
+    event.preventDefault();
+    const next = event.key === "ArrowLeft" || event.key === "Home" ? "spectrum" : "unda";
+    switchLabTab(next);
+    $(next === "unda" ? "tab-unda" : "tab-spectrum")?.focus();
+  });
   if ($("open-unda-from-work")) $("open-unda-from-work").onclick = () => switchLabTab("unda", true);
 
   initCommandPalette({

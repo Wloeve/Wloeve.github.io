@@ -6,7 +6,7 @@
 :root {
   --ink: #1e161d;
   --ink-2: #52424d;
-  --ink-3: #8c7684;
+  --ink-3: #6f5b68;
   --ink-dark: #261822;
 
   --cream: #faf7f2;
@@ -45,6 +45,30 @@
 
 html {
   scroll-behavior: smooth;
+}
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -48px;
+  z-index: 200;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--ink-dark);
+  color: var(--cream);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip-link:focus {
+  top: 12px;
+  outline: 3px solid var(--butter);
+  outline-offset: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--rose);
+  outline-offset: 3px;
 }
 
 body {
@@ -151,13 +175,13 @@ button:not(:disabled):active,
 }
 
 .site-nav.scrolled {
-  padding: 11px var(--gutter);
-  background: rgba(250, 247, 242, 0.88);
-  backdrop-filter: blur(20px) saturate(145%);
-  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  padding: 10px var(--gutter);
+  background: rgba(255, 250, 246, 0.94);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
   color: var(--ink);
-  border-bottom-color: rgba(38, 24, 34, 0.08);
-  box-shadow: 0 8px 28px rgba(38, 24, 34, 0.05);
+  border-bottom-color: rgba(38, 24, 34, 0.1);
+  box-shadow: 0 10px 30px rgba(38, 24, 34, 0.08);
 }
 
 .nav-left,
@@ -356,6 +380,8 @@ button:not(:disabled):active,
 
 .site-nav.scrolled .nav-link.active {
   color: var(--crimson);
+  background: rgba(200, 62, 91, 0.08);
+  border-radius: 999px;
 }
 
 .audio-eq-btn {
@@ -1470,12 +1496,13 @@ body.hero-ready .hero-title-over .hero-logo-w {
 /* ==========================================================================
    SECTION 3: Editorial Persona Archive
    ========================================================================== */
-.archive-section { background: linear-gradient(180deg, var(--cream) 0%, var(--blush) 100%); padding: clamp(72px, 7.5vw, 112px) var(--gutter) clamp(56px, 6vw, 84px); }
+.archive-section { background: linear-gradient(180deg, #f7efe8 0%, #f8e4ea 100%); padding: clamp(80px, 8vw, 124px) var(--gutter) clamp(64px, 7vw, 96px); }
 .archive-inner { max-width: var(--container); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(300px, 392px); align-items: center; gap: clamp(32px, 4.8vw, 64px); }
-.archive-heading { font-family: var(--font-serif); font-size: clamp(38px, 4.2vw, 56px); font-weight: 700; line-height: 1.06; letter-spacing: -0.02em; color: var(--ink-dark); margin: 10px 0 14px; }
+.archive-heading { font-family: var(--font-serif); font-size: clamp(42px, 4.6vw, 64px); font-weight: 700; line-height: 1.06; letter-spacing: -0.03em; color: var(--ink-dark); margin: 10px 0 14px; }
 .archive-heading em { font-style: italic; color: var(--rose); font-weight: 600; }
 .archive-lead { font-size: 15.5px; line-height: 1.85; color: var(--ink-2); max-width: 520px; margin-bottom: 28px; }
-.archive-mini-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; max-width: 560px; }
+.archive-mini-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; max-width: 640px; }
+.mini-art-thumb { border-radius: 18px; overflow: hidden; box-shadow: 0 14px 28px rgba(70, 32, 42, 0.12); }
 
 .mini-art-thumb {
   position: relative;
@@ -1561,7 +1588,10 @@ body.hero-ready .hero-title-over .hero-logo-w {
 /* ==========================================================================
    SECTION 4: Soft Pastel Bento Grid (Precision Aligned, Cursor Glint)
    ========================================================================== */
-.bento-section { background: var(--blush); padding: 28px var(--gutter) 110px; }
+.bento-section { background: linear-gradient(180deg, #f8e8ee 0%, #f6eef8 100%); padding: 72px var(--gutter) 110px; }
+.explore-heading { max-width: var(--container); margin: 0 auto 28px; }
+.explore-heading h2 { font-size: clamp(36px, 4.4vw, 58px); letter-spacing: -.03em; margin: 10px 0 12px; }
+.explore-heading .section-lead, .section-lead { max-width: 42rem; color: var(--ink-2); line-height: 1.7; font-size: 16px; }
 .bento-container { max-width: var(--container); margin: 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
 
 .bento-card {
@@ -3153,4 +3183,6 @@ body.hero-ready .hero-title-over .hero-logo-w {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; }
 }
