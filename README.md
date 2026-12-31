@@ -19,10 +19,13 @@
 - `#/about` 展示个人简介与海岸明信片（Aurora / Crepusculum / Media Nox）。编辑 `index.html` 中的 `.post-scene` 可调整每张卡片的场景、OC 前景和标题。
 - `#/work` 展示四个精选项目（含本站）及技术问答。仓库链接、简介和封面插图都在 `index.html` 的 `.work-grid` 中，页面加载时无需请求 GitHub API。
 - `#/journey` 是海岸慢车纪念票。选站后可读随笔、播放对应配乐，填写昵称可以下载 1440 × 960 的 PNG 车票。昵称只绘制在本机画布上，不写入存储或网址。站点名称和时刻是虚构的，日期取自访客设备。修改 `index.html` 的 `data-stop` 时，与 `journal.js` 的文章 slug 和 `studio.js` 的场景表保持一致。
-- `#/journal` 收录 `Epistulae`（6 篇海边随笔与工程笔记，支持分类筛选与阅读时长统计）。编辑 `journal.js` 中的 `letters` 即可增改文章。每篇使用唯一且稳定的英文 `slug`，例如 `tide` 对应 `#/journal/tide`。用 `track` 指定第 1 至 4 首配乐，`image` 对应 `assets/` 下的图片，正文按段落写入 `paragraphs`。目录和搜索结果数自动更新；修改后同步脚本版本号。可选 `imageVariants` 指定尺寸不同的 WebP 版本，原 `image` 仍是 JPEG 回退。
+- `#/journal` 收录 `Epistulae`（7 篇海边随笔与工程笔记，支持分类筛选与阅读时长统计）。编辑 `journal.js` 中的 `letters` 即可增改文章。每篇使用唯一且稳定的英文 `slug`，例如 `tide` 对应 `#/journal/tide`。用 `track` 指定第 1 至 4 首配乐，`image` 对应 `assets/` 下的图片，正文按段落写入 `paragraphs`。目录和搜索结果数自动更新；修改后同步脚本版本号。可选 `imageVariants` 指定尺寸不同的 WebP 版本，浏览器也可回退到 `image`。
 - `#/projects` 提供 `Laboratorium`：`Spectrum` 取色器（HEX / RGB 与 CSS 色板导出）、`Unda` 谐波示波器（实时 `Vpp / Vrms / THD / CF` 计算、Web Audio 试听与 ArbExpress CSV 导出），以及 `Flabellum`（折扇画屏）和 `Claviatura`（迷你电钢）。
 - `#/projects/matrix` 是 16 × 16 单色点阵画板。支持鼠标、触摸拖动和方向键加空格键。浏览器本地保存最后一个图案，可撤销最近 32 步。可导出 512 × 512 的 PNG 或 `bitmap.h`。每行用一个 `uint16_t`，从上往下排列，最高位对应最左侧的灯。读取第 y 行、第 x 列可以用 `(bitmap[y] >> (15 - x)) & 1u`，x 和 y 均从 0 开始。实际接屏时需按硬件的扫描方向排列。
-- 全局快捷键 `⌘K` / `Ctrl+K` / `/` 可唤起 `Index` 命令面板，快速跳转版块、切歌、换封面或触发终端彩蛋（`whoami` / `neofetch` / `520`）。
+- `#/journal/matrix` 收录交互笔记《把 256 盏灯装进 32 字节》。可逐位开关一行灯，查看二进制和十六进制，再前往点阵画板。手记列表的书签、最近一次未读完的位置、字号和夜间模式存于本机的 `wloeve.reading.v1`。阅读样式与交互见 `reading.css` 和 `reading.js`。
+- 三篇海岸随笔可返回各自的车站，链接分别为 `#/journey/august`、`#/journey/tide` 和 `#/journey/midnight`。分享链接不会附加昵称。
+- `#/explore` 的 Horologium 支持 1 到 90 分钟的自定义计时。倒计时、提示音开关和当天统计仅记录在本标签页的 `sessionStorage`，刷新时会按截止时间恢复。浏览器若暂停后台页面，提示音可能延迟或被阻止。Votum 可在本机保留最多 30 条心愿，支持移除并撤销上次移除。
+- 全局快捷键 `⌘K` / `Ctrl+K` / `/` 可唤起 `Index` 命令面板，搜索手记正文、快速跳转版块、切歌、换封面或触发终端彩蛋（`whoami` / `neofetch` / `520`）。
 
 站内导航使用 Hash 路由，切换文章时沿用原播放器。海岸慢车和点阵画板使用 `studio.css` 和 `studio.js`，路由和实验室切换在 `atelier.js` 中维护。由 GPT 实现本次内容扩展与交互，原画、原站设计及音乐署名见上方。
 

@@ -88,6 +88,7 @@ function initAtelier({
   });
 
   const linkTo = note => "#/journal/" + note.slug;
+  const reading = initReading({ letters, refresh: filterJournal, resume: slug => openSection("journal/" + slug) });
   const rows = [];
   const rowItems = [];
   const readingStats = note => {
@@ -109,7 +110,7 @@ function initAtelier({
     select.setAttribute("aria-label", "在左侧预览手记与唱片《" + tracks[note.track - 1].short + "》");
     select.textContent = "♪";
     select.onclick = () => feature(index, true);
-    top.append(kicker, select);
+    top.append(kicker, select, reading.addBookmark(note));
 
     const link = document.createElement("a");
     link.href = linkTo(note);
@@ -146,12 +147,16 @@ function initAtelier({
     const words = queryInput.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
     let count = 0;
     rowItems.forEach((row, i) => {
-      const matchesGroup = filterGroup === "all" || row.dataset.group === filterGroup;
+      const matchesGroup = filterGroup === "all" || row.dataset.group === filterGroup || (filterGroup === "saved" && reading.saved.has(letters[i].slug));
       row.hidden = !matchesGroup || !words.every(word => searchable[i].includes(word));
       if (!row.hidden) count++;
     });
     $("journal-results").textContent = `${count} / ${letters.length} 篇手记`;
     $("journal-empty").hidden = count !== 0;
+    $("journal-empty").textContent = filterGroup === "saved" && !reading.saved.size
+      ? "还没有收藏。点手记上的书签，可以把它留在这台设备上。"
+      : "没有找到匹配的手记。试试其他关键词，或切回「全部」。";
+    document.querySelector(".journal-layout").classList.toggle("no-results", !count);
     const visible = rowItems.findIndex(row => !row.hidden);
     if (visible >= 0 && !rowItems.some(row => !row.hidden && row.dataset.active === "true")) feature(visible, false);
     clearQuery.hidden = queryInput.value.length === 0;
@@ -213,15 +218,8 @@ function initAtelier({
   });
 
   const siteTitle = document.title;
-  function updateReaderProgress() {
-    const bar = $("reader-progress");
-    if (!bar || $("reader").hidden) return;
-    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    bar.style.transform = "scaleX(" + Math.max(0, Math.min(1, window.scrollY / max)).toFixed(4) + ")";
-  }
-  window.addEventListener("scroll", updateReaderProgress, { passive: true });
   window.addEventListener("keydown", event => {
-    if ($("reader").hidden || document.querySelector(".overlay-modal.open")) return;
+    if ($("reader").hidden || document.querySelector(".overlay-modal.open, .mobile-drawer.open") || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
     if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "")) return;
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     const path = location.hash.replace(/^#\/?/, "");
@@ -241,11 +239,12 @@ function initAtelier({
   let activeLetter = null;
   $("letter-copy").addEventListener("click", async () => {
     if (!activeLetter) return;
+    reading.report("");
     const url = new URL(linkTo(activeLetter), location.href).href;
     const status = $("letter-copy-status");
     try {
       await navigator.clipboard.writeText(url);
-      status.textContent = "链接已复制";
+      reading.report("链接已复制");
     } catch {
       // In restricted/non-secure contexts, expose the exact URL for manual copying.
       const field = document.createElement("input");
@@ -286,10 +285,9 @@ function initAtelier({
     art.alt = note.alt;
     const bodyNodes = [];
     note.paragraphs.forEach((text, i) => {
-      const p = document.createElement("p");
-      p.textContent = text;
-      bodyNodes.push(p);
-      if (i === 1 && note.quote) {
+      bodyNodes.push(noteParagraph(text));
+      if (note.slug === "matrix" && i === 1) bodyNodes.push(bitDemo());
+      if (i === (note.slug === "matrix" ? 2 : 1) && note.quote) {
         const bq = document.createElement("blockquote");
         bq.className = "reader-quote";
         bq.textContent = note.quote;
@@ -297,7 +295,6 @@ function initAtelier({
       }
     });
     $("letter-text").replaceChildren(...bodyNodes);
-    updateReaderProgress();
     const prev = letters[(index - 1 + letters.length) % letters.length];
     if ($("prev-letter")) {
       $("prev-letter").href = linkTo(prev);
@@ -321,6 +318,7 @@ function initAtelier({
     }
     $("home").hidden = !!note;
     $("reader").hidden = !note;
+    reading.show(note);
     if (note) {
       read(note);
       dockFloatingPlayerNow();
@@ -330,9 +328,11 @@ function initAtelier({
       if (wasReading) fitBrandWordmark();
       const labPath = /^projects\/(spectrum|unda|matrix)$/.exec(path);
       if (labPath || path === "projects") switchLabTab(labPath?.[1] || "spectrum", false, false);
-      const sectionId = labPath ? "projects" : path.startsWith("journal/") ? "journal" : path;
+      const station = /^journey\/(august|tide|midnight)$/.exec(path);
+      if (station) showStation(station[1]);
+      const sectionId = station ? "journey" : labPath ? "projects" : path.startsWith("journal/") ? "journal" : path;
       if (path.startsWith("journal/")) $("journal-results").textContent = "这篇手记暂不可用，请从目录选择其他文章。";
-      else if (sectionId === "journal") filterJournal();
+      else if (sectionId === "journal" || wasReading) filterJournal();
       const target = [...$("home").children].find(section => section.id === sectionId) || $("hero");
       if (restore !== null) window.scrollTo(0, restore);
       else if (smooth && !wasReading && !reduced.matches) {
@@ -350,43 +350,35 @@ function initAtelier({
     updateScrollEffects();
   }
 
+  function openSection(path) {
+    const hash = "#/" + path;
+    if (location.hash !== hash) {
+      try {
+        history.replaceState({ y: scrollY }, "", location.href);
+        history.pushState(null, "", hash);
+      } catch { location.hash = hash; }
+    }
+    closeOverlays();
+    route({ smooth: true });
+  }
   document.addEventListener("click", event => {
     const link = event.target.closest('a[href^="#/"]');
     if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    if (link.hash !== location.hash) {
-      try {
-        history.replaceState({ y: scrollY }, "", location.href);
-        history.pushState(null, "", link.hash);
-      } catch {
-        location.hash = link.hash;
-      }
-    }
-    closeOverlays();
-    route({ smooth: true });
+    openSection(link.hash.slice(2));
   });
   window.addEventListener("popstate", event => {
     closeOverlays();
     route({ restore: event.state?.y ?? null });
   });
-  initCoastLine({ syncAudioUI, move });
+  const showStation = initCoastLine({ syncAudioUI, move });
   initSampler();
   const undaCtrl = initUnda({ stopAudio });
 
   const labTabs = [...document.querySelectorAll("[data-lab-tab]")];
   function switchLabTab(tab, scroll = false, updateUrl = true) {
     const hash = "#/projects/" + tab;
-    if (scroll) {
-      closeOverlays();
-      if (location.hash !== hash) {
-        try {
-          history.replaceState({ y: scrollY }, "", location.href);
-          history.pushState(null, "", hash);
-        } catch { location.hash = hash; }
-      }
-      route({ smooth: true });
-      return;
-    }
+    if (scroll) return openSection("projects/" + tab);
     for (const button of labTabs) {
       const selected = button.dataset.labTab === tab;
       button.setAttribute("aria-selected", String(selected));
@@ -425,32 +417,8 @@ function initAtelier({
     toggleRain,
     playTrack,
     switchLabTab,
-    navigateSection(sectionId) {
-      closeOverlays();
-      const hash = "#/" + sectionId;
-      if (hash !== location.hash) {
-        try {
-          history.replaceState({ y: scrollY }, "", location.href);
-          history.pushState(null, "", hash);
-        } catch {
-          location.hash = hash;
-        }
-      }
-      route({ smooth: true });
-    },
-    openLetter(slug) {
-      closeOverlays();
-      const hash = "#/journal/" + slug;
-      if (hash !== location.hash) {
-        try {
-          history.replaceState({ y: scrollY }, "", location.href);
-          history.pushState(null, "", hash);
-        } catch {
-          location.hash = hash;
-        }
-      }
-      route({ smooth: true });
-    }
+    navigateSection: openSection,
+    openLetter: slug => openSection("journal/" + slug)
   });
 }
 
@@ -1011,6 +979,7 @@ function initCommandPalette(api) {
       sub: note.category + " · " + api.tracks[note.track - 1].short,
       tag: "VOL." + String(idx + 1).padStart(2, "0"),
       keys: note.slug + " " + note.category + " " + note.title,
+      body: [note.dek, note.quote, ...note.paragraphs].join(" "),
       run: () => api.openLetter(note.slug)
     })),
 
@@ -1039,7 +1008,7 @@ function initCommandPalette(api) {
     { group: "INSTRUMENTA", title: "Spectrum · 取色实验室", sub: "像素取色与 CSS 色板导出", tag: "LAB 01", keys: "spectrum color hex rgb 取色器", run: () => api.switchLabTab("spectrum", true) },
     { group: "INSTRUMENTA", title: "Flabellum · 折扇画屏", sub: "打开四幅自设封面选择器", tag: "MODAL", keys: "flabellum 折扇", run: () => api.openModal("fan-modal") },
     { group: "INSTRUMENTA", title: "Claviatura · 合成器电钢", sub: "打开键盘演奏迷你电钢", tag: "SYNTH", keys: "claviatura piano synth 钢琴", run: () => api.openModal("piano-modal") },
-    { group: "INSTRUMENTA", title: "Horologium · 计时器", sub: "打开 Studium / Otium / Quies 专注计时", tag: "TIMER", keys: "horologium timer 计时", run: () => api.openModal("timer-modal") },
+    { group: "INSTRUMENTA", title: "Horologium · 计时器", sub: "自定义 1 到 90 分钟的专注时钟", tag: "TIMER", keys: "horologium timer 计时 专注时钟 番茄钟", run: () => api.openModal("timer-modal") },
     { group: "INSTRUMENTA", title: "Votum · 愿景胶囊", sub: "写下或查看留存的小心愿", tag: "WISH", keys: "votum wish 心愿", run: () => api.openModal("wish-modal") },
     { group: "INSTRUMENTA", title: "Pinacotheca · 全屏灯箱", sub: "浏览大小姐绘制的四幅自设原画", tag: "ART", keys: "pinacotheca gallery lightbox 原画 大图", run: () => api.openGalleryAt(0) },
     { group: "INSTRUMENTA", title: "Postscriptum · Gemini", sub: "打开结尾幕后手记与彩蛋说明", tag: "NOTE", keys: "postscriptum gemini 彩蛋 鸣谢", run: () => api.openModal("gemini-modal") }
@@ -1052,13 +1021,18 @@ function initCommandPalette(api) {
     "520": "✦ Epistula Lucis — 按 Enter 打开 Postscriptum · Gemini"
   };
 
+  const search = actions.map(item => ({
+    item, title: item.title.toLowerCase(),
+    secondary: [item.sub, item.tag, item.keys].join(" ").toLowerCase(),
+    body: (item.body || "").toLowerCase()
+  }));
   let filtered = actions;
   let activeIdx = 0;
 
   function renderResults() {
     const raw = input.value.trim().toLowerCase();
     if (easter) {
-      if (easterEggs[raw]) {
+      if (Object.hasOwn(easterEggs, raw)) {
         easter.textContent = easterEggs[raw];
         easter.hidden = false;
       } else {
@@ -1066,11 +1040,15 @@ function initCommandPalette(api) {
       }
     }
 
-    filtered = raw
-      ? actions.filter(item =>
-          (item.title + " " + item.sub + " " + item.tag + " " + item.keys).toLowerCase().includes(raw)
-        )
-      : actions;
+    // Prefer command names over incidental matches in an article's body.
+    const words = raw.split(/\s+/);
+    filtered = raw ? search.map(({ item, title, secondary, body }) => {
+      const score = words.reduce((sum, word) => sum + (title.includes(word) ? 4 :
+        secondary.includes(word) ? 2 : body.includes(word) ? 1 : -Infinity), 0);
+      return { item, score };
+    }).filter(hit => hit.score > 0).sort((a, b) => b.score - a.score).map(hit => hit.item) : actions;
+    input.removeAttribute("aria-activedescendant");
+    list.scrollTop = 0;
 
     activeIdx = 0;
     list.replaceChildren();
@@ -1095,6 +1073,9 @@ function initCommandPalette(api) {
       btn.type = "button";
       btn.className = "cmd-item" + (i === activeIdx ? " active" : "");
       btn.setAttribute("role", "option");
+      btn.id = "cmd-result-" + i;
+      btn.tabIndex = -1;
+      if (!i) input.setAttribute("aria-activedescendant", btn.id);
       btn.setAttribute("aria-selected", String(i === activeIdx));
 
       const main = document.createElement("span");
@@ -1124,7 +1105,10 @@ function initCommandPalette(api) {
       const on = i === activeIdx;
       el.classList.toggle("active", on);
       el.setAttribute("aria-selected", String(on));
-      if (on) el.scrollIntoView({ block: "nearest" });
+      if (on) {
+        input.setAttribute("aria-activedescendant", el.id);
+        el.scrollIntoView({ block: "nearest" });
+      }
     });
   }
 
@@ -1152,6 +1136,7 @@ function initCommandPalette(api) {
   if (drawerBtn) drawerBtn.onclick = openPalette;
   input.addEventListener("input", renderResults);
   input.addEventListener("keydown", e => {
+    if (e.isComposing) return;
     if (e.key === "ArrowDown") { e.preventDefault(); setActive(activeIdx + 1); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setActive(activeIdx - 1); }
     else if (e.key === "Enter") { e.preventDefault(); execute(activeIdx); }

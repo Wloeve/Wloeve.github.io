@@ -3002,10 +3002,6 @@ body.hero-ready .hero-title-over .hero-logo-w {
 .sprite-input-row input { flex: 1; border: none; background: transparent; padding: 7px 14px; font-size: 13px; outline: none; }
 .sprite-send-btn { padding: 8px 18px; border-radius: 999px; border: none; background: var(--butter); color: var(--ink-dark); font-size: 12.5px; font-weight: 800; cursor: pointer; }
 
-.wish-sheet { width: min(520px, 94vw); }
-.wish-pills-box { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; max-height: 190px; overflow-y: auto; }
-.w-pill { padding: 6px 13px; border-radius: 999px; background: rgba(255, 255, 255, 0.9); border: 1px solid rgba(224, 108, 136, 0.25); font-size: 12px; color: var(--ink-dark); }
-
 /* Mini Piano */
 .piano-sheet { width: min(700px, 94vw); }
 .piano-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
@@ -3026,17 +3022,78 @@ body.hero-ready .hero-title-over .hero-logo-w {
 .black-key.active, .black-key:active { transform: translateX(-50%) translateY(3px); background: var(--crimson); color: #fff; }
 
 /* Timer, Manual, Prize & Lightbox */
-.timer-sheet { width: min(440px, 92vw); text-align: center; }
-.chrono-wrap { position: relative; width: 184px; height: 184px; margin: 8px auto 18px; display: grid; place-items: center; }
-.chrono-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-.chrono-bg { fill: none; stroke: rgba(224, 108, 136, 0.16); stroke-width: 6; }
-.chrono-fg { fill: none; stroke: var(--crimson); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 477.52; stroke-dashoffset: 0; transition: stroke-dashoffset 0.5s var(--ease); }
-.chrono-text { position: absolute; display: flex; flex-direction: column; align-items: center; }
-.chrono-text strong { font-family: var(--font-mono); font-size: 36px; font-variant-numeric: tabular-nums; color: var(--ink-dark); }
-.chrono-text span { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.18em; color: var(--ink-3); }
-.preset-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-.p-btn { padding: 8px; border-radius: 11px; border: 1px solid rgba(38, 24, 34, 0.12); background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; }
-.p-btn.active { background: var(--blush-deep); border-color: var(--rose); color: var(--crimson); }
+#timer-modal, #wish-modal { padding: 10px; grid-template-columns: minmax(0,1fr); }
+#nav-timer {
+  cursor: pointer; border: none; white-space: nowrap; padding: 9px 12px; border-radius: 24px;
+  background: var(--butter); color: #261822; font: bold 13px var(--font-mono);
+}
+.has-timer .nav-telemetry { display: none; }
+@media (max-width: 1070px) {
+  .has-timer .nav-cover-btn span { display: none; }
+  .has-timer .nav-cover-btn { width: 36px; padding: 0; justify-content: center; }
+}
+@media (max-width: 385px) {
+  .site-nav.has-timer { gap: 6px; }
+  .has-timer .nav-left { gap: 6px; }
+  #nav-timer { font-size: 12px; padding: 8px; }
+}
+.modal-sheet.timer-sheet {
+  display: grid; grid-template-columns: 1fr 1.1fr; padding: 0; width: min(786px,94vw);
+  background: #fffaf5; max-height: 90dvh; border: 0;
+}
+.timer-sheet .icon-close-btn { position: absolute; top: 16px; right: 16px; background: #fff; z-index: 3; }
+.timer-sheet .icon-close-btn:hover { background: var(--ink-dark); color: white; }
+.timer-window {
+  display: grid; place-items: center; background: #2a2543 center / cover;
+  color: white; position: relative; isolation: isolate;
+}
+.open .timer-window { background-image: linear-gradient(#231c4180,#0f112f70),url("assets/responsive/scene-midnight-800.webp"); }
+.chrono-wrap { position: relative; width: min(94%,302px); aspect-ratio: 1; display: grid; place-items: center; }
+.chrono-svg { width: 100%; height: 100%; transform: rotate(-90deg); fill: none; }
+.chrono-bg { fill: #1111286b; stroke: #ffffff38; stroke-width: 3; }
+.chrono-ticks { stroke: #ffffffa6; stroke-width: 3; stroke-dasharray: .45 1.55; }
+#chrono-progress { stroke: #f8ffb0; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 100; transition: stroke-dashoffset .45s var(--ease); }
+.chrono-text { position: absolute; display: grid; justify-items: center; gap: 6px; font-family: var(--font-mono); }
+.chrono-text strong { font-size: clamp(38px,6vw,51px); letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+.chrono-text span { font-size: 11px; letter-spacing: .2em; }
+.timer-controls { padding: 42px 32px 26px; min-width: 0; }
+.timer-controls h3 { font-size: 32px; margin: 6px 0 24px; }
+.preset-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; margin-bottom: 16px; }
+.p-btn { min-height: 42px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; background: none; border: 1px solid #26182226; }
+.p-btn:hover:not(:disabled),.p-btn[aria-pressed=true] { background: var(--blush-deep); border-color: var(--rose); color: #9e2847; }
+.p-btn:disabled,#timer-minutes:disabled { opacity: .65; cursor: default; }
+.timer-duration { display: flex; align-items: center; justify-content: space-between; min-height: 34px; font-size: 14px; color: var(--ink-2); }
+.timer-duration :is(output,span) { font-weight: 700; color: #9e2847; }
+#timer-minutes { width: 100%; height: 26px; cursor: pointer; margin-bottom: 10px; appearance: auto; accent-color: #ad3051; }
+#timer-bell { appearance: auto; width: 20px; height: 20px; accent-color: #ad3051; cursor: pointer; }
+.timer-sheet .transport-row { margin: 20px 0 10px; }
+.timer-sheet .trans-btn { min-height: 44px; }
+#timer-message { font-size: 12px; color: #675464; line-height: 1.6; }
+@media (max-width: 700px) {
+  .modal-sheet.timer-sheet { grid-template-columns: minmax(0,1fr); width: min(420px,92vw); }
+  .timer-controls { padding: 20px; }
+  .timer-controls h3 { font-size: 24px; margin-bottom: 12px; }
+  .chrono-wrap { width: min(230px,32vh); min-width: 166px; }
+  .chrono-text strong { font-size: clamp(26px,5vh,38px); }
+  .chrono-text span { font-size: 9px; }
+  .preset-row { margin-bottom: 8px; }
+  .timer-sheet .transport-row { margin-top: 12px; }
+}
+.wish-sheet { width: min(520px,94vw); }
+.wish-sheet p { font-size: 13px; color: var(--ink-2); line-height: 1.65; margin-block: 14px; }
+.sprite-input-row input { min-width: 0; }
+.sprite-send-btn { white-space: nowrap; }
+.wish-sheet #wish-input { font-size: 16px; padding-inline: 10px; }
+.wish-sheet .sprite-send-btn { padding-inline: 12px; }
+#wish-log { max-height: min(34vh,320px); overflow-y: auto; }
+#wish-log li { display: flex; gap: 12px; align-items: center; justify-content: space-between; border-bottom: 1px solid #26182216; padding: 8px 0; font-size: 14px; overflow-wrap: anywhere; }
+#wish-log span::before { content: "✦"; color: var(--crimson); margin-right: 10px; }
+#wish-log button,#wish-undo { min-height: 36px; min-width: 36px; cursor: pointer; background: none; border: none; color: #993048; }
+#wish-log button:hover { background: #f8dfe7; border-radius: 50%; }
+.wish-feedback { display: flex; justify-content: space-between; align-items: center; min-height: 36px; color: #645360; font-size: 13px; }
+#wish-undo { text-decoration: underline; }
+button.soon-plane { border: 0; background: transparent; cursor: pointer; }
+#taped-card { padding: 0; border: none; cursor: zoom-in; }
 
 .notebook-sheet { position: relative; z-index: 2; width: min(480px, 92vw); padding: 32px 34px 28px 46px; border-radius: 20px; background-color: #fffcf5; background-image: linear-gradient(90deg, transparent 28px, rgba(224, 108, 136, 0.35) 28px, rgba(224, 108, 136, 0.35) 30px, transparent 30px), repeating-linear-gradient(180deg, transparent 0, transparent 31px, rgba(160, 140, 150, 0.16) 31px, rgba(160, 140, 150, 0.16) 32px); box-shadow: 0 30px 70px rgba(20, 10, 26, 0.34); color: var(--ink); }
 .notebook-head h3 { font-family: var(--font-serif); font-size: 29px; font-weight: 700; margin: 4px 0 16px; }

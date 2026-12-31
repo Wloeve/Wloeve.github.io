@@ -150,6 +150,10 @@
     const wasTop = currentOverlay() === el;
     overlayStack.splice(idx, 1);
     el.classList.remove('open', 'fan-interactive');
+    if (el.id === "piano-modal") {
+      demoTimers.forEach(clearTimeout);
+      demoTimers = [];
+    }
     const opener = openers.get(el);
     openers.delete(el);
     syncOverlays();
@@ -1560,6 +1564,7 @@
   document.querySelectorAll(".piano-key").forEach((el) => {
     keyMap.set(el.dataset.key, el);
     el.addEventListener("pointerdown", (e) => { e.preventDefault(); triggerKey(el); });
+    el.addEventListener("click", e => { if (e.detail === 0) triggerKey(el); });
   });
 
   const demoSongs = [
@@ -1576,33 +1581,132 @@
     });
   });
 
-  const RING_C = 2 * Math.PI * 76;
-  let totalSec = 1500, remSec = 1500, timerId = null;
-  const renderTimer = () => {
-    $("timer-readout").textContent = `${pad(Math.floor(remSec / 60))}:${pad(remSec % 60)}`;
-    $("chrono-progress").style.strokeDashoffset = String((RING_C * (1 - remSec / totalSec)).toFixed(2));
-  };
-  renderTimer();
-  const stopTimer = () => { clearInterval(timerId); timerId = null; $("timer-start-btn").textContent = "▶ 开始计时"; };
-  $("timer-start-btn").addEventListener("click", () => {
-    if (timerId) return stopTimer();
-    if (remSec <= 0) remSec = totalSec;
-    $("timer-start-btn").textContent = "⏸ 暂停计时";
-    timerId = setInterval(() => {
-      remSec--; renderTimer();
-      if (remSec <= 0) {
-        stopTimer();
-        [523.25, 659.25, 783.99, 987.77].forEach((hz, i) => setTimeout(() => playTone(hz, 0.85, "bell"), i * 160));
+  // Keep a deadline instead of counting callbacks. A background tab may sleep for minutes.
+  function initFocusClock() {
+    const key = "wloeve.focus.v1";
+    const presets = [...document.querySelectorAll("#timer-modal [data-minutes]")];
+    const slider = $("timer-minutes");
+    const bell = $("timer-bell");
+    const start = $("timer-start-btn");
+    const badge = $("nav-timer");
+    const message = $("timer-message");
+    const day = time => new Date(time).toDateString();
+    let saved;
+    try { saved = JSON.parse(sessionStorage.getItem(key)); } catch {}
+    let minutes = Number.isInteger(saved?.minutes) && saved.minutes >= 1 && saved.minutes <= 90 ? saved.minutes : 25;
+    let remaining = Number.isFinite(saved?.remaining) && saved.remaining >= 0 && saved.remaining <= minutes * 60000
+      ? saved.remaining : minutes * 60000;
+    let deadline = Number.isFinite(saved?.deadline) && saved.deadline > 0 ? saved.deadline : 0;
+    let today = saved?.today;
+    let wake;
+    bell.checked = saved?.sound !== false;
+
+    function persist() {
+      try {
+        sessionStorage.setItem(key, JSON.stringify({ minutes, remaining, deadline, today, sound: bell.checked }));
+      } catch { message.textContent = "浏览器未允许存储，刷新会清除计时。"; }
+    }
+    function updateDay() {
+      const date = day(Date.now());
+      if (today?.date !== date || !Number.isInteger(today?.count) || !Number.isInteger(today?.minutes)) {
+        today = { date, count: 0, minutes: 0 };
       }
-    }, 1000);
-  });
-  $("timer-reset-btn").addEventListener("click", () => { stopTimer(); remSec = totalSec; renderTimer(); });
-  document.querySelectorAll(".p-btn").forEach((b) => b.addEventListener("click", () => {
-    stopTimer(); totalSec = Number(b.dataset.minutes) * 60; remSec = totalSec;
-    $("timer-mode-label").textContent = b.dataset.label;
-    document.querySelectorAll(".p-btn").forEach((x) => x.classList.toggle("active", x === b));
-    renderTimer();
-  }));
+      $("timer-today").textContent = today.count + " 次 · " + today.minutes + " 分钟";
+    }
+    function renderState() {
+      const running = !!deadline;
+      const paused = !running && remaining > 0 && remaining < minutes * 60000;
+      const phase = running ? "FOCUS" : paused ? "PAUSED" : remaining ? "READY" : "FINISHED";
+      $("timer-phase").textContent = phase;
+      slider.value = minutes;
+      slider.disabled = running || paused;
+      $("timer-length").textContent = minutes + " 分钟";
+      presets.forEach(button => {
+        button.disabled = slider.disabled;
+        button.setAttribute("aria-pressed", String(Number(button.dataset.minutes) === minutes));
+      });
+      start.textContent = running ? "暂停计时" : paused ? "继续计时" : remaining ? "开始计时" : "再来一次";
+      message.textContent = running
+        ? "预计 " + new Date(deadline).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false }) + " 结束，收起面板后继续计时。"
+        : paused ? "已暂停，重置后可调整时长。" : remaining ? "收起面板后可以从顶部查看倒计时。" : "本轮已结束，休息一下吧。";
+      badge.hidden = phase === "READY";
+      siteNav.classList.toggle("has-timer", !badge.hidden);
+      updateDay();
+    }
+    function showTime() {
+      const seconds = Math.ceil(remaining / 1000);
+      const value = pad(Math.floor(seconds / 60)) + ":" + pad(seconds % 60);
+      $("timer-readout").textContent = value;
+      $("chrono-progress").style.strokeDashoffset = 100 * (1 - remaining / (minutes * 60000));
+      badge.textContent = (deadline ? "◷ " : remaining ? "Ⅱ " : "✓ ") + value;
+      badge.setAttribute("aria-label", "打开专注时钟，" + (deadline ? "剩余 " : remaining ? "已暂停 " : "已完成 ") + value);
+      $("timer-preview").textContent = badge.hidden ? "25m · 15m · 5m" : badge.textContent;
+    }
+    function tick() {
+      clearTimeout(wake);
+      if (deadline) {
+        remaining = Math.max(0, Math.min(minutes * 60000, deadline - Date.now()));
+        if (!remaining) {
+          const ended = deadline;
+          deadline = 0;
+          updateDay();
+          if (today.date === day(ended)) {
+            today.count++;
+            today.minutes += minutes;
+          }
+          renderState();
+          persist();
+          if (Date.now() - ended < 5000) {
+            if (bell.checked && audioCtx) {
+              [523.25, 659.25, 783.99, 987.77].forEach((hz, i) => setTimeout(() => playTone(hz, 0.85, "bell"), i * 160));
+            }
+            if (currentOverlay() !== $("timer-modal")) showSecretToast("本轮专注已完成，休息一下吧。");
+          }
+        } else {
+          wake = setTimeout(tick, document.hidden ? remaining : (remaining - 1) % 1000 + 1);
+        }
+      }
+      showTime();
+    }
+    function reset(value) {
+      deadline = 0;
+      minutes = value;
+      remaining = value * 60000;
+      renderState();
+      tick();
+      persist();
+    }
+    function unlockBell() {
+      if (bell.checked) {
+        try { ensureAudio(); } catch { bell.checked = false; }
+      }
+    }
+    start.onclick = () => {
+      if (deadline) {
+        tick();
+        if (!deadline) return;
+        deadline = 0;
+      } else {
+        if (!remaining) remaining = minutes * 60000;
+        unlockBell();
+        deadline = Date.now() + remaining;
+      }
+      renderState();
+      tick();
+      persist();
+    };
+    $("timer-reset-btn").onclick = () => reset(minutes);
+    slider.oninput = () => reset(Number(slider.value));
+    presets.forEach(button => button.onclick = () => reset(Number(button.dataset.minutes)));
+    bell.onchange = () => { unlockBell(); persist(); };
+    badge.onclick = () => openModal("timer-modal");
+    $("timer-modal").addEventListener("focusin", updateDay);
+    document.addEventListener("visibilitychange", () => { tick(); updateDay(); });
+    window.addEventListener("pageshow", tick);
+    renderState();
+    tick();
+  }
+  initFocusClock();
 
   /* ========================================================================
      10. Ending Gemini Backstage Chat + Starlight Wishes
@@ -1650,30 +1754,66 @@
   });
   document.querySelectorAll(".q-chip").forEach((c) => c.addEventListener("click", () => sendChat(c.dataset.q)));
 
-  const defaultWishes = ["希望下次画画手感拉满", "今晚的电台好温柔", "一直听 City Pop 到天亮"];
-  let wishes = JSON.parse(storageGet("wloeve_wishes_v13") || storageGet("wloeve_wishes_v12") || "null") || [...defaultWishes];
-  const renderWishes = () => {
-    const box = $("wish-log");
-    box.innerHTML = "";
-    wishes.slice(0, 14).forEach((w) => {
-      const span = document.createElement("span");
-      span.className = "w-pill";
-      span.textContent = `✦ ${w}`;
-      box.appendChild(span);
-    });
-    if ($("bento-wish-count")) $("bento-wish-count").textContent = String(wishes.length);
+  const wishKey = "wloeve_wishes_v13";
+  let wishes = [];
+  try {
+    const data = JSON.parse(storageGet(wishKey) || storageGet("wloeve_wishes_v12") || "[]");
+    if (Array.isArray(data)) wishes = data.filter(value => typeof value === "string");
+  } catch { /* A damaged entry must not interrupt initialization of the rest of the site. */ }
+  const wishLog = $("wish-log");
+  let removed = null;
+  const writeWishes = message => {
+    const serialized = JSON.stringify(wishes);
+    storageSet(wishKey, serialized);
+    $("wish-status").textContent = storageGet(wishKey) === serialized ? message : "存储不可用，本次更改仅在当前页面有效。";
   };
+  function renderWishes() {
+    wishLog.replaceChildren();
+    wishes.forEach((wish, index) => {
+      const item = document.createElement("li");
+      const span = document.createElement("span");
+      span.textContent = wish;
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.setAttribute("aria-label", "移除心愿 " + (index + 1));
+      remove.textContent = "✕";
+      remove.onclick = () => {
+        removed = { index, wish };
+        wishes.splice(index, 1);
+        writeWishes("已移除一条心愿。");
+        renderWishes();
+        $("wish-undo").focus();
+      };
+      item.append(span, remove);
+      wishLog.append(item);
+    });
+    $("wish-empty").hidden = !!wishes.length;
+    $("wish-undo").hidden = !removed;
+    $("bento-wish-count").textContent = String(wishes.length);
+  }
   renderWishes();
-
-  $("wish-form").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const v = $("wish-input").value.trim();
-    if (!v) return;
-    wishes.unshift(v);
-    if (wishes.length > 30) wishes = wishes.slice(0, 30);
-    storageSet("wloeve_wishes_v13", JSON.stringify(wishes));
-    $("wish-input").value = "";
+  $("wish-undo").onclick = () => {
+    if (!removed) return;
+    wishes.splice(removed.index, 0, removed.wish);
+    removed = null;
     renderWishes();
+    writeWishes("已恢复心愿。");
+    $("wish-input").focus();
+  };
+  $("wish-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const input = $("wish-input");
+    if (!input.value.trim()) return input.focus();
+    if (wishes.length >= 30) {
+      $("wish-status").textContent = "已存满 30 条，移除一条再写吧。";
+      return;
+    }
+    removed = null;
+    wishes.unshift(input.value.trim());
+    writeWishes("已保存到这台设备。");
+    input.value = "";
+    renderWishes();
+    wishLog.scrollTop = 0;
     playTone(783.99, 0.45, "bell");
   });
 

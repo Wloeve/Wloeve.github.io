@@ -75,7 +75,10 @@ function initCoastLine({ syncAudioUI, move }) {
     }, { rootMargin: "320px" });
     observer.observe($("journey"));
   } else initial();
-  stops.forEach(button => button.addEventListener("click", () => select(button)));
+  stops.forEach(button => button.addEventListener("click", () => {
+    try { history.replaceState(history.state, "", "#/journey/" + button.dataset.stop); } catch {}
+    select(button);
+  }));
   name.addEventListener("input", draw);
   save.addEventListener("click", () => {
     const filename = "Wloeve-" + current.slug + "-" + date + ".png";
@@ -84,6 +87,7 @@ function initCoastLine({ syncAudioUI, move }) {
       else status.textContent = "未能生成图片，请重试。";
     });
   });
+  return slug => select(stops.find(button => button.dataset.stop === slug) || stops[1]);
 }
 
 // Draw the preview and the exported PNG from the same print layout at 2× scale.

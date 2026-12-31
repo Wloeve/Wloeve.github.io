@@ -279,10 +279,75 @@ def main():
             assert "暂不可用" in page.locator("#journal-results").inner_text()
             route("journal")
             assert page.locator("#journal-results").inner_text() == f"{total} / {total} 篇手记"
+            def command(query):
+                page.keyboard.press("Control+k")
+                page.locator("#cmd-input").fill(query)
+                assert page.locator("#cmd-input").get_attribute("aria-activedescendant") == "cmd-result-0"
+                page.locator("#cmd-input").press("Enter")
+
+            command("bitmap 左边")
+            page.wait_for_url("**/#/journal/matrix")
+            page.wait_for_function('document.querySelector("#letter-art").naturalWidth > 0')
+            assert "0x8001" in page.locator(".bit-demo output").inner_text()
+            page.locator(".bit-demo button").first.click()
+            assert "0x0001" in page.locator(".bit-demo output").inner_text()
+            assert page.locator("#letter-text code").count() >= 3
+            page.locator("#letter-save").click()
+            page.locator("#reader-night").click()
+            page.locator("#font-larger").click()
+            page.evaluate("scrollTo(0, Math.max(0, (document.querySelector('#letter-text').getBoundingClientRect().bottom + scrollY - innerHeight + 48) * .5))")
+            page.wait_for_timeout(550)
+            page.locator(".back-journal").click()
+            page.reload(wait_until="networkidle")
+            page.locator('[data-filter="saved"]').click()
+            assert page.locator("#journal-list li:visible").count() == 1
+            page.locator("#continue-note").click()
+            page.wait_for_url("**/#/journal/matrix")
+            assert page.locator("#reader.night").is_visible()
+            assert page.locator("#letter-text p").first.evaluate("p => getComputedStyle(p).fontSize") == "20px"
+            assert page.evaluate("scrollY") > 0
+            page.locator("#reader-night").click()
+            page.locator("#letter-save").click()
+            page.locator(".back-journal").click()
+            assert page.locator("#journal-empty").is_visible()
+            page.locator('[data-filter="all"]').click()
+
+            command("计时器")
+            page.locator("#timer-bell").uncheck()
+            page.locator("#timer-minutes").press("Home")
+            assert page.locator("#timer-readout").inner_text() == "01:00"
+            page.locator("#timer-start-btn").click()
+            page.keyboard.press("Escape")
+            page.reload(wait_until="networkidle")
+            page.locator("#nav-timer").click()
+            page.locator("#timer-start-btn").click()
+            assert page.locator("#timer-phase").inner_text() == "PAUSED"
+            page.locator("#timer-start-btn").click()
+            # Simulate a suspended tab waking up late. Count the completion only once.
+            page.evaluate("""() => {
+                const now = Date.now;
+                Date.now = () => now() + 65000;
+                document.dispatchEvent(new Event("visibilitychange"));
+                document.dispatchEvent(new Event("visibilitychange"));
+                Date.now = now;
+            }""")
+            assert page.locator("#timer-readout").inner_text() == "00:00"
+            assert page.locator("#timer-today").inner_text() == "1 次 · 1 分钟"
+            page.locator("#timer-reset-btn").click()
+            assert page.locator("#nav-timer").is_hidden()
+            page.keyboard.press("Escape")
+            command("心愿")
+            page.locator("#wish-input").fill("做一张明信片")
+            page.locator("#wish-input").press("Enter")
+            page.locator("#wish-log button").first.click()
+            page.locator("#wish-undo").click()
+            assert page.locator("#wish-log li").first.inner_text().startswith("做一张明信片")
+            page.keyboard.press("Escape")
+            assert_no_overflow()
             assert not errors, errors
             assert not warnings, warnings
             assert not failures, failures
-            print(f"{label}: PASS (ticket, matrix, journal, reader, palette persistence, lab, gallery, fan, navigation, no overflow or page errors)")
+            print(f"{label}: PASS (ticket, matrix, journal, reading progress, focus timer, wishes, palette persistence, lab, gallery, fan, navigation, no overflow or page errors)")
             browser.close()
     finally:
         server.shutdown()
