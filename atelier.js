@@ -98,22 +98,41 @@ function initAtelier({
   letters.forEach((note, index) => {
     const row = document.createElement("li");
     row.dataset.group = note.group || "essay";
+    const top = document.createElement("div");
+    top.className = "journal-card-top";
+    const kicker = document.createElement("span");
+    kicker.className = "journal-card-kicker";
+    kicker.textContent = `${number(index + 1)} · ${note.category} · ${readingStats(note).mins} 分钟`;
     const select = document.createElement("button");
     select.type = "button";
-    select.setAttribute("aria-label", "选中唱片《" + tracks[note.track - 1].short + "》");
-    select.textContent = number(index + 1);
-    select.onclick = () => feature(index);
+    select.className = "journal-spin-btn";
+    select.setAttribute("aria-label", "在左侧预览手记与唱片《" + tracks[note.track - 1].short + "》");
+    select.textContent = "♪";
+    select.onclick = () => feature(index, true);
+    top.append(kicker, select);
+
     const link = document.createElement("a");
     link.href = linkTo(note);
     const title = document.createElement("strong");
     title.textContent = note.title;
-    const sub = document.createElement("small");
-    sub.textContent = [note.category, `${readingStats(note).mins} 分钟`, `♫ ${tracks[note.track - 1].short}`, note.author].filter(Boolean).join(" · ");
     const dek = document.createElement("span");
     dek.className = "journal-dek";
     dek.textContent = note.dek || "";
-    link.append(title, sub, dek);
-    row.append(select, link);
+    const foot = document.createElement("div");
+    foot.className = "journal-card-foot";
+    const song = document.createElement("span");
+    song.textContent = `♫ ${tracks[note.track - 1].short}`;
+    const arrow = document.createElement("span");
+    arrow.className = "journal-card-arrow";
+    arrow.setAttribute("aria-hidden", "true");
+    arrow.textContent = "↗";
+    foot.append(song, arrow);
+    link.append(title, dek, foot);
+
+    row.append(top, link);
+    row.addEventListener("pointerenter", event => {
+      if (event.pointerType === "mouse") feature(index, false);
+    });
     $("journal-list").append(row);
     rows.push(select);
     rowItems.push(row);
@@ -155,8 +174,14 @@ function initAtelier({
   filterJournal();
 
   function feature(index, animate = true) {
-    const track = letters[index].track - 1;
+    const note = letters[index];
+    const track = note.track - 1;
     rows.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+    rowItems.forEach((li, i) => li.dataset.active = String(i === index));
+    if ($("featured-kicker")) $("featured-kicker").textContent = `${number(index + 1)} / ${number(letters.length)} · ${note.category} · ${readingStats(note).mins} 分钟`;
+    if ($("featured-title")) $("featured-title").textContent = note.title;
+    if ($("featured-dek")) $("featured-dek").textContent = note.dek || "";
+    if ($("featured-read")) $("featured-read").href = linkTo(note);
     $("sleeve-art").src = tracks[track].cover;
     $("sleeve-art").alt = tracks[track].short + "专辑封面";
     $("featured-track").dataset.song = track;
@@ -187,6 +212,31 @@ function initAtelier({
   });
 
   const siteTitle = document.title;
+  function updateReaderProgress() {
+    const bar = $("reader-progress");
+    if (!bar || $("reader").hidden) return;
+    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    bar.style.transform = "scaleX(" + Math.max(0, Math.min(1, window.scrollY / max)).toFixed(4) + ")";
+  }
+  window.addEventListener("scroll", updateReaderProgress, { passive: true });
+  window.addEventListener("keydown", event => {
+    if ($("reader").hidden || document.querySelector(".overlay-modal.open")) return;
+    if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "")) return;
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    const path = location.hash.replace(/^#\/?/, "");
+    const index = letters.findIndex(item => "journal/" + item.slug === path);
+    if (index < 0) return;
+    event.preventDefault();
+    const next = letters[(index + (event.key === "ArrowRight" ? 1 : -1) + letters.length) % letters.length];
+    const hash = linkTo(next);
+    try {
+      history.replaceState({ y: scrollY }, "", location.href);
+      history.pushState(null, "", hash);
+    } catch {
+      location.hash = hash;
+    }
+    route({ smooth: false });
+  });
   let activeLetter = null;
   $("letter-copy").addEventListener("click", async () => {
     if (!activeLetter) return;
@@ -246,6 +296,7 @@ function initAtelier({
       }
     });
     $("letter-text").replaceChildren(...bodyNodes);
+    updateReaderProgress();
     const prev = letters[(index - 1 + letters.length) % letters.length];
     if ($("prev-letter")) {
       $("prev-letter").href = linkTo(prev);
@@ -942,7 +993,7 @@ function initCommandPalette(api) {
   const actions = [
     { group: "NAVIGATION", title: "Hero · 主页封面", sub: "回到景深首屏顶部", tag: "#hero", keys: "home hero 首页 顶部", run: () => api.navigateSection("hero") },
     { group: "NAVIGATION", title: "About · This Is Wloeve", sub: "个人简介与海岸明信片", tag: "#about", keys: "about 关于 简介 明信片", run: () => api.navigateSection("about") },
-    { group: "NAVIGATION", title: "Selected Work & Nunc", sub: "W-cli / 局域网互传 / 谐波工具 & 此刻近况", tag: "#work", keys: "work nunc projects 作品 项目", run: () => api.navigateSection("work") },
+    { group: "NAVIGATION", title: "Selected Work", sub: "W-cli / 局域网互传 / 谐波工具 / Personal Atelier", tag: "#work", keys: "work projects 作品 项目", run: () => api.navigateSection("work") },
     { group: "NAVIGATION", title: "Epistulae", sub: `${letters.length} 篇海边随笔与工程笔记`, tag: "#journal", keys: "epistulae journal 手记 文章", run: () => api.navigateSection("journal") },
     { group: "NAVIGATION", title: "Laboratorium", sub: "Spectrum 取色器 & Unda 谐波示波器", tag: "#projects", keys: "laboratorium lab spectrum unda 实验室", run: () => api.navigateSection("projects") },
     { group: "NAVIGATION", title: "Liber Imaginum", sub: "Wloeve 自设画集（画师：大小姐）", tag: "#archive", keys: "liber imaginum archive 画集 原画", run: () => api.navigateSection("archive") },

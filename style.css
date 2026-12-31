@@ -1975,8 +1975,8 @@ body.hero-ready .hero-title-over .hero-logo-w {
 
 .colophon-chibi-peeker {
   position: absolute;
-  top: -54px;
-  right: 36px;
+  top: -80px;
+  right: 32px;
   border: none;
   background: transparent;
   cursor: pointer;
@@ -1998,7 +1998,7 @@ body.hero-ready .hero-title-over .hero-logo-w {
   transform: translateY(-9px) rotate(-3.5deg) scale(1.04);
 }
 
-.colophon-chibi-peeker img { width: 78px; height: auto; filter: drop-shadow(0 8px 16px rgba(72, 48, 112, 0.22)); }
+.colophon-chibi-peeker img { width: 136px; height: auto; filter: drop-shadow(0 8px 16px rgba(72, 48, 112, 0.22)); }
 
 .colophon-head { margin-bottom: 22px; }
 .colophon-head h3 { font-family: var(--font-serif); font-size: clamp(26px, 2.8vw, 32px); font-weight: 700; color: var(--ink-dark); }
@@ -3127,8 +3127,8 @@ body.hero-ready .hero-title-over .hero-logo-w {
   .plaza-card { padding: 28px 24px 24px; transform: none; box-shadow: 7px 8px 0 rgba(38, 24, 34, 0.9), 0 16px 32px rgba(100, 56, 76, 0.1); }
 
   .colophon-card { padding: 34px 22px 28px; }
-  .colophon-chibi-peeker { right: 18px; top: -48px; }
-  .colophon-chibi-peeker img { width: 66px; }
+  .colophon-chibi-peeker { right: 16px; top: -62px; }
+  .colophon-chibi-peeker img { width: 108px; }
 
   .slot-deck { flex-direction: column; padding: 16px; }
   .slot-window { width: 100%; }
