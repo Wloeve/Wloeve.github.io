@@ -413,7 +413,7 @@
       delete el.dataset.deferMask;
     });
   }
-  const delayedSections = [...document.querySelectorAll('#home section')].filter(section => section.querySelector('[data-defer-src],[data-defer-mask]'));
+  const delayedSections = [...document.querySelectorAll('#home section:not(#projects), #projects [role=tabpanel]')].filter(section => section.querySelector('[data-defer-src],[data-defer-mask]'));
   if ('IntersectionObserver' in window) {
     const mediaObserver = new IntersectionObserver(entries => {
       for (const entry of entries) if (entry.isIntersecting) {

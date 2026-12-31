@@ -8,6 +8,7 @@ import functools
 import http.server
 import json
 from pathlib import Path
+from struct import unpack
 from threading import Thread
 
 from playwright.sync_api import sync_playwright
@@ -69,6 +70,7 @@ def main():
                 assert_no_overflow()
                 snapshot(name)
 
+            page.route("https://fonts.googleapis.com/**", lambda route: route.abort())
             page.goto(url, wait_until="networkidle")
             page.wait_for_timeout(1400)
             snapshot("hero")
@@ -104,6 +106,30 @@ def main():
             page.locator("#post-prev").click()
             page.wait_for_function('document.querySelector("#post-name").textContent.includes("01 / 03")')
 
+            def check_png(button, size):
+                with page.expect_download() as export:
+                    page.locator(button).click()
+                data = export.value.path().read_bytes()
+                assert data[:8] == bytes.fromhex("89504e470d0a1a0a")
+                assert unpack(">II", data[16:24]) == size
+                return data
+
+            route("journey")
+            page.wait_for_selector('#journey[data-scene="tide"]')
+            assert "Vespera" in page.locator("#coast-song").inner_text()
+            original = check_png("#save-ticket", (1440, 960))
+            page.locator("#passenger").fill("Wloeve 乘客")
+            assert check_png("#save-ticket", (1440, 960)) != original
+            for slug, track in [("august", "Aestas"), ("midnight", "Nocturnum")]:
+                page.locator(f'[data-stop="{slug}"]').click()
+                page.wait_for_selector(f'#journey[data-scene="{slug}"]')
+                assert track in page.locator("#coast-song").inner_text()
+                assert page.locator("#coast-story").get_attribute("href") == "#/journal/" + slug
+            page.locator("#coast-story").click()
+            assert "midnight" in page.url and page.locator("#reader").is_visible()
+            page.go_back()
+            assert page.locator("#passenger").input_value() == "Wloeve 乘客"
+
             route("journal")
             total = page.locator("#journal-list li").count()
             assert total >= 6
@@ -114,9 +140,10 @@ def main():
             assert page.locator("#journal-empty").is_visible()
             page.locator('[data-filter="all"]').click()
             assert page.locator("#journal-list li:visible").count() == 1
+            assert page.locator("#featured-read").get_attribute("href") == "#/journal/august"
             page.locator("#journal-clear").click()
             assert page.locator("#journal-list li:visible").count() == total
-            page.locator("#journal-list li a").first.click()
+            page.locator('#journal-list a[href="#/journal/tide"]').click()
             assert page.locator("#reader").is_visible() and "tide" in page.url
             page.wait_for_function('document.querySelector("#letter-art").naturalWidth > 0')
             assert ".webp" in page.locator("#letter-art").evaluate("e => e.currentSrc")
@@ -171,6 +198,39 @@ def main():
             page.keyboard.press("Home")
             assert page.locator("#lab-panel-spectrum").is_visible()
 
+            page.locator("#tab-spectrum").focus()
+            page.keyboard.press("End")
+            assert page.url.endswith("#/projects/matrix")
+            cells = page.locator("#led-grid [role=gridcell]")
+            assert cells.count() == 256
+            page.locator("#led-clear").click()
+            if options.mobile:
+                cells.first.tap()
+            else:
+                cells.first.click()
+            assert "0x8000" in page.locator("#led-code").inner_text()
+            cells.first.focus()
+            page.keyboard.press("End")
+            page.keyboard.press("Space")
+            assert "0x8001" in page.locator("#led-code").inner_text()
+            page.locator("#led-invert").click()
+            assert "0x7FFE" in page.locator("#led-code").inner_text()
+            page.locator("#led-undo").click()
+            code = page.locator("#led-code").text_content()
+            assert "0x8001" in code and code.count("0x0000") == 15
+            page.evaluate("Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {writeText: () => Promise.reject(new Error('denied'))}})")
+            page.locator("#led-copy").click()
+            assert page.evaluate("getSelection().toString()").strip() == code.strip()
+            with page.expect_download() as export:
+                page.locator("#led-export").click()
+            assert export.value.path().read_text() == code
+            check_png("#led-png", (512, 512))
+            page.reload(wait_until="networkidle")
+            assert page.locator("#lab-panel-matrix").is_visible()
+            assert page.locator("#led-code").text_content() == code
+            assert_no_overflow()
+            snapshot("matrix")
+
             route("archive")
             page.wait_for_function('document.querySelector(".mini-art-thumb img").naturalWidth > 0')
             page.locator(".mini-art-thumb").first.click()
@@ -213,8 +273,8 @@ def main():
 
             page.goto(url + "#/projects/unda", wait_until="networkidle")
             assert page.locator("#lab-panel-unda").is_visible()
-            page.goto(url + "#/journal/first-paint", wait_until="networkidle")
-            assert "首屏" in page.title() and "GPT 编辑" in page.locator("#letter-meta").inner_text()
+            page.goto(url + "#/journal/vinyl", wait_until="networkidle")
+            assert "零构建" in page.title() and "分钟阅读" in page.locator("#letter-meta").inner_text()
             page.goto(url + "#/journal/missing", wait_until="networkidle")
             assert "暂不可用" in page.locator("#journal-results").inner_text()
             route("journal")
@@ -222,7 +282,7 @@ def main():
             assert not errors, errors
             assert not warnings, warnings
             assert not failures, failures
-            print(f"{label}: PASS (journal, reader, palette persistence, lab, gallery, fan, navigation, no overflow or page errors)")
+            print(f"{label}: PASS (ticket, matrix, journal, reader, palette persistence, lab, gallery, fan, navigation, no overflow or page errors)")
             browser.close()
     finally:
         server.shutdown()

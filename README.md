@@ -17,12 +17,14 @@
 在仓库根目录运行 `python3 -m http.server 8765 --bind 127.0.0.1`，访问 [本地主页](http://127.0.0.1:8765/)。取色器需要同源访问插画，直接双击 HTML 文件可能受浏览器限制。发布到 GitHub Pages 时可直接使用仓库中的静态文件。
 
 - `#/about` 展示个人简介与海岸明信片（Aurora / Crepusculum / Media Nox）。编辑 `index.html` 中的 `.post-scene` 可调整每张卡片的场景、OC 前景和标题。
-- `#/work` 展示四个精选项目（含本站）、技术问答及 `Nunc` 此刻状态条。仓库链接、简介和封面插图都在 `index.html` 的 `.work-grid` 中，页面加载时无需请求 GitHub API。
-- `#/journal` 收录 `Epistulae`（7 篇海边随笔与工程笔记，支持分类筛选与阅读时长统计）。编辑 `journal.js` 中的 `letters` 即可增改文章。每篇使用唯一且稳定的英文 `slug`，例如 `tide` 对应 `#/journal/tide`。用 `track` 指定第 1 至 4 首配乐，`image` 对应 `assets/` 下的图片，正文按段落写入 `paragraphs`。目录和搜索结果数自动更新；修改后同步脚本版本号。可选 `imageVariants` 指定尺寸不同的 WebP 版本，原 `image` 仍是 JPEG 回退。
+- `#/work` 展示四个精选项目（含本站）及技术问答。仓库链接、简介和封面插图都在 `index.html` 的 `.work-grid` 中，页面加载时无需请求 GitHub API。
+- `#/journey` 是海岸慢车纪念票。选站后可读随笔、播放对应配乐，填写昵称可以下载 1440 × 960 的 PNG 车票。昵称只绘制在本机画布上，不写入存储或网址。站点名称和时刻是虚构的，日期取自访客设备。修改 `index.html` 的 `data-stop` 时，与 `journal.js` 的文章 slug 和 `studio.js` 的场景表保持一致。
+- `#/journal` 收录 `Epistulae`（6 篇海边随笔与工程笔记，支持分类筛选与阅读时长统计）。编辑 `journal.js` 中的 `letters` 即可增改文章。每篇使用唯一且稳定的英文 `slug`，例如 `tide` 对应 `#/journal/tide`。用 `track` 指定第 1 至 4 首配乐，`image` 对应 `assets/` 下的图片，正文按段落写入 `paragraphs`。目录和搜索结果数自动更新；修改后同步脚本版本号。可选 `imageVariants` 指定尺寸不同的 WebP 版本，原 `image` 仍是 JPEG 回退。
 - `#/projects` 提供 `Laboratorium`：`Spectrum` 取色器（HEX / RGB 与 CSS 色板导出）、`Unda` 谐波示波器（实时 `Vpp / Vrms / THD / CF` 计算、Web Audio 试听与 ArbExpress CSV 导出），以及 `Flabellum`（折扇画屏）和 `Claviatura`（迷你电钢）。
+- `#/projects/matrix` 是 16 × 16 单色点阵画板。支持鼠标、触摸拖动和方向键加空格键。浏览器本地保存最后一个图案，可撤销最近 32 步。可导出 512 × 512 的 PNG 或 `bitmap.h`。每行用一个 `uint16_t`，从上往下排列，最高位对应最左侧的灯。读取第 y 行、第 x 列可以用 `(bitmap[y] >> (15 - x)) & 1u`，x 和 y 均从 0 开始。实际接屏时需按硬件的扫描方向排列。
 - 全局快捷键 `⌘K` / `Ctrl+K` / `/` 可唤起 `Index` 命令面板，快速跳转版块、切歌、换封面或触发终端彩蛋（`whoami` / `neofetch` / `520`）。
 
-站内导航使用 Hash 路由，切换文章时沿用原播放器。新增样式和交互分别放在 `atelier.css` 和 `atelier.js`。由 GPT 实现本次内容扩展与交互，原画、原站设计及音乐署名见上方。
+站内导航使用 Hash 路由，切换文章时沿用原播放器。海岸慢车和点阵画板使用 `studio.css` 和 `studio.js`，路由和实验室切换在 `atelier.js` 中维护。由 GPT 实现本次内容扩展与交互，原画、原站设计及音乐署名见上方。
 
 `vendor/motion-mini.js` 是 Motion 12.43.0 的本地精简包，许可见 `vendor/motion-LICENSE.txt`。站点本身无需安装依赖。如需重建，在独立临时目录安装 `motion@12.43.0` 和 `esbuild@0.28.2`，在 `mini.js` 写入 `export { animate } from "motion/mini";`，执行 `npx esbuild mini.js --bundle --minify --global-name=MotionMini --outfile=motion-mini.js`。
 
@@ -52,7 +54,7 @@ echo 'export {default} from "lottie-web/build/player/lottie_light.js";' | npx es
 ### 第二轮优化
 
 - 明信片与阅读页新增 `assets/responsive/` 下的 WebP 派生图片，保留原始 JPEG、首屏原画和取色器源图。浏览器按显示宽度选择适合的尺寸并回退到原图。
-- 新增 GPT 编辑的技术手记「首屏，不必等待整个工作室」，介绍站点的真实实现和验证思路，不虚构站长经历。
+- 建站手记「零构建个人主页的几个取舍」收录在 `#/journal/vinyl`。
 - `#/projects/spectrum`、`#/projects/unda` 可直达指定实验；取色画面可用方向键微调采样点。
 - 原画灯箱支持触屏水平滑动切换，并在每幅画面下显示画师署名。
 - `python3 _tools/responsive.py`（可选，需 Pillow）可重建派生图。测试脚本新增视口宽高、减少动态效果选项以及四套封面和深链接回归。

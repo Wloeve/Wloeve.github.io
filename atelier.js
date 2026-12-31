@@ -152,6 +152,8 @@ function initAtelier({
     });
     $("journal-results").textContent = `${count} / ${letters.length} 篇手记`;
     $("journal-empty").hidden = count !== 0;
+    const visible = rowItems.findIndex(row => !row.hidden);
+    if (visible >= 0 && !rowItems.some(row => !row.hidden && row.dataset.active === "true")) feature(visible, false);
     clearQuery.hidden = queryInput.value.length === 0;
   }
   filterButtons.forEach(btn => {
@@ -171,7 +173,6 @@ function initAtelier({
     filterJournal();
     queryInput.focus();
   });
-  filterJournal();
 
   function feature(index, animate = true) {
     const note = letters[index];
@@ -193,7 +194,7 @@ function initAtelier({
   function slideDisc() {
     move(disc, { transform: ["translateX(-37%)", "translateX(4%)", "translateX(0%)"] }, .86);
   }
-  feature(0, false);
+  filterJournal();
   if ("IntersectionObserver" in window) {
     const reveal = new IntersectionObserver(entries => {
       for (const { target, isIntersecting } of entries) {
@@ -327,8 +328,8 @@ function initAtelier({
     } else {
       document.title = siteTitle;
       if (wasReading) fitBrandWordmark();
-      const labPath = /^projects\/(spectrum|unda)$/.exec(path);
-      if (labPath) switchLabTab(labPath[1], false, false);
+      const labPath = /^projects\/(spectrum|unda|matrix)$/.exec(path);
+      if (labPath || path === "projects") switchLabTab(labPath?.[1] || "spectrum", false, false);
       const sectionId = labPath ? "projects" : path.startsWith("journal/") ? "journal" : path;
       if (path.startsWith("journal/")) $("journal-results").textContent = "这篇手记暂不可用，请从目录选择其他文章。";
       else if (sectionId === "journal") filterJournal();
@@ -368,16 +369,13 @@ function initAtelier({
     closeOverlays();
     route({ restore: event.state?.y ?? null });
   });
+  initCoastLine({ syncAudioUI, move });
   initSampler();
   const undaCtrl = initUnda({ stopAudio });
 
-  const tabSpectrum = $("tab-spectrum");
-  const tabUnda = $("tab-unda");
-  const panelSpectrum = $("lab-panel-spectrum");
-  const panelUnda = $("lab-panel-unda");
+  const labTabs = [...document.querySelectorAll("[data-lab-tab]")];
   function switchLabTab(tab, scroll = false, updateUrl = true) {
-    const isUnda = tab === "unda";
-    const hash = "#/projects/" + (isUnda ? "unda" : "spectrum");
+    const hash = "#/projects/" + tab;
     if (scroll) {
       closeOverlays();
       if (location.hash !== hash) {
@@ -389,26 +387,31 @@ function initAtelier({
       route({ smooth: true });
       return;
     }
-    if (tabSpectrum) { tabSpectrum.setAttribute("aria-selected", String(!isUnda)); tabSpectrum.tabIndex = isUnda ? -1 : 0; }
-    if (tabUnda) { tabUnda.setAttribute("aria-selected", String(isUnda)); tabUnda.tabIndex = isUnda ? 0 : -1; }
-    if (panelSpectrum) panelSpectrum.hidden = isUnda;
-    if (panelUnda) panelUnda.hidden = !isUnda;
-    undaCtrl.setActive(isUnda);
+    for (const button of labTabs) {
+      const selected = button.dataset.labTab === tab;
+      button.setAttribute("aria-selected", String(selected));
+      button.tabIndex = selected ? 0 : -1;
+      $(button.getAttribute("aria-controls")).hidden = !selected;
+    }
+    if (tab === "matrix" && !$("led-grid").childElementCount) initMatrix();
+    undaCtrl.setActive(tab === "unda");
     if (updateUrl && location.hash !== hash) {
       try { history.replaceState(history.state, "", hash); } catch { location.hash = hash; }
     }
   }
-  if (tabSpectrum) tabSpectrum.onclick = () => switchLabTab("spectrum");
-  if (tabUnda) tabUnda.onclick = () => switchLabTab("unda");
-  [tabSpectrum, tabUnda].forEach(tab => tab.addEventListener("keydown", event => {
-    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-    event.preventDefault();
-    const target = event.key === "Home" ? tabSpectrum : event.key === "End" ? tabUnda : tab === tabSpectrum ? tabUnda : tabSpectrum;
-    switchLabTab(target.dataset.labTab);
-    target.focus();
-  }));
+  labTabs.forEach((tab, index) => {
+    tab.onclick = () => switchLabTab(tab.dataset.labTab);
+    tab.addEventListener("keydown", event => {
+      const count = labTabs.length;
+      const next = { ArrowLeft: (index + count - 1) % count, ArrowRight: (index + 1) % count, Home: 0, End: count - 1 }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      labTabs[next].click();
+      labTabs[next].focus();
+    });
+  });
   if ($("open-unda-from-work")) $("open-unda-from-work").onclick = () => switchLabTab("unda", true);
-  // Initialize after both experiment controllers so a direct URL selects the correct tab.
+  // Initialize after the lab controllers so deep links select the correct tab.
   route();
 
   initCommandPalette({
@@ -994,8 +997,9 @@ function initCommandPalette(api) {
     { group: "NAVIGATION", title: "Hero · 主页封面", sub: "回到景深首屏顶部", tag: "#hero", keys: "home hero 首页 顶部", run: () => api.navigateSection("hero") },
     { group: "NAVIGATION", title: "About · This Is Wloeve", sub: "个人简介与海岸明信片", tag: "#about", keys: "about 关于 简介 明信片", run: () => api.navigateSection("about") },
     { group: "NAVIGATION", title: "Selected Work", sub: "W-cli / 局域网互传 / 谐波工具 / Personal Atelier", tag: "#work", keys: "work projects 作品 项目", run: () => api.navigateSection("work") },
+    { group: "NAVIGATION", title: "Itinerarium · 海岸慢车", sub: "选站、听歌，带走一张纪念车票", tag: "#journey", keys: "coast ticket train 车票 纪念 旅行", run: () => api.navigateSection("journey") },
     { group: "NAVIGATION", title: "Epistulae", sub: `${letters.length} 篇海边随笔与工程笔记`, tag: "#journal", keys: "epistulae journal 手记 文章", run: () => api.navigateSection("journal") },
-    { group: "NAVIGATION", title: "Laboratorium", sub: "Spectrum 取色器 & Unda 谐波示波器", tag: "#projects", keys: "laboratorium lab spectrum unda 实验室", run: () => api.navigateSection("projects") },
+    { group: "NAVIGATION", title: "Laboratorium", sub: "取色器 / 示波器 / 点阵画板", tag: "#projects", keys: "laboratorium lab spectrum unda 实验室", run: () => api.navigateSection("projects") },
     { group: "NAVIGATION", title: "Liber Imaginum", sub: "Wloeve 自设画集（画师：大小姐）", tag: "#archive", keys: "liber imaginum archive 画集 原画", run: () => api.navigateSection("archive") },
     { group: "NAVIGATION", title: "Pinacotheca · Bento", sub: "展廊 / Nocturna / Flabellum / Claviatura / Horologium", tag: "#explore", keys: "pinacotheca explore 探索 工坊", run: () => api.navigateSection("explore") },
     { group: "NAVIGATION", title: "Pulsus & Sortes", sub: "实时电台遥测 & 抽取彩蛋", tag: "#pulse", keys: "pulsus sortes slot 抽奖", run: () => api.navigateSection("pulse") },
@@ -1030,6 +1034,7 @@ function initCommandPalette(api) {
       run: () => api.applyHeroCover(idx, true)
     })),
 
+    { group: "INSTRUMENTA", title: "Matrix · 点阵画板", sub: "画 16 × 16 像素图，导出 C 数组或 PNG", tag: "LAB 03", keys: "matrix led bitmap 像素 点阵 嵌入式 画板", run: () => api.switchLabTab("matrix", true) },
     { group: "INSTRUMENTA", title: "Unda · 谐波示波器", sub: "在 Laboratorium 中调节谐波并导出 CSV", tag: "LAB 02", keys: "unda oscilloscope wave csv 示波器 谐波", run: () => api.switchLabTab("unda", true) },
     { group: "INSTRUMENTA", title: "Spectrum · 取色实验室", sub: "像素取色与 CSS 色板导出", tag: "LAB 01", keys: "spectrum color hex rgb 取色器", run: () => api.switchLabTab("spectrum", true) },
     { group: "INSTRUMENTA", title: "Flabellum · 折扇画屏", sub: "打开四幅自设封面选择器", tag: "MODAL", keys: "flabellum 折扇", run: () => api.openModal("fan-modal") },
