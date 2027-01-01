@@ -68,7 +68,7 @@ def main():
                 page.evaluate("name => location.hash = '#/' + name", name)
                 page.wait_for_timeout(1100)
                 assert_no_overflow()
-                snapshot(name)
+                snapshot(name.replace("/", "-"))
 
             page.route("https://fonts.googleapis.com/**", lambda route: route.abort())
             page.goto(url, wait_until="networkidle")
@@ -80,6 +80,8 @@ def main():
                 assert page.locator(".hero-char-rig").evaluate("e => getComputedStyle(e).opacity") == "1"
                 assert page.locator('a[href="https://github.com/Wloeve/w-cli"]').is_visible()
                 assert not page.locator("#projects").is_visible()
+                assert not page.locator("#desk").is_visible()
+                assert page.locator("#hero-fg-img").evaluate("e => e.naturalWidth > 0")
                 assert not failures, failures
                 print(f"{label}: PASS (no JavaScript fallback)")
                 browser.close()
@@ -93,6 +95,35 @@ def main():
             if options.baseline:
                 browser.close()
                 return
+
+            assert not any(r["name"].endswith("/gemini-chibi-float.png") for r in resources)
+            assert sum("art-sailor-fg.png" in r["name"] and r["size"] > 0 for r in resources) <= 1
+            if height <= 900:
+                assert not any(r["name"].endswith("/workbench.svg") for r in resources)
+            route("desk/board")
+            assert page.locator("#desk-board").is_visible()
+            page.wait_for_function('document.querySelector(".desk-art").naturalWidth > 0')
+            page.locator("#desk-light").click()
+            page.wait_for_selector('#desk[data-light="night"]')
+            assert "midnight" in page.locator("#desk-view").get_attribute("src")
+            page.locator("#desk-next").click()
+            assert page.url.endswith("#/desk/vinyl")
+            assert page.locator("#desk-vinyl").is_visible()
+            photo = page.locator('[data-item="portrait"]')
+            if options.mobile:
+                photo.tap()
+            else:
+                photo.click()
+            assert page.locator("#desk-portrait").is_visible()
+            assert photo.get_attribute("aria-pressed") == "true"
+            page.wait_for_timeout(300)
+            snapshot("desk-night")
+            photo.press("ArrowRight")
+            assert page.locator("#desk-coffee").is_visible()
+            page.locator("#desk-next").click()
+            page.locator("#desk-model .desk-action").click()
+            page.wait_for_url("**/#/projects/memory")
+            assert page.locator("#lab-panel-memory").is_visible()
 
             for section in ("about", "work", "journal", "projects", "archive"):
                 route(section)
@@ -131,6 +162,7 @@ def main():
             assert page.locator("#passenger").input_value() == "Wloeve 乘客"
 
             route("journal")
+            page.wait_for_function('document.querySelector("#sleeve-art").naturalWidth > 0')
             total = page.locator("#journal-list li").count()
             assert total >= 6
             assert page.locator("#journal-list li:visible").count() == total
@@ -200,6 +232,34 @@ def main():
 
             page.locator("#tab-spectrum").focus()
             page.keyboard.press("End")
+            assert page.url.endswith("#/projects/memory")
+            assert page.locator("#mem-total").inner_text() == "6.69"
+            assert page.locator("#mem-kv").inner_text() == "1.00 GiB"
+            page.locator("#mem-context").press("End")
+            assert page.locator("#mem-kv").inner_text() == "16.00 GiB"
+            assert "超出预算 5.69 GiB" in page.locator("#mem-balance").inner_text()
+            page.locator("#mem-fit").click()
+            assert page.locator("#mem-context").input_value() == "82"
+            assert page.locator("#lab-panel-memory").get_attribute("data-state") == "within"
+            page.locator("#mem-budget").fill("3")
+            assert page.locator("#mem-fit").is_disabled()
+            page.locator("#mem-budget").fill("16")
+            page.locator("#mem-context").press("End")
+            page.locator(".memory-options summary").click()
+            page.locator("#mem-kvbits").select_option("8")
+            assert page.locator("#mem-kv").inner_text() == "8.00 GiB"
+            page.locator("#mem-layers").fill("0.5")
+            assert page.locator("#mem-copy").is_disabled()
+            assert "层数" in page.locator("#mem-balance").inner_text()
+            page.locator("#mem-reset").click()
+            assert page.locator("#mem-total").inner_text() == "6.69"
+            page.locator(".memory-options summary").click()
+            assert_no_overflow()
+            snapshot("memory")
+            page.evaluate("Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {writeText: () => Promise.reject(new Error('denied'))}})")
+            page.locator("#mem-copy").click()
+            assert "预计剩余 9.31 GiB" in page.locator("#mem-status textarea").input_value()
+            page.locator("#tab-memory").press("ArrowLeft")
             assert page.url.endswith("#/projects/matrix")
             cells = page.locator("#led-grid [role=gridcell]")
             assert cells.count() == 256
@@ -239,12 +299,35 @@ def main():
             page.locator("#lb-img").dispatch_event("pointerdown", {"pointerType": "touch", "pointerId": 1, "isPrimary": True, "clientX": 220, "clientY": 100})
             page.locator("#lb-img").dispatch_event("pointerup", {"pointerType": "touch", "pointerId": 1, "isPrimary": True, "clientX": 80, "clientY": 102})
             page.wait_for_function('document.querySelector("#lb-index").textContent.startsWith("02")')
+            page.wait_for_selector("#lb-sub")
             assert "大小姐" in page.locator("#lb-sub").inner_text()
+            page.wait_for_function('document.querySelector("#lb-img").naturalWidth > 0')
+            assert page.locator("#lb-thumbs button").count() == 4
+            page.locator("#lb-zoom").click()
+            assert page.locator("#lb-zoom").get_attribute("aria-pressed") == "true"
+            frame = page.locator("#lb-window").bounding_box()
+            x, y = frame["x"] + frame["width"] / 2, frame["y"] + frame["height"] / 2
+            page.mouse.move(x, y)
+            page.mouse.down()
+            page.mouse.move(x + 48, y + 22, steps=3)
+            page.mouse.up()
+            assert page.locator("#lb-img").evaluate("e => e.style.transform.includes('48px')")
+            assert page.locator("#lb-index").inner_text().startswith("02")
+            snapshot("art-zoom")
+            page.locator("#lb-thumbs button").last.click()
+            page.wait_for_function('document.querySelector("#lb-index").textContent.startsWith("04")')
+            assert page.locator("#lb-zoom").get_attribute("aria-pressed") == "false"
+            assert page.locator("#lb-img").evaluate("e => !e.style.transform")
             page.keyboard.press("Escape")
             assert page.locator("#lightbox").get_attribute("aria-hidden") == "true"
             assert not page.locator("#home").evaluate("e => e.inert")
 
             route("hero")
+            page.locator("#fp-list-btn").evaluate("el => el.click()")
+            page.wait_for_function('document.querySelector("#fp-chibi-egg img").naturalWidth > 0')
+            page.locator("#fp-chibi-egg").click()
+            page.wait_for_function('document.querySelector("#gemini-modal .sprite-avatar").naturalWidth > 0')
+            page.keyboard.press("Escape")
             page.locator("#open-fan-btn").click()
             assert page.locator("#fan-modal").get_attribute("aria-hidden") == "false"
             assert page.locator("#fan-modal image[href]").count() >= 4
@@ -285,6 +368,9 @@ def main():
                 assert page.locator("#cmd-input").get_attribute("aria-activedescendant") == "cmd-result-0"
                 page.locator("#cmd-input").press("Enter")
 
+            command("vram")
+            page.wait_for_url("**/#/projects/memory")
+            assert page.locator("#lab-panel-memory").is_visible()
             command("bitmap 左边")
             page.wait_for_url("**/#/journal/matrix")
             page.wait_for_function('document.querySelector("#letter-art").naturalWidth > 0')
@@ -347,7 +433,7 @@ def main():
             assert not errors, errors
             assert not warnings, warnings
             assert not failures, failures
-            print(f"{label}: PASS (ticket, matrix, journal, reading progress, focus timer, wishes, palette persistence, lab, gallery, fan, navigation, no overflow or page errors)")
+            print(f"{label}: PASS (desk, memory, ticket, matrix, journal, reading progress, focus timer, wishes, palette persistence, lab, gallery, fan, navigation, no overflow or page errors)")
             browser.close()
     finally:
         server.shutdown()

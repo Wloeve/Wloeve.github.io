@@ -11,6 +11,12 @@
   const storageGet = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
   const storageSet = (key, val) => { try { localStorage.setItem(key, val); } catch {} };
 
+  // Share one same-origin image request with the CSS masks. Local file URLs
+  // have an opaque origin, so a double-clicked preview needs ordinary images.
+  if (location.protocol === "file:") {
+    document.querySelectorAll("#hero-fg-img, .post-oc").forEach(img => img.removeAttribute("crossorigin"));
+  }
+
   // Dynamically fit SVG viewBox tightly to Fredoka "LOEVE" ink bounds for sub-pixel W alignment & exact right-edge flush
   const fitBrandWordmark = () => {
     document.querySelectorAll(".hero-logo-rest").forEach((svg) => {
@@ -150,6 +156,10 @@
     const wasTop = currentOverlay() === el;
     overlayStack.splice(idx, 1);
     el.classList.remove('open', 'fan-interactive');
+    if (el.id === "lightbox") {
+      clearTimeout(lbSwapTimer);
+      setZoom(false);
+    }
     if (el.id === "piano-modal") {
       demoTimers.forEach(clearTimeout);
       demoTimers = [];
@@ -172,6 +182,7 @@
       hideOverlay(previous, { restore: false });
     }
     if (id === "audio-modal") loadTrackCovers();
+    if (id === "gemini-modal") loadSectionMedia(el);
     if (id === "fan-modal") {
       el.querySelectorAll('image[data-fan-src]').forEach(image => {
         image.setAttribute('href', image.dataset.fanSrc);
@@ -683,9 +694,10 @@
     }
   ];
 
-  const preloadImg = (src) =>
+  const preloadImg = (src, masked = false) =>
     new Promise((resolve) => {
       const im = new Image();
+      if (masked && location.protocol !== "file:") im.crossOrigin = "anonymous";
       im.decoding = "async";
       im.src = src;
       if (im.decode) im.decode().then(resolve).catch(resolve);
@@ -713,7 +725,7 @@
         previewBg.classList.add("fading");
         fanBgSwapTimer = setTimeout(() => {
           if (!$("fan-modal").classList.contains("open")) return;
-          preloadImg(c.fg);
+          preloadImg(c.fg, true);
           previewBg.src = c.bg;
           previewBg.classList.remove("fading");
         }, 120);
@@ -759,7 +771,7 @@
 
     if (animate && rig && bgImg) {
       // Keep the current scene visible until both new layers have decoded.
-      Promise.all([preloadImg(c.bg), preloadImg(c.fg)]).then(() => {
+      Promise.all([preloadImg(c.bg), preloadImg(c.fg, true)]).then(() => {
         if (token !== coverSwapToken) return;
         rig.classList.add("switching");
         bgImg.style.opacity = "0.28";
@@ -824,51 +836,117 @@
     { src: "assets/art-sailor.jpg", title: "Wloeve · 原画 01", sub: "水手服 · 自设原画 / 画师：大小姐" },
     { src: "assets/art-scarf.jpg", title: "Wloeve · 原画 02", sub: "围巾 · 自设原画 / 画师：大小姐" },
     { src: "assets/art-maid.jpg", title: "Wloeve · 原画 03", sub: "女仆装 · 自设原画 / 画师：大小姐" },
-    { src: "assets/avatar.png", title: "Wloeve · 原画 04", sub: "肖像 · 自设原画 / 画师：大小姐" }
+    { src: "assets/avatar.png", thumb: "assets/avatar-128.webp", title: "Wloeve · 原画 04", sub: "肖像 · 自设原画 / 画师：大小姐" }
   ];
 
+  const lbImage = $("lb-img");
+  const lbWindow = $("lb-window");
+  const lbZoom = $("lb-zoom");
+  const lbThumbs = $("lb-thumbs");
   let lbIdx = 0;
   let lbSwapTimer = null;
+  let zoomed = false;
+  let panX = 0, panY = 0;
+  let gesture = null;
+
+  // At 2x, the image can move half of its original size in either direction.
+  function panImage(x, y) {
+    const clamp = (delta, limit) => Math.max(-limit, Math.min(limit, delta));
+    panX = clamp(x, lbWindow.clientWidth / 2);
+    panY = clamp(y, lbWindow.clientHeight / 2);
+    lbImage.style.transform = "translate(" + panX + "px," + panY + "px) scale(2)";
+  }
+  function setZoom(on, point) {
+    gesture = null;
+    zoomed = on;
+    lbWindow.classList.toggle("zoomed", on);
+    lbZoom.setAttribute("aria-pressed", String(on));
+    lbZoom.textContent = on ? "还原 1×" : "放大 2×";
+    if (!on) {
+      lbImage.style.transform = "";
+      return;
+    }
+    const box = lbWindow.getBoundingClientRect();
+    panImage(point ? box.left + box.width / 2 - point.clientX : 0,
+      point ? box.top + box.height / 2 - point.clientY : 0);
+  }
+  lbZoom.onclick = () => setZoom(!zoomed);
+  lbImage.addEventListener("dblclick", event => {
+    event.preventDefault();
+    setZoom(!zoomed, event);
+  });
+  window.addEventListener("resize", () => { if (zoomed) panImage(panX, panY); });
+
   const renderLightbox = (animate = false) => {
     const item = galleryWorks[lbIdx];
-    const lbImg = $("lb-img");
+    setZoom(false);
+    for (const [i, thumb] of Array.from(lbThumbs.children).entries()) {
+      thumb.setAttribute("aria-pressed", String(i === lbIdx));
+    }
     const applyMeta = () => {
-      lbImg.src = item.src;
-      lbImg.alt = item.title;
-      $("lb-index").textContent = `${pad(lbIdx + 1)} / ${pad(galleryWorks.length)}`;
+      lbImage.src = item.src;
+      lbImage.alt = item.sub;
+      $("lb-index").textContent = pad(lbIdx + 1) + " / " + pad(galleryWorks.length);
       $("lb-title").textContent = item.title;
       $("lb-sub").textContent = item.sub;
-      lbImg.classList.remove("swapping");
+      lbImage.classList.remove("swapping");
     };
     clearTimeout(lbSwapTimer);
-    if (animate) {
-      lbImg.classList.add("swapping");
+    if (animate && !reducedMotion.matches) {
+      lbImage.classList.add("swapping");
       lbSwapTimer = setTimeout(applyMeta, 120);
     } else {
       applyMeta();
     }
   };
+  function selectArt(index, animate = true) {
+    lbIdx = (index + galleryWorks.length) % galleryWorks.length;
+    renderLightbox(animate);
+  }
   const openGalleryAt = (idx = 0) => {
-    lbIdx = (idx + galleryWorks.length) % galleryWorks.length;
-    renderLightbox(false);
+    if (!lbThumbs.childElementCount) {
+      galleryWorks.forEach((work, i) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.setAttribute("aria-label", work.title);
+        const img = new Image();
+        img.alt = "";
+        img.decoding = "async";
+        img.src = work.thumb || work.src;
+        button.append(img);
+        button.onclick = () => selectArt(i);
+        lbThumbs.append(button);
+      });
+    }
+    selectArt(idx, false);
     openModal("lightbox");
   };
-  $("lb-prev").addEventListener("click", () => { lbIdx = (lbIdx - 1 + galleryWorks.length) % galleryWorks.length; renderLightbox(true); });
-  $("lb-next").addEventListener("click", () => { lbIdx = (lbIdx + 1) % galleryWorks.length; renderLightbox(true); });
-  // Horizontal touch gesture; vertical movement/pinch zoom remains native.
-  const lbImage = $("lb-img");
-  let swipeStart = null;
+  $("lb-prev").onclick = () => selectArt(lbIdx - 1);
+  $("lb-next").onclick = () => selectArt(lbIdx + 1);
+  // Touch swipes change slides only at fit size. At 2x the same gesture pans.
   lbImage.addEventListener("pointerdown", event => {
-    if (event.pointerType !== "touch" || !event.isPrimary) { swipeStart = null; return; }
-    swipeStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    if (!event.isPrimary || event.button > 0 || (!zoomed && event.pointerType !== "touch")) {
+      gesture = null;
+      return;
+    }
+    if (zoomed && event.isTrusted) {
+      lbImage.setPointerCapture(event.pointerId);
+    }
+    gesture = { x: event.clientX, y: event.clientY, id: event.pointerId, panX, panY };
+  });
+  lbImage.addEventListener("pointermove", event => {
+    if (zoomed && gesture?.id === event.pointerId) {
+      panImage(gesture.panX + event.clientX - gesture.x, gesture.panY + event.clientY - gesture.y);
+    }
   });
   lbImage.addEventListener("pointerup", event => {
-    if (!swipeStart || event.pointerId !== swipeStart.id) return;
-    const dx = event.clientX - swipeStart.x, dy = event.clientY - swipeStart.y;
-    swipeStart = null;
-    if (Math.abs(dx) >= 42 && Math.abs(dx) > Math.abs(dy) * 1.5) $(dx < 0 ? "lb-next" : "lb-prev").click();
+    if (gesture?.id !== event.pointerId) return;
+    const dx = event.clientX - gesture.x, dy = event.clientY - gesture.y;
+    gesture = null;
+    if (!zoomed && Math.abs(dx) >= 42 && Math.abs(dx) > Math.abs(dy) * 1.5) selectArt(lbIdx + (dx < 0 ? 1 : -1));
   });
-  lbImage.addEventListener("pointercancel", () => { swipeStart = null; });
+  lbImage.addEventListener("pointercancel", () => { gesture = null; });
+  lbImage.addEventListener("lostpointercapture", () => { gesture = null; });
 
   $("open-persona-archive").addEventListener("click", () => openGalleryAt(0));
   $("taped-card").addEventListener("click", () => openGalleryAt(1));
@@ -1356,7 +1434,10 @@
   $("rain-toggle-btn").addEventListener("click", toggleRain);
 
   const setFpExpanded = (open) => {
-    if (open) loadTrackCovers();
+    if (open) {
+      loadTrackCovers();
+      loadSectionMedia($("fp-drawer"));
+    }
     floatingPlayer.classList.toggle("expanded", open);
     $("fp-drawer").setAttribute("aria-hidden", String(!open));
     if (open) {
@@ -1844,6 +1925,10 @@
       return;
     }
     if (currentOverlay()?.id === "lightbox") {
+      if (!e.metaKey && !e.ctrlKey && !e.altKey && ["+", "=", "-", "0"].includes(e.key)) {
+        e.preventDefault();
+        setZoom(e.key === "+" || e.key === "=");
+      }
       if (e.key === "ArrowLeft") { e.preventDefault(); $("lb-prev").click(); }
       if (e.key === "ArrowRight") { e.preventDefault(); $("lb-next").click(); }
       return;

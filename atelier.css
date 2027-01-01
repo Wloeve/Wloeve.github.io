@@ -708,10 +708,3 @@
 
 .folio .sample-keys { margin-top:6px; font-size:12px; line-height:1.5; color:#e5c8da; }
 #sample-image:focus-visible { outline:3px solid var(--rose-soft); outline-offset:-5px; }
-
-/* Touch navigation for the existing full-resolution art viewer. */
-.lb-img { touch-action:pan-y pinch-zoom; }
-.lb-gesture { font:500 11px/1.5 var(--font-mono); color:#e6d6e5; }
-.lb-touch { display:none; }
-@media(pointer:coarse) { .lb-keys { display:none; } .lb-touch { display:inline; } }
-@media(max-height:640px) { .lb-img { max-height:66vh; } .lb-dialog { gap:8px; } }

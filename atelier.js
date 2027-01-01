@@ -188,8 +188,10 @@ function initAtelier({
     if ($("featured-title")) $("featured-title").textContent = note.title;
     if ($("featured-dek")) $("featured-dek").textContent = note.dek || "";
     if ($("featured-read")) $("featured-read").href = linkTo(note);
-    $("sleeve-art").src = tracks[track].cover;
-    $("sleeve-art").alt = tracks[track].short + "专辑封面";
+    const sleeve = $("sleeve-art");
+    if (sleeve.dataset.deferSrc) sleeve.dataset.deferSrc = tracks[track].cover;
+    else sleeve.src = tracks[track].cover;
+    sleeve.alt = tracks[track].short + "专辑封面";
     $("featured-track").dataset.song = track;
     syncAudioUI();
     if (!animate) return;
@@ -326,11 +328,14 @@ function initAtelier({
     } else {
       document.title = siteTitle;
       if (wasReading) fitBrandWordmark();
-      const labPath = /^projects\/(spectrum|unda|matrix)$/.exec(path);
+      const labPath = /^projects\/(spectrum|unda|matrix|memory)$/.exec(path);
       if (labPath || path === "projects") switchLabTab(labPath?.[1] || "spectrum", false, false);
       const station = /^journey\/(august|tide|midnight)$/.exec(path);
       if (station) showStation(station[1]);
-      const sectionId = station ? "journey" : labPath ? "projects" : path.startsWith("journal/") ? "journal" : path;
+      const deskPath = /^desk\/(model|board|vinyl|portrait|coffee)$/.exec(path);
+      if (deskPath) selectDesk(deskPath[1]);
+      const nested = deskPath || station || labPath || path.startsWith("journal/");
+      const sectionId = nested ? path.split("/")[0] : path;
       if (path.startsWith("journal/")) $("journal-results").textContent = "这篇手记暂不可用，请从目录选择其他文章。";
       else if (sectionId === "journal" || wasReading) filterJournal();
       const target = [...$("home").children].find(section => section.id === sectionId) || $("hero");
@@ -371,6 +376,7 @@ function initAtelier({
     closeOverlays();
     route({ restore: event.state?.y ?? null });
   });
+  const selectDesk = initDesk(move);
   const showStation = initCoastLine({ syncAudioUI, move });
   initSampler();
   const undaCtrl = initUnda({ stopAudio });
@@ -386,6 +392,7 @@ function initAtelier({
       $(button.getAttribute("aria-controls")).hidden = !selected;
     }
     if (tab === "matrix" && !$("led-grid").childElementCount) initMatrix();
+    if (tab === "memory" && !$("mem-total").textContent) initMemoryBench();
     undaCtrl.setActive(tab === "unda");
     if (updateUrl && location.hash !== hash) {
       try { history.replaceState(history.state, "", hash); } catch { location.hash = hash; }
@@ -964,10 +971,11 @@ function initCommandPalette(api) {
   const actions = [
     { group: "NAVIGATION", title: "Hero · 主页封面", sub: "回到景深首屏顶部", tag: "#hero", keys: "home hero 首页 顶部", run: () => api.navigateSection("hero") },
     { group: "NAVIGATION", title: "About · This Is Wloeve", sub: "个人简介与海岸明信片", tag: "#about", keys: "about 关于 简介 明信片", run: () => api.navigateSection("about") },
+    { group: "NAVIGATION", title: "Officina · 海边工作台", sub: "从桌上的五件物品开始探索", tag: "#desk", keys: "desk tour 工作台 书桌", run: () => api.navigateSection("desk") },
     { group: "NAVIGATION", title: "Selected Work", sub: "W-cli / 局域网互传 / 谐波工具 / Personal Atelier", tag: "#work", keys: "work projects 作品 项目", run: () => api.navigateSection("work") },
     { group: "NAVIGATION", title: "Itinerarium · 海岸慢车", sub: "选站、听歌，带走一张纪念车票", tag: "#journey", keys: "coast ticket train 车票 纪念 旅行", run: () => api.navigateSection("journey") },
     { group: "NAVIGATION", title: "Epistulae", sub: `${letters.length} 篇海边随笔与工程笔记`, tag: "#journal", keys: "epistulae journal 手记 文章", run: () => api.navigateSection("journal") },
-    { group: "NAVIGATION", title: "Laboratorium", sub: "取色器 / 示波器 / 点阵画板", tag: "#projects", keys: "laboratorium lab spectrum unda 实验室", run: () => api.navigateSection("projects") },
+    { group: "NAVIGATION", title: "Laboratorium", sub: "取色器 / 示波器 / 点阵画板 / 显存估算", tag: "#projects", keys: "laboratorium lab spectrum unda 实验室", run: () => api.navigateSection("projects") },
     { group: "NAVIGATION", title: "Liber Imaginum", sub: "Wloeve 自设画集（画师：大小姐）", tag: "#archive", keys: "liber imaginum archive 画集 原画", run: () => api.navigateSection("archive") },
     { group: "NAVIGATION", title: "Pinacotheca · Bento", sub: "展廊 / Nocturna / Flabellum / Claviatura / Horologium", tag: "#explore", keys: "pinacotheca explore 探索 工坊", run: () => api.navigateSection("explore") },
     { group: "NAVIGATION", title: "Pulsus & Sortes", sub: "实时电台遥测 & 抽取彩蛋", tag: "#pulse", keys: "pulsus sortes slot 抽奖", run: () => api.navigateSection("pulse") },
@@ -1003,6 +1011,7 @@ function initCommandPalette(api) {
       run: () => api.applyHeroCover(idx, true)
     })),
 
+    { group: "INSTRUMENTA", title: "Memoria · 显存估算", sub: "计算模型权重和上下文缓存的显存开销", tag: "LAB 04", keys: "memoria memory vram llm kv cache 本地 AI 大模型 量化 显存 估算", run: () => api.switchLabTab("memory", true) },
     { group: "INSTRUMENTA", title: "Matrix · 点阵画板", sub: "画 16 × 16 像素图，导出 C 数组或 PNG", tag: "LAB 03", keys: "matrix led bitmap 像素 点阵 嵌入式 画板", run: () => api.switchLabTab("matrix", true) },
     { group: "INSTRUMENTA", title: "Unda · 谐波示波器", sub: "在 Laboratorium 中调节谐波并导出 CSV", tag: "LAB 02", keys: "unda oscilloscope wave csv 示波器 谐波", run: () => api.switchLabTab("unda", true) },
     { group: "INSTRUMENTA", title: "Spectrum · 取色实验室", sub: "像素取色与 CSS 色板导出", tag: "LAB 01", keys: "spectrum color hex rgb 取色器", run: () => api.switchLabTab("spectrum", true) },

@@ -8,15 +8,16 @@
   <meta name="theme-color" content="#faf7f2" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="WLOEVE // Personal Atelier" />
-  <meta property="og:description" content="个人工作室：海边手记、开源项目、海岸车票、原画展廊与互动实验室。" />
+  <meta property="og:description" content="在海边工作台探索 Wloeve 的开源项目、手记、原画与互动实验室。" />
   <meta property="og:url" content="https://wloeve.github.io/" />
   <meta property="og:image" content="https://wloeve.github.io/assets/hero-banner.jpg" />
   <link rel="canonical" href="https://wloeve.github.io/" />
   <link rel="icon" type="image/png" href="assets/logo-w.png" />
-  <link rel="stylesheet" href="style.css?v=28" />
-  <link rel="stylesheet" href="atelier.css?v=14" />
-  <link rel="stylesheet" href="studio.css?v=1" />
+  <link rel="stylesheet" href="style.css?v=29" />
+  <link rel="stylesheet" href="atelier.css?v=15" />
+  <link rel="stylesheet" href="studio.css?v=2" />
   <link rel="stylesheet" href="reading.css?v=1" />
+  <link rel="stylesheet" href="workbench.css?v=1" />
   <script>
     try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
     window.scrollTo(0, 0);
@@ -35,7 +36,7 @@
     .reveal,.hero-welcome-depth,.hero-sub-depth,.hero-ghost-depth,.hero-char-rig,.hero-top-left,.hero-top-right,.hero-bottom-left,.hero-title-over { opacity:1 !important; transform:none !important; }
     .hero-bg-img { transform:scale(1.02); }
     .hero-title-over .hero-logo-w { transform:none; }
-    .site-nav,.mobile-drawer,.floating-player,.hero-cta-row,.skip-link,.folio-links,.overlay-modal,#journey,#journal,#projects,#immerse,#archive,#explore,#pulse,#slot,.site-footer button,.colophon-section button,.postcard button,.work-try-btn { display:none !important; }
+    .site-nav,.mobile-drawer,.floating-player,.hero-cta-row,.skip-link,.folio-links,.overlay-modal,#desk,#journey,#journal,#projects,#immerse,#archive,#explore,#pulse,#slot,.site-footer button,.colophon-section button,.postcard button,.work-try-btn { display:none !important; }
     .no-script-note { background:#261822;color:#faf7f2;padding:14px clamp(18px,4vw,56px);font-size:14px;line-height:1.7; }
     .no-script-note a { color:inherit;margin-right:16px;text-decoration:underline;text-underline-offset:4px; }
     .no-script-note p { margin-bottom:5px; }
@@ -52,7 +53,7 @@
       <a href="#/hero" class="nav-avatar-btn" title="回到顶部 · Wloeve">
         <img src="assets/avatar-128.webp" alt="Wloeve" />
       </a>
-      <button type="button" class="nav-cover-btn" id="open-fan-btn" title="切换封面">
+      <button type="button" class="nav-cover-btn" id="open-fan-btn" aria-label="切换封面" title="切换封面">
         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="3" y="3" width="18" height="18" rx="2"/>
           <circle cx="8.5" cy="8.5" r="1.5"/>
@@ -73,6 +74,7 @@
     <nav class="nav-right" aria-label="主导航">
       <a href="#/hero" class="nav-link active" data-section="hero">HOME</a>
       <a href="#/about" class="nav-link" data-section="about">关于</a>
+      <a href="#/desk" class="nav-link" data-section="desk">工作台</a>
       <a href="#/work" class="nav-link" data-section="work">作品</a>
       <a href="#/journey" class="nav-link" data-section="journey">车票</a>
       <a href="#/journal" class="nav-link" data-section="journal">手记</a>
@@ -109,14 +111,15 @@
       <div class="mobile-drawer-links">
         <a href="#/hero" class="drawer-link">HOME</a>
         <a href="#/about" class="drawer-link">01 · 关于我</a>
-        <a href="#/work" class="drawer-link">02 · 精选项目</a>
-        <a href="#/journey" class="drawer-link">03 · 海岸慢车</a>
-        <a href="#/journal" class="drawer-link">04 · Epistulae</a>
-        <a href="#/projects" class="drawer-link">05 · Laboratorium</a>
-        <a href="#/archive" class="drawer-link">06 · Liber Imaginum</a>
-        <a href="#/explore" class="drawer-link">07 · 探索</a>
-        <a href="#/pulse" class="drawer-link">08 · Pulsus</a>
-        <a href="#/slot" class="drawer-link">09 · Sortes</a>
+        <a href="#/desk" class="drawer-link">02 · 海边工作台</a>
+        <a href="#/work" class="drawer-link">03 · 精选项目</a>
+        <a href="#/journey" class="drawer-link">04 · 海岸慢车</a>
+        <a href="#/journal" class="drawer-link">05 · Epistulae</a>
+        <a href="#/projects" class="drawer-link">06 · Laboratorium</a>
+        <a href="#/archive" class="drawer-link">07 · Liber Imaginum</a>
+        <a href="#/explore" class="drawer-link">08 · 探索</a>
+        <a href="#/pulse" class="drawer-link">09 · Pulsus</a>
+        <a href="#/slot" class="drawer-link">10 · Sortes</a>
         <button type="button" class="drawer-link drawer-action" id="drawer-cmd-btn">⌘ Index · 快捷指令</button>
         <button type="button" class="drawer-link drawer-action" id="drawer-fan-btn">Flabellum · 切换封面</button>
         <button type="button" class="drawer-link drawer-action" id="drawer-audio-btn">♪ Nocturna · FM 88.6</button>
@@ -172,7 +175,7 @@
       <div class="hero-plane-fg" id="hero-plane-fg">
         <div class="hero-char-rig theme-scene1" id="hero-char-rig" style="--char-mask: url('assets/art-sailor-fg.png?v=4');">
           <img
-            src="assets/art-sailor-fg.png?v=4"
+            crossorigin="anonymous" src="assets/art-sailor-fg.png?v=4"
             alt="Wloeve"
             fetchpriority="high" class="hero-character-img"
             id="hero-fg-img"
@@ -266,15 +269,15 @@
           <div class="post-image">
             <div class="post-scene dawn" data-title="Aurora" role="img" aria-label="Wloeve · Aurora">
               <picture class="post-backdrop"><source type="image/webp" srcset="assets/responsive/scene-dawn-800.webp 800w, assets/responsive/scene-dawn-1344.webp 1344w" sizes="(max-width: 720px) 85vw, (max-width: 860px) 45vw, 550px"><img src="assets/scene-dawn.jpg" alt="" loading="lazy" decoding="async"></picture>
-              <img class="post-oc" src="assets/art-sailor-fg.png?v=4" alt="" loading="lazy" decoding="async">
+              <img class="post-oc" crossorigin="anonymous" src="assets/art-sailor-fg.png?v=4" alt="" loading="lazy" decoding="async">
             </div>
             <div class="post-scene twilight" data-title="Crepusculum" role="img" aria-hidden="true" aria-label="Wloeve · Crepusculum">
               <picture class="post-backdrop"><source type="image/webp" data-srcset="assets/responsive/scene-twilight-800.webp 800w, assets/responsive/scene-twilight-1344.webp 1344w" sizes="(max-width: 720px) 85vw, (max-width: 860px) 45vw, 550px"><img data-src="assets/scene-twilight.jpg" alt="" decoding="async"></picture>
-              <img class="post-oc" data-src="assets/art-scarf-fg.png?v=6" alt="" decoding="async">
+              <img class="post-oc" crossorigin="anonymous" data-src="assets/art-scarf-fg.png?v=6" alt="" decoding="async">
             </div>
             <div class="post-scene midnight" data-title="Media Nox" role="img" aria-hidden="true" aria-label="Wloeve · Media Nox">
               <picture class="post-backdrop"><source type="image/webp" data-srcset="assets/responsive/scene-midnight-800.webp 800w, assets/responsive/scene-midnight-1344.webp 1344w" sizes="(max-width: 720px) 85vw, (max-width: 860px) 45vw, 550px"><img data-src="assets/scene-midnight.jpg" alt="" decoding="async"></picture>
-              <img class="post-oc" data-src="assets/art-moon-fg.png?v=4" alt="" decoding="async">
+              <img class="post-oc" crossorigin="anonymous" data-src="assets/art-moon-fg.png?v=4" alt="" decoding="async">
             </div>
             <svg class="postmark" viewBox="0 0 110 110" aria-hidden="true">
               <defs><path id="post-ring" d="M55 55m-40 0a40 40 0 1 1 80 0a40 40 0 1 1 -80 0"/></defs>
@@ -291,6 +294,77 @@
             </div>
           </figcaption>
         </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="desk" class="folio desk" aria-labelledby="desk-title" data-light="dusk">
+    <div class="folio-inner">
+      <div class="desk-head">
+        <div>
+          <div class="folio-label">OFFICINA　/　DESK TOUR</div>
+          <h2 id="desk-title">海边工作台</h2>
+        </div>
+        <button type="button" id="desk-light" aria-label="工作台夜景" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"/></svg>
+          <span>切换夜景</span>
+        </button>
+      </div>
+      <div class="desk-layout">
+        <div class="desk-scene" role="group" aria-label="点选桌上的物品">
+          <img class="desk-window" id="desk-view" data-defer-src="assets/responsive/scene-twilight-800.webp" alt="" loading="lazy" decoding="async">
+          <img class="desk-art" data-defer-src="assets/workbench.svg" alt="海边书桌上的电脑、点阵板、唱机、照片和咖啡杯" loading="lazy" decoding="async">
+          <img class="desk-photo" data-defer-src="assets/avatar-128.webp" alt="" loading="lazy" decoding="async">
+          <button type="button" data-item="model" aria-pressed="true" aria-label="01 显示器" style="left:54%;top:39%">1</button>
+          <button type="button" data-item="board" aria-pressed="false" aria-label="02 点阵板" style="left:81%;top:83%">2</button>
+          <button type="button" data-item="vinyl" aria-pressed="false" aria-label="03 黑胶唱机" style="left:83%;top:60%">3</button>
+          <button type="button" data-item="portrait" aria-pressed="false" aria-label="04 照片" style="left:17%;top:29%">4</button>
+          <button type="button" data-item="coffee" aria-pressed="false" aria-label="05 咖啡杯" style="left:13%;top:73%">5</button>
+        </div>
+        <div class="desk-guide">
+          <div class="desk-pager">
+            <span id="desk-number">01 / 05</span>
+            <button type="button" id="desk-prev" aria-label="上一件物品">←</button>
+            <button type="button" id="desk-next" aria-label="下一件物品">→</button>
+          </div>
+          <div class="desk-notes" aria-live="polite">
+            <article id="desk-model">
+              <small>LOCAL AI　/　显示器</small>
+              <h3>本地跑得动吗？</h3>
+              <p>同一份模型，聊得越久，留给上下文的空间就越紧。调一调参数量、量化位宽和上下文长度，看看显存花在了哪里。</p>
+              <a class="desk-action" href="#/projects/memory">估算模型显存 <span>↗</span></a>
+              <a class="desk-note" href="#/journal/local-silicon">读读 W-cli 的来由</a>
+            </article>
+            <article id="desk-board" hidden>
+              <small>EMBEDDED　/　点阵板</small>
+              <h3>一排灯，一个数</h3>
+              <p>从一盏灯开始，画出自己的 16 × 16 像素图。把它导出成 C 头文件，看看每一行怎样装进 16 位整数。</p>
+              <a class="desk-action" href="#/projects/matrix">点亮画板 <span>↗</span></a>
+              <a class="desk-note" href="#/journal/matrix">先试试一排灯</a>
+            </article>
+            <article id="desk-vinyl" hidden>
+              <small>CITY POP　/　黑胶唱机</small>
+              <h3>把唱针放下来</h3>
+              <p>夕阳、夜路、云层与星光，四张唱片对应四段海岸风景。打开电台，给窗外的景色选一首配乐。</p>
+              <button class="desk-action" type="button" data-bento-action="audio">打开电台 <span>↗</span></button>
+              <a class="desk-note" href="#/journey">带走一张海岸车票</a>
+            </article>
+            <article id="desk-portrait" hidden>
+              <small>ORIGINAL ART　/　照片</small>
+              <h3>墙上的 Wloeve</h3>
+              <p>银发、红眼睛，还有藏在发丝间的红色发夹。这里收着大小姐为 Wloeve 画的四幅自设原画。</p>
+              <button class="desk-action" type="button" data-open-gallery="3">放大这张肖像 <span>↗</span></button>
+              <a class="desk-note" href="#/archive">浏览完整画集</a>
+            </article>
+            <article id="desk-coffee" hidden>
+              <small>FLAT WHITE　/　咖啡杯</small>
+              <h3>趁咖啡还热</h3>
+              <p>留一小段时间，读完一篇手记，或是改完手头那几行代码。开个专注时钟，收起面板还能继续计时。</p>
+              <button class="desk-action" type="button" data-bento-action="timer">打开专注时钟 <span>↗</span></button>
+              <a class="desk-note" href="#/journal">翻翻手记</a>
+            </article>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -490,7 +564,7 @@
         <aside class="sleeve-stage" aria-label="当前选中手记与配乐">
           <div class="sleeve">
             <div class="record-sled" aria-hidden="true"><div class="grooves"></div></div>
-            <img id="sleeve-art" loading="lazy" decoding="async" alt="" src="assets/cover-bgm-1.jpg">
+            <img id="sleeve-art" loading="lazy" decoding="async" alt="" data-defer-src="assets/cover-bgm-1.jpg">
           </div>
           <div class="featured-meta">
             <div class="featured-kicker" id="featured-kicker"></div>
@@ -531,6 +605,10 @@
         <button type="button" role="tab" id="tab-matrix" data-lab-tab="matrix" aria-selected="false" aria-controls="lab-panel-matrix" tabindex="-1">
           <svg viewBox="0 0 32 32" aria-hidden="true"><path stroke-width="5" d="M6 6h.1M16 6h.1M26 6h.1M6 16h.1M16 16h.1M26 16h.1M6 26h.1M16 26h.1M26 26h.1"/></svg>
           <span>Matrix<small>点阵画板</small></span>
+        </button>
+        <button type="button" role="tab" id="tab-memory" data-lab-tab="memory" aria-selected="false" aria-controls="lab-panel-memory" tabindex="-1">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="6" width="20" height="20" rx="3"/><path d="M12 12h8v8h-8zM11 2v4m5-4v4m5-4v4M11 26v4m5-4v4m5-4v4M2 11h4m-4 5h4m-4 5h4m20-10h4m-4 5h4m-4 5h4"/></svg>
+          <span>Memoria<small>显存估算</small></span>
         </button>
       </div>
 
@@ -654,9 +732,60 @@
         </div>
       </div>
 
+      <div class="memory-bench" id="lab-panel-memory" role="tabpanel" aria-labelledby="tab-memory" hidden>
+        <div class="memory-screen">
+          <div class="memory-line"><span>MEMORIA　/　LOCAL AI</span><span id="mem-cap">16 GiB</span></div>
+          <div class="memory-gauge" id="memory-gauge">
+            <div class="memory-total">
+              <small>预计占用</small>
+              <strong id="mem-total"></strong>
+              <span>GiB</span>
+            </div>
+          </div>
+          <dl class="memory-key">
+            <div><dt>模型权重</dt><dd id="mem-weights"></dd></div>
+            <div><dt>KV 缓存</dt><dd id="mem-kv"></dd></div>
+            <div><dt>额外预留</dt><dd id="mem-overhead"></dd></div>
+          </dl>
+          <p id="mem-balance" role="status"></p>
+        </div>
+        <div class="memory-settings">
+          <h3>显存估算器</h3>
+          <p>试算单路本地推理的显存占用。默认用一组示例参数，可在下方匹配模型结构。</p>
+          <div class="memory-fields">
+            <label>显存预算 <span>GiB</span><input id="mem-budget" type="number" min="1" max="1024" step="any" value="16" required></label>
+            <label>参数量 <span>十亿</span><input id="mem-params" type="number" min="0.01" max="2000" step="any" value="8" required></label>
+            <label>权重位宽 <span>bit / 参数</span><input id="mem-bits" type="number" min="1" max="32" step="any" value="4.5" required></label>
+            <label>额外预留 <span>GiB</span><input id="mem-reserve" type="number" min="0" max="1024" step="any" value="1.5" required></label>
+          </div>
+          <label class="memory-context" for="mem-context">上下文长度 <output id="mem-tokens" for="mem-context"></output></label>
+          <input id="mem-context" type="range" min="1" max="128" step="1" value="8">
+          <div id="mem-compact" aria-hidden="true"></div>
+          <button type="button" id="mem-fit" aria-controls="mem-context"></button>
+          <details class="memory-options">
+            <summary>模型结构与计算方法</summary>
+            <div class="memory-fields">
+              <label>层数<input id="mem-layers" type="number" min="1" max="512" value="32" required></label>
+              <label>KV 头数<input id="mem-heads" type="number" min="1" max="256" value="8" required></label>
+              <label>每头维度<input id="mem-width" type="number" min="1" max="4096" value="128" required></label>
+              <label>缓存位宽 <span>bit</span><select id="mem-kvbits"><option>8</option><option selected>16</option><option>32</option></select></label>
+            </div>
+            <p>示例参数可按模型配置修改。权重字节数按参数量乘平均位宽再除以 8 估算。量化时请计入分组等额外开销。</p>
+            <p>标准注意力的 KV 缓存字节数按 2 × 层数 × KV 头数 × 每头维度 × 上下文 token 数 × 缓存位宽 ÷ 8 估算。1 GiB 为 2³⁰ 字节。</p>
+            <p>默认权重与缓存全部驻留显存。运行时缓冲区等请自行预留。按预算设置时以 1,024 个 token 为一步，最多取 131,072 个。实际长度仍受模型限制，滑窗、混合结构和分层卸载会改变用量。</p>
+            <a href="https://huggingface.co/blog/kv-cache-quantization" target="_blank" rel="noopener noreferrer">KV 缓存计算参考 ↗</a>
+          </details>
+          <div class="memory-actions">
+            <button type="button" id="mem-copy">复制估算结果</button>
+            <button type="button" id="mem-reset">恢复示例</button>
+          </div>
+          <div id="mem-status" role="status"></div>
+        </div>
+      </div>
+
       <div class="lab-more reveal">
-        <button type="button" data-bento-action="fan"><small>04</small>Flabellum <span>SVG · 景深合成</span> ↗</button>
-        <button type="button" data-bento-action="piano"><small>05</small>Claviatura <span>Web Audio · 合成器</span> ↗</button>
+        <button type="button" data-bento-action="fan"><small>05</small>Flabellum <span>SVG · 景深合成</span> ↗</button>
+        <button type="button" data-bento-action="piano"><small>06</small>Claviatura <span>Web Audio · 合成器</span> ↗</button>
       </div>
     </div>
   </section>
@@ -1188,7 +1317,7 @@
         </label>
         <button type="button" class="fp-rain-btn" id="fp-rain-btn" title="Pluvia · 环境雨声">Pluvia</button>
         <button type="button" class="fp-chibi-egg" id="fp-chibi-egg" title="Postscriptum ✦">
-          <img src="assets/gemini-chibi-float.png" alt="✦" />
+          <img data-defer-src="assets/gemini-chibi-float.png" alt="✦" />
         </button>
       </div>
     </div>
@@ -1461,7 +1590,7 @@
     <div class="sprite-sheet">
       <div class="sprite-head">
         <div class="sprite-id">
-          <img src="assets/gemini-chibi-float.png" alt="Gemini" class="sprite-avatar" loading="lazy" decoding="async" />
+          <img data-defer-src="assets/gemini-chibi-float.png" alt="Gemini" class="sprite-avatar" loading="lazy" decoding="async" />
           <div>
             <span class="mono-kicker">POSTSCRIPTUM · GEMINI ✦</span>
             <h3>Postscriptum · Gemini</h3>
@@ -1650,15 +1779,27 @@
   <div class="overlay-modal lightbox-modal" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="原画灯箱" inert>
     <div class="fan-backdrop" data-close-modal="lightbox"></div>
     <div class="lb-dialog">
-      <button type="button" class="fan-close-btn lb-close" data-close-modal="lightbox" aria-label="关闭大图">✕</button>
-      <button type="button" class="lb-nav lb-prev" id="lb-prev" aria-label="上一张">‹</button>
-      <button type="button" class="lb-nav lb-next" id="lb-next" aria-label="下一张">›</button>
-      <img decoding="async" alt="" class="lb-img" id="lb-img" draggable="false" />
-      <div class="lb-caption" aria-live="polite">
+      <div class="lb-toolbar">
         <span class="lb-index" id="lb-index">01 / 04</span>
+        <button type="button" id="lb-zoom" aria-pressed="false" aria-controls="lb-img">放大 2×</button>
+        <button type="button" data-close-modal="lightbox" aria-label="关闭大图">✕</button>
+      </div>
+      <div class="lb-window" id="lb-window">
+        <img decoding="async" alt="" class="lb-img" id="lb-img" draggable="false" />
+      </div>
+      <div class="lb-caption" aria-live="polite">
         <strong id="lb-title"></strong>
         <p id="lb-sub"></p>
-        <small class="lb-gesture"><span class="lb-keys">← / → 切换原画</span><span class="lb-touch">左右滑动切换原画</span></small>
+        <small class="lb-gesture">
+          <span class="lb-keys">← / → 切换　·　双击放大</span>
+          <span class="lb-touch">左右滑动切换　·　轻点上方放大</span>
+          <span class="lb-drag">拖动画面查看细节　·　点上方还原</span>
+        </small>
+      </div>
+      <div class="lb-strip" role="group" aria-label="选择原画">
+        <button type="button" id="lb-prev" aria-label="上一张">‹</button>
+        <div id="lb-thumbs"></div>
+        <button type="button" id="lb-next" aria-label="下一张">›</button>
       </div>
     </div>
   </div>
@@ -1691,11 +1832,12 @@
   <audio id="bgm-audio-4" preload="none"><source src="assets/bgm-starlight.mp4" type="audio/mp4" /></audio>
 
   <script src="vendor/motion-mini.js"></script>
-  <script src="reading.js?v=1"></script>
+  <script src="reading.js?v=2"></script>
   <script src="journal.js?v=8"></script>
   <script src="studio.js?v=2"></script>
-  <script src="atelier.js?v=14"></script>
+  <script src="workbench.js?v=1"></script>
+  <script src="atelier.js?v=15"></script>
   <script src="illustrations.js?v=2" defer></script>
-  <script src="app.js?v=29"></script>
+  <script src="app.js?v=30"></script>
 </body>
 </html>

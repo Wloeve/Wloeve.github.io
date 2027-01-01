@@ -1,12 +1,16 @@
 /* Coastal railway spread */
 .nav-link { white-space: nowrap; }
-@media (max-width: 1210px) {
+@media (max-width: 1320px) {
   .nav-telemetry { display: none; }
 }
-@media (max-width: 990px) {
+@media (max-width: 1090px) {
   .nav-right { gap: 4px; }
   .nav-link { padding-inline: 5px; }
   .nav-cmd-btn kbd { display: none; }
+}
+@media (min-width: 861px) and (max-width: 940px) {
+  .nav-cover-btn span { display: none; }
+  .nav-cover-btn { width: 36px; padding: 0; justify-content: center; }
 }
 .journey {
   --water: #e2eaf1;
@@ -94,7 +98,7 @@
   .lab { padding-top: clamp(40px, 5vh, 72px); }
   .lab h2 { margin-top: 8px; font-size: clamp(40px, 4.4vw, 56px); }
 }
-.lab-tabs { display: grid; grid-template-columns: repeat(3,1fr); margin-bottom: 20px; border-block: var(--rule); }
+.lab-tabs { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); margin-bottom: 20px; border-block: var(--rule); }
 .lab-tabs button {
   border-bottom: 3px solid transparent; position: relative; font: 700 19px/1.3 var(--font-display);
   display: flex; justify-content: center; align-items: center; gap: 18px; text-align: left; padding: 11px 0;

@@ -114,7 +114,7 @@ function initReading({ letters, refresh, resume }) {
   if ("ResizeObserver" in window) new ResizeObserver(schedule).observe($("letter-text"));
   const related = {
     oscillator: ["去调节波形", "projects/unda"],
-    "local-silicon": ["查看开源项目", "work"],
+    "local-silicon": ["估算本地模型显存", "projects/memory"],
     vinyl: ["体验图像取色", "projects/spectrum"],
     matrix: ["打开点阵画板", "projects/matrix"]
   };

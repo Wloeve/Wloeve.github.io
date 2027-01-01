@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 630">
+  <title>海边工作台</title>
+  <defs>
+    <linearGradient id="wall" x2="1" y2=".2">
+      <stop stop-color="#312843"/><stop offset=".76" stop-color="#74516b"/><stop offset="1" stop-color="#eb967e"/>
+    </linearGradient>
+    <linearGradient id="oak" x2=".1" y2="1">
+      <stop stop-color="#e69279"/><stop offset=".5" stop-color="#ab5964"/><stop offset="1" stop-color="#613650"/>
+    </linearGradient>
+    <linearGradient id="metal" x2=".2" y2="1">
+      <stop stop-color="#ffeabb"/><stop offset=".3" stop-color="#ce99a2"/><stop offset="1" stop-color="#855470"/>
+    </linearGradient>
+    <linearGradient id="screen" x2=".45" y2="1">
+      <stop stop-color="#352742"/><stop offset=".6" stop-color="#23213e"/><stop offset="1" stop-color="#393461"/>
+    </linearGradient>
+    <linearGradient id="record" x2=".7" y2="1">
+      <stop stop-color="#281c3c"/><stop offset=".4" stop-color="#563350"/><stop offset=".49" stop-color="#925172"/><stop offset=".62" stop-color="#332444"/><stop offset="1" stop-color="#191930"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#fff0b4" stop-opacity=".85"/><stop offset="1" stop-color="#ffae75" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="slots" width="22" height="22" patternUnits="userSpaceOnUse"><circle r="2.1" cx="5" cy="5" fill="#271c38" opacity=".6"/></pattern>
+    <pattern id="pins" width="10" height="12" patternUnits="userSpaceOnUse"><rect width="4" height="9" fill="#ffcd8a"/></pattern>
+    <pattern id="keys" width="19" height="17" patternUnits="userSpaceOnUse"><rect width="16" height="15" rx="3" fill="#795576"/><rect width="16" height="11" rx="2" fill="#edc3b5"/><rect x="2" y="2" width="4" height="2" fill="#97617c"/></pattern>
+    <pattern id="scan" width="1" height="4" patternUnits="userSpaceOnUse"><rect width="1" height="1" fill="#aaa8ff" opacity=".08"/></pattern>
+    <path id="leaf" d="M0 0Q-5-47 44-42Q37 1 0 0" fill="#447078" stroke="#2c354a" stroke-width="3"/>
+    <path id="star" d="M0-14Q1 0 12 0Q1 2 0 14Q-1 1-12 0Q-1-2 0-14" fill="#fff3b0"/>
+  </defs>
+  <!-- A cut-out window over a separate, interchangeable coastal landscape. -->
+  <path d="M0 0H325V362H0ZM955 0H1000V390H955Z" fill="url(#wall)"/>
+  <path d="M0 0H315V354H0Z" fill="url(#slots)"/>
+  <path d="M320 0H958V322H320Z" fill="#faab9240" stroke="#31263f" stroke-width="17"/>
+  <path d="M333 0V315H948M738 0V319" fill="none" stroke="#ffdb9b" stroke-width="6"/>
+  <path d="M743 0V317M310 0V335" stroke="#3e2a44" stroke-width="13"/>
+  <path d="M591 0h64L475 310h-64ZM663 0h14L497 310h-14ZM914 0h32L770 310h-20Z" fill="#fff3c3" opacity=".15"/>
+  <path d="M311 324H1000V365H280Z" fill="#593b54"/>
+  <path d="M306 323H1000V339H306Z" fill="#eea37e"/>
+  <path d="M306 323H1000" stroke="#ffe3ad" stroke-width="5"/>
+  <!-- Desk and reflected light -->
+  <path d="M0 355H1000V630H0Z" fill="url(#oak)"/>
+  <path d="M340 357H730L386 630H36ZM752 357H951L655 630H430Z" fill="#ffbc8780"/>
+  <path d="M0 405H1000M0 476H1000M0 555H1000" stroke="#733949" opacity=".3" stroke-width="3"/>
+  <path d="M0 408H1000M0 479H1000M0 558H1000" stroke="#ffcd98" opacity=".25"/>
+  <path d="M0 610H1000V630H0Z" fill="#39243d"/><path d="M0 610H1000" stroke="#e48e7e" stroke-width="4"/>
+  <ellipse cx="463" cy="403" rx="301" ry="45" fill="#321f42" opacity=".46"/>
+  <path d="M294 436H662L720 557H218Z" fill="#342642" stroke="#5d3c55" stroke-width="6"/>
+  <!-- Pinned photo backing -->
+  <g transform="rotate(-8 121 130)">
+    <rect x="43" y="56" width="158" height="176" rx="3" fill="#2b1a3888"/>
+    <rect x="48" y="48" width="158" height="176" rx="3" fill="#ffe5c7"/>
+    <path d="M70 206h46m7 0h10m6 0h16" stroke="#b77973" stroke-width="4"/>
+    <rect x="86" y="31" width="77" height="29" transform="rotate(6 125 45)" fill="#f2b084" opacity=".86"/>
+  </g>
+  <!-- Fairy lights and hanging pothos -->
+  <path d="M-10 6Q115 56 259 5Q378 137 596 0Q726 71 937 5" fill="none" stroke="#35243e" stroke-width="4"/>
+  <g fill="#ffdf94">
+    <circle cx="39" cy="24" r="6"/><circle cx="200" cy="24" r="6"/><circle cx="313" cy="46" r="7"/><circle cx="412" cy="66" r="7"/><circle cx="531" cy="36" r="7"/><circle cx="664" cy="26" r="6"/><circle cx="824" cy="31" r="6"/>
+  </g>
+  <g fill="url(#glow)"><circle cx="313" cy="46" r="36"/><circle cx="412" cy="66" r="38"/><circle cx="531" cy="36" r="38"/><circle cx="824" cy="31" r="28"/></g>
+  <g stroke="#2c3946" stroke-width="5" fill="none"><path d="M984-20Q866 38 921 138T902 257M992-10Q956 56 986 157M988-9Q882 0 854 96"/></g>
+  <g>
+    <use href="#leaf" transform="translate(913 34) rotate(-94)"/><use href="#leaf" transform="translate(913 52) rotate(35)"/>
+    <use href="#leaf" transform="translate(906 73) rotate(-106)"/><use href="#leaf" transform="translate(909 99) rotate(39)"/>
+    <use href="#leaf" transform="translate(919 129) rotate(-104)"/><use href="#leaf" transform="translate(931 155) rotate(66) scale(.83)"/>
+    <use href="#leaf" transform="translate(931 184) rotate(-99) scale(.85)"/><use href="#leaf" transform="translate(929 219) rotate(54) scale(.7)"/>
+    <use href="#leaf" transform="translate(911 246) rotate(197) scale(.67)"/><use href="#leaf" transform="translate(979 65) rotate(-91) scale(.65)"/>
+    <use href="#leaf" transform="translate(985 134) rotate(-117) scale(.69)"/><use href="#leaf" transform="translate(875 46) rotate(-105) scale(.68)"/>
+    <use href="#leaf" transform="translate(855 84) rotate(148) scale(.58)"/>
+  </g>
+  <!-- Books and an articulated desk lamp -->
+  <g stroke="#35233f" stroke-width="4" stroke-linejoin="round">
+    <path d="M-10 366V228H29V366Z" fill="#f6b378"/><path d="M28 366V244H61V366Z" fill="#5b738f"/>
+    <path d="M64 366V257H89V366Z" fill="#e0787c"/><path d="M89 241L118 237L145 360L113 366Z" fill="#8777ad"/>
+    <path d="M2 242h25M2 250h25M34 340h21M38 256v36M70 270v30M103 252l4 18" stroke="#ffdda0"/>
+    <ellipse cx="228" cy="378" rx="63" ry="13" fill="#372745"/>
+    <path d="M178 371Q197 339 259 355L274 371Q235 386 178 371" fill="#ed8c63"/>
+    <path d="M229 358L193 194L267 77" stroke-width="16" fill="none"/>
+    <path d="M224 356L188 194L262 77" stroke="#ffb680" stroke-width="6" fill="none"/>
+    <circle cx="191" cy="193" r="15" fill="#e07f65"/><circle cx="191" cy="193" r="6" fill="#ffebae"/>
+    <path d="M250 81Q249 41 280 58L304 70L335 78L283 145L267 112Z" fill="#ed835e"/>
+    <ellipse cx="309" cy="111" rx="44" ry="12" transform="rotate(-52 309 111)" fill="#ffefb2"/>
+  </g>
+  <circle cx="321" cy="120" r="95" fill="url(#glow)"/>
+  <!-- Speaker -->
+  <rect x="648" y="226" width="99" height="151" rx="12" fill="#462f48" stroke="#ffb785" stroke-width="4"/>
+  <rect x="663" y="227" width="83" height="149" rx="8" fill="#27233c"/>
+  <circle cx="705" cy="267" r="19" fill="#c77971"/><circle cx="705" cy="267" r="14" fill="#312c46"/>
+  <circle cx="705" cy="330" r="34" fill="#675576"/><circle cx="705" cy="330" r="29" fill="#1b192f"/><circle cx="705" cy="330" r="14" fill="#554268"/>
+  <!-- Workstation -->
+  <path d="M429 309H502L509 380L559 399H368L422 380Z" fill="url(#metal)" stroke="#37263f" stroke-width="5"/>
+  <path d="M368 399H559" stroke="#ffcd8f" stroke-width="4"/>
+  <rect x="249" y="123" width="410" height="240" rx="16" fill="#262039" stroke="url(#metal)" stroke-width="6"/>
+  <rect x="262" y="136" width="384" height="204" rx="5" fill="url(#screen)"/>
+  <path d="M263 161H644M423 161V340" stroke="#6a6285" stroke-width="2"/>
+  <circle cx="278" cy="149" r="4" fill="#ff9282"/><circle cx="292" cy="149" r="4" fill="#ffce86"/><circle cx="306" cy="149" r="4" fill="#90d5bb"/>
+  <g font-family="monospace" font-size="11" fill="#ffe6c4">
+    <text x="416" y="152">wloeve@home</text>
+    <text x="283" y="190" fill="#95ead7">~/atelier $ w-cli</text>
+    <text x="281" y="229" fill="#ffc297" font-weight="bold" font-size="24">W-CLI</text>
+    <text x="281" y="253">MODEL  /  LOCAL</text>
+    <text x="281" y="274">STATUS /  READY</text>
+    <text x="282" y="316" fill="#99e9d8">&gt; _</text>
+    <text x="449" y="189" fill="#bab2e8">MEMORY / GiB</text>
+  </g>
+  <path d="M449 214H610M449 238H610M449 262H610M449 286H610" stroke="#8f80ac" stroke-width="1" opacity=".4"/>
+  <path d="M449 274l17-13 21 6 20-41 13 18 18-9 13 13 19-31 18 12 21-24" stroke="#87ebc4" stroke-width="3" fill="none"/>
+  <path d="M449 310H572" stroke="#fc9a8b" stroke-width="7"/><path d="M573 310h37" stroke="#aea0ff" stroke-width="7"/>
+  <rect x="262" y="136" width="384" height="204" fill="url(#scan)"/>
+  <path d="M580 136h45l-93 204h-46Z" fill="#ffccc4" opacity=".055"/>
+  <circle cx="632" cy="352" r="3" fill="#a0ffd4"/><path d="M444 348l5 7 5-6 5 6 5-7" stroke="#d2b3b3" fill="none" stroke-width="2"/>
+  <!-- Turntable -->
+  <path d="M728 374L952 363L994 436L770 460Z" fill="#542f46" opacity=".6"/>
+  <path d="M724 365L947 346L983 406V431L752 451L724 392Z" fill="#643449" stroke="#32203c" stroke-width="4"/>
+  <path d="M724 365L947 346L983 406L752 426Z" fill="#ee997f" stroke="#ffc698" stroke-width="3"/>
+  <ellipse cx="838" cy="383" rx="83" ry="33" fill="url(#record)" stroke="#301f40" stroke-width="4"/>
+  <ellipse cx="838" cy="383" rx="69" ry="25" fill="none" stroke="#8e627c"/>
+  <ellipse cx="838" cy="383" rx="56" ry="20" fill="none" stroke="#8e627c"/>
+  <ellipse cx="838" cy="383" rx="26" ry="10" fill="#ff9675"/><circle cx="838" cy="383" r="3" fill="#fff4ca"/>
+  <path d="M925 365L945 392L892 401" fill="none" stroke="#34223e" stroke-width="9"/><path d="M925 362L945 389L892 398" fill="none" stroke="#ffe3af" stroke-width="5"/>
+  <circle cx="924" cy="363" r="9" fill="#28213a" stroke="#ffebb5" stroke-width="3"/>
+  <rect x="761" y="433" width="12" height="5" fill="#ffb26e"/>
+  <!-- Keyboard, mouse and cables -->
+  <path d="M420 471Q442 409 363 419T338 364M615 487Q575 399 646 415T680 379" fill="none" stroke="#211a32" stroke-width="5"/>
+  <path d="M294 451H575L591 537H261Z" fill="#181832" stroke="#1a1731" stroke-width="7" stroke-linejoin="round"/>
+  <g transform="matrix(1 0 -.16 .93 302 451)">
+    <rect width="284" height="84" rx="5" fill="#aa7492"/><rect width="284" height="84" rx="4" fill="url(#keys)"/>
+    <rect width="16" height="12" rx="2" fill="#ff9069"/><rect x="78" y="68" width="114" height="11" rx="2" fill="#edc6af"/>
+    <rect x="247" y="34" width="36" height="11" rx="2" fill="#ee8971"/>
+  </g>
+  <ellipse cx="634" cy="493" rx="29" ry="42" fill="#15172f" transform="rotate(-12 634 493)"/>
+  <ellipse cx="632" cy="487" rx="27" ry="38" fill="url(#metal)" transform="rotate(-12 632 487)"/>
+  <path d="M624 451L630 478" stroke="#634761" stroke-width="3"/>
+  <!-- Flat white -->
+  <ellipse cx="146" cy="500" rx="85" ry="24" fill="#442841" opacity=".55"/>
+  <ellipse cx="143" cy="491" rx="80" ry="24" fill="#eed3b3" stroke="#683d54" stroke-width="4"/>
+  <path d="M176 438Q222 418 210 456Q205 471 183 474" stroke="#ffdaa9" stroke-width="13" fill="none"/>
+  <path d="M91 419H192Q192 499 146 497Q93 498 91 419" fill="url(#metal)" stroke="#75445c" stroke-width="4"/>
+  <ellipse cx="141" cy="419" rx="52" ry="19" fill="#a85643" stroke="#ffebbf" stroke-width="7"/>
+  <path d="M142 432Q88 409 134 411Q148 405 166 413Q173 418 142 432" fill="#ffdfa2"/>
+  <path d="M144 427Q121 414 133 414Q153 421 158 414Z" fill="#c6825d"/>
+  <path d="M136 395Q155 383 133 369T130 344M153 392Q167 385 154 366" fill="none" stroke="#fff5d4" stroke-width="4" opacity=".55"/>
+  <!-- LED board with jumper wires -->
+  <path d="M794 502C747 460 712 544 709 480S638 430 656 386" fill="none" stroke="#442143" stroke-width="7"/>
+  <path d="M817 481Q750 471 740 490T717 448" fill="none" stroke="#f7b24d" stroke-width="5"/>
+  <g transform="translate(745 488) skewX(13) rotate(-6)">
+    <rect x="0" y="7" width="169" height="99" rx="7" fill="#1e253d"/>
+    <rect width="169" height="99" rx="7" fill="#287077" stroke="#ffb18b" stroke-width="3"/>
+    <rect x="10" y="6" width="150" height="10" fill="url(#pins)"/><rect x="10" y="84" width="150" height="10" fill="url(#pins)"/>
+    <rect x="19" y="22" width="88" height="55" fill="#1e1a2e" rx="4"/>
+    <path d="M30 32L47 67L60 43L77 67L93 32" fill="none" stroke="#ffbc69" stroke-width="7" stroke-dasharray="5 3"/>
+    <path d="M108 39h14l10 11h17M106 63h13l7-9" fill="none" stroke="#88ae9c" stroke-width="2"/>
+    <circle cx="140" cy="32" r="6" fill="#ffc256"/><rect x="130" y="52" width="24" height="21" fill="#2c2c42"/>
+  </g>
+  <use href="#star" x="238" y="263"/><use href="#star" x="854" y="467"/><use href="#star" x="60" y="564"/>
+</svg>
